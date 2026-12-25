@@ -147,6 +147,51 @@ OVERRIDES = {
     "filza_hidden": {"official": "", "official_kind": ""},
 }
 
+# Only verified product sites belong here. GitHub, App Store, Telegram,
+# download mirrors and generic documentation pages are not websites.
+WEBSITES = {
+    "account atlas": "https://huichen.dev/account-atlas/",
+    "aidoku": "https://aidoku.app",
+    "andarium": "https://kernarium.com/andarium/",
+    "apollo for reddit": "https://apolloapp.io/",
+    "apollo reborn": "https://apolloreborn.app/",
+    "apollo": "https://apolloreborn.app/",
+    "bitchord": "https://bitchord.zolsia.com/",
+    "carwithin": "https://www.carwithin.top/",
+    "oneduo": "https://oneduo.app",
+    "douduo": "https://oneduo.app",
+    "guoduo": "https://oneduo.app",
+    "dusklight": "https://twilitrealm.dev",
+    "lokey": "https://lokeyink.com/",
+    "husk": "https://itslevii.dev/husk",
+    "ireloc": "https://ireloc.com",
+    "lilite": "https://www.liuliu.life",
+    "lsx4": "https://lsx45.app/",
+    "nuvio": "https://nuvio.tv",
+    "playport": "https://playport.dev/",
+    "spotube": "https://spotube.org",
+    "swipt": "https://swipt.io",
+    "twindesk": "https://twindesk.org",
+    "unbound": "https://unbound.rip/docs",
+    "utm": "https://getutm.app/",
+    "sidekite": "https://sidekite.zhosix.com/",
+}
+
+
+def website_for(name):
+    """Return a manually verified official product site, if available."""
+    normalized = _norm(name)
+    for key, url in WEBSITES.items():
+        key_norm = _norm(key)
+        if normalized == key_norm:
+            return url
+    # Some Telegram filenames contain the app name plus build labels.
+    for key, url in WEBSITES.items():
+        key_norm = _norm(key)
+        if len(key_norm) >= 5 and normalized.startswith(key_norm):
+            return url
+    return ""
+
 def _norm(s):
     return re.sub(r"[^0-9a-z\u4e00-\u9fff]", "", s.lower())
 
@@ -422,19 +467,28 @@ def _source_label(source):
 
 
 def _card_from_alt(app):
+    buttons = [("下载 IPA", app["download"], "official")]
+    website = website_for(app["name"])
+    if website:
+        buttons.append(("官网", website, "website"))
+    if app.get("repo"):
+        buttons.append(("作者仓库", app["repo"], ""))
     return {
         "name": app["name"], "subtitle": app["subtitle"],
         "icon": app["icon"], "version": str(app.get("version") or "").lstrip("v"),
         "date": app["date"], "size": app["size"],
         "min_os": app.get("min_os", ""), "source": "alt",
-        "buttons": [("下载 IPA", app["download"], "official"),
-                    ("作者仓库", app.get("repo", ""), "")],
+        "website": website,
+        "buttons": buttons,
         "search": app["name"].lower(),
     }
 
 
 def _card_from_tg(it):
     buttons = []
+    website = it.get("website") or website_for(_display_name(it["file"]))
+    if website:
+        buttons.append(("官网", website, "website"))
     if it.get("official"):
         if it.get("official_kind") == "GitHub":
             buttons.append(("作者仓库",
@@ -451,7 +505,8 @@ def _card_from_tg(it):
         "date": it.get("date", ""),
         "size": _normalize_size(it.get("size")),
         "min_os": it.get("min_os") or _min_os(it["file"]),
-        "source": "tg", "buttons": buttons,
+        "source": "tg", "website": website,
+        "buttons": buttons,
         "search": it["file"].lower(),
     }
 
@@ -587,6 +642,8 @@ padding:7px 14px;border-radius:99px}
 .btn:active{background:rgba(88,132,255,.4)}
 .btn.official{background:rgba(52,199,123,.2);border-color:rgba(52,199,123,.4);
 color:#c9f5da}
+.btn.website{background:rgba(255,193,7,.16);border-color:rgba(255,193,7,.38);
+color:#ffe6a3}
 .empty{color:#9aa3b2;text-align:center;padding:40px 0;display:none}
 .foot{color:#5f6775;font-size:12px;text-align:center;margin-top:20px}
 </style></head><body>
@@ -730,6 +787,9 @@ def main():
                                    "GitHub" if it["official"] else "")
         if key in OVERRIDES:
             it.update(OVERRIDES[key])
+        website = website_for(_display_name(it["file"]))
+        if website:
+            it["website"] = website
     write_page(state, fetch_oss(state))
     (ROOT / "state.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
