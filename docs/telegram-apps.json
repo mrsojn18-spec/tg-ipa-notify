@@ -1,5 +1,41 @@
 [
   {
+    "name": "锤子计算器",
+    "subtitle": "锤子计算器-0.1.0.ipa",
+    "icon": "",
+    "version": "0.1.0",
+    "date": "2026-12-25T06:32:59+00:00",
+    "size": "969.9 KB",
+    "min_os": "",
+    "source": "tg",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6871",
+        ""
+      ]
+    ],
+    "search": "锤子计算器-0.1.0.ipa"
+  },
+  {
+    "name": "发声计算器",
+    "subtitle": "发声计算器-1.0.0.ipa",
+    "icon": "",
+    "version": "1.0.0",
+    "date": "2026-12-25T06:32:59+00:00",
+    "size": "1.2 MB",
+    "min_os": "",
+    "source": "tg",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6871",
+        ""
+      ]
+    ],
+    "search": "发声计算器-1.0.0.ipa"
+  },
+  {
     "name": "Orca",
     "subtitle": "Orca-iOS-v0.2.0-unsigned.ipa",
     "icon": "",
