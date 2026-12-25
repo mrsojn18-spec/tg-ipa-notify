@@ -14,17 +14,21 @@
     "filza": "Filza_5.0.1_b8原版_秋名山.ipa",
     "filza_hidden": "Filza_Hidden_5.0.1_b8原版_秋名山.ipa",
     "ipccwatch": "IPCCWatch5.2.0.ipa",
-    "orca-ios": "Orca-iOS-v0.2.0-unsigned.ipa"
+    "orca-ios": "Orca-iOS-v0.2.0-unsigned.ipa",
+    "锤子计算器": "锤子计算器-0.1.0.ipa",
+    "发声计算器": "发声计算器-1.0.0.ipa"
   },
   "last_id": {
-    "ae86_ok": 6870
+    "ae86_ok": 6871
   },
   "posted": {
     "filza": 6,
     "filza_hidden": 6,
     "x_twitter": 7,
     "ipccwatch": 8,
-    "orca-ios": 9
+    "orca-ios": 9,
+    "锤子计算器": 10,
+    "发声计算器": 10
   },
   "catalog": {
     "instagram_460_ryuk210_ios": {
@@ -165,6 +169,28 @@
       "icon": "",
       "official": "https://github.com/huami1314/orca-ios/releases",
       "official_kind": "GitHub"
+    },
+    "锤子计算器": {
+      "file": "锤子计算器-0.1.0.ipa",
+      "size": "969.9 KB",
+      "channel": "ae86_ok",
+      "post_id": 6871,
+      "date": "2026-12-25T06:32:59+00:00",
+      "photo": "",
+      "icon": "",
+      "official": "",
+      "official_kind": ""
+    },
+    "发声计算器": {
+      "file": "发声计算器-1.0.0.ipa",
+      "size": "1.2 MB",
+      "channel": "ae86_ok",
+      "post_id": 6871,
+      "date": "2026-12-25T06:32:59+00:00",
+      "photo": "",
+      "icon": "",
+      "official": "",
+      "official_kind": ""
     }
   },
   "oss": {
@@ -707,6 +733,274 @@
       "size": 59561466,
       "download": "https://github.com/EPXiaohua/MD3Music-iOS/releases/download/v6.2.0%2B53/MD3Music-3D-unsigned.ipa",
       "checked": "2026-12-25T06:05:50.950262+00:00"
+    },
+    "999sian/melee-pc": {
+      "version": "0.5.0",
+      "date": "2026-12-21T22:39:21Z",
+      "size": 10361784,
+      "download": "https://github.com/999sian/melee-pc/releases/download/v0.5.0/Melee-iOS-arm64.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "youshen2/MeloX": {
+      "version": "1.6.1",
+      "date": "2026-12-12T07:52:42Z",
+      "size": 34588870,
+      "download": "https://github.com/youshen2/MeloX/releases/download/v1.6.1/MeloX-iOS-unsigned.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "abooodix0/SysMetricMeasurement": {
+      "version": "0.1.0",
+      "date": "2026-12-06T01:48:29Z",
+      "size": 1333733,
+      "download": "https://github.com/abooodix0/SysMetricMeasurement/releases/download/v0.1.0/MetricMeasurement-v0.1.0.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "ResistanceTo/MiniWatts": {
+      "version": "1.8.0",
+      "date": "2026-12-25T03:29:55Z",
+      "size": 3533319,
+      "download": "https://github.com/ResistanceTo/MiniWatts/releases/download/v1.8.0/MiniWatts-unsigned.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "coflyn/Mori": {
+      "version": "4.10.0",
+      "date": "2026-12-24T01:37:13Z",
+      "size": 2337623,
+      "download": "https://github.com/coflyn/Mori/releases/download/v4.10.0/Mori-v4.10.0-iOS-Unsigned.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "mornyeapp/Mornye": {
+      "version": "5.6.0",
+      "date": "2026-12-24T11:31:44Z",
+      "size": 41835656,
+      "download": "https://github.com/mornyeapp/Mornye/releases/download/v5.6.0/Mornye-v5.6.0-ios-unsigned.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "jxxghp/MoviePilot-App": {
+      "version": "2.1.5",
+      "date": "2026-12-22T02:16:07Z",
+      "size": 31067285,
+      "download": "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.1.5/MoviePilot-2.1.5-ios-legacy-unsigned.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "singleton-altman/MoviePilotLite": {
+      "version": "release-v1.3.3-2026-12-04",
+      "date": "2026-12-04T13:12:49Z",
+      "size": 37758545,
+      "download": "https://github.com/singleton-altman/MoviePilotLite/releases/download/release-v1.3.3-2026-12-04/ios-v1.3.3-2026-12-04.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "dddevid/Musly": {
+      "version": "2.1.0",
+      "date": "2026-12-08T16:59:41Z",
+      "size": 14410784,
+      "download": "https://github.com/dddevid/Musly/releases/download/v2.1.0/musly-ios.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "margbug01/MyDouyin": {
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "NeoFreeBird/app": {
+      "version": "7.5.0",
+      "date": "2026-12-17T18:53:24Z",
+      "size": 307207635,
+      "download": "https://github.com/NeoFreeBird/app/releases/download/v7.5.0/NeoFreeBird-sideloaded-Twitter_7.5.0_12.53.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "optimalabsistem/NusaNX": {
+      "version": "NusaNX-0.5.1",
+      "date": "2026-12-24T04:26:11Z",
+      "size": 13815977,
+      "download": "https://github.com/optimalabsistem/NusaNX/releases/download/NusaNX-0.5.1/NusaNX.0.5.1.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "NuvioMedia/NuvioMobile": {
+      "version": "1.0.1",
+      "date": "2026-11-21T14:50:47Z",
+      "size": 69936384,
+      "download": "https://github.com/NuvioMedia/NuvioMobile/releases/download/1.0.1/nuvio-1.0.1-full-release.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "verback2308/Opaline": {
+      "version": "1.13.0",
+      "date": "2026-12-17T15:44:58Z",
+      "size": 6760457,
+      "download": "https://github.com/verback2308/Opaline/releases/download/1.13.0/Opaline_1.13.0.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "nekohasekai/open-screen-sharing": {
+      "version": "1.1.0",
+      "date": "2026-12-13T16:22:29Z",
+      "size": 12223656,
+      "download": "https://github.com/nekohasekai/open-screen-sharing/releases/download/v1.1.0/OpenScreenSharing.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "NearFrame/OpenParsec": {
+      "version": "2.0.0",
+      "date": "2026-11-13T07:02:53Z",
+      "size": 4445097,
+      "download": "https://github.com/NearFrame/OpenParsec/releases/download/2.0.0/OpenParsec.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "huami1314/orca-ios": {
+      "version": "0.2.0",
+      "date": "2026-12-25T04:51:23Z",
+      "size": 20685408,
+      "download": "https://github.com/huami1314/orca-ios/releases/download/v0.2.0/Orca-iOS-v0.2.0-unsigned.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "MakrSas/orchard-ios": {
+      "version": "0.2",
+      "date": "2026-09-25T16:12:05Z",
+      "size": 18477287,
+      "download": "https://github.com/MakrSas/orchard-ios/releases/download/v0.2/Orchard.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "g8row/PhotosBackup": {
+      "version": "0.4.1",
+      "date": "2026-11-27T13:11:42Z",
+      "size": 2973509,
+      "download": "https://github.com/g8row/PhotosBackup/releases/download/0.4.1/PhotosBackup.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "ComicSparks/pikapika": {
+      "version": "1.8.32",
+      "date": "2026-12-19T12:08:32Z",
+      "size": 22241531,
+      "download": "https://github.com/ComicSparks/pikapika/releases/download/v1.8.32/pikapika-v1.8.32-ios_nosign-flutter_3.38.4.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "Starfallan/PiliNara": {
+      "version": "2.2.2",
+      "date": "2026-12-24T05:15:03Z",
+      "size": 26864765,
+      "download": "https://github.com/Starfallan/PiliNara/releases/download/2.2.2/PiliNara_ios_2.2.2%2B6344.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "bggRGjQaUbCoE/PiliPlus": {
+      "version": "2.2.1",
+      "date": "2026-11-14T08:11:53Z",
+      "size": 25053075,
+      "download": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "Duke486/PixAP": {
+      "version": "3.0.1",
+      "date": "2026-12-24T15:45:38Z",
+      "size": 29896885,
+      "download": "https://github.com/Duke486/PixAP/releases/download/v3.0.1/PixAP-iOS.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "Eslzzyl/Pixiv-SwiftUI": {
+      "version": "0.17.2",
+      "date": "2026-12-22T03:33:47Z",
+      "size": 13402745,
+      "download": "https://github.com/Eslzzyl/Pixiv-SwiftUI/releases/download/v0.17.2/Pixiv-SwiftUI.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "playportdev/playport": {
+      "version": "0.5.0",
+      "date": "2026-11-02T10:13:17Z",
+      "size": 413322913,
+      "download": "https://github.com/playportdev/playport/releases/download/v0.5.0/Playport-0.5.0.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "xmiguel911x/PSX3IOS": {
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "liuchuancong/pure_live": {
+      "version": "3.1.19",
+      "date": "2026-10-10T04:32:55Z",
+      "size": 66858114,
+      "download": "https://github.com/liuchuancong/pure_live/releases/download/v3.1.19/PureLive-3.1.19-4108-ios-arm64-trollstore.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "Michael-128/qBitControl": {
+      "version": "release-1.4.1",
+      "date": "2026-07-23T18:28:15Z",
+      "size": 4777720,
+      "download": "https://github.com/Michael-128/qBitControl/releases/download/release-1.4.1/qBitControl.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "TMaume/Recon-Bolt-Revived": {
+      "version": "2.7",
+      "date": "2026-12-23T01:01:07Z",
+      "size": 25302477,
+      "download": "https://github.com/TMaume/Recon-Bolt-Revived/releases/download/v2.7/Recon_Bolt-v2.7-Widgets.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "wm0104/RepoPocket": {
+      "version": "1.2.9",
+      "date": "2026-12-01T22:00:32Z",
+      "size": 13588573,
+      "download": "https://github.com/wm0104/RepoPocket/releases/download/v1.2.9/RepoPocket.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "TarbleFR/RewindBox": {
+      "version": "0.0.12",
+      "date": "2026-12-23T00:07:43Z",
+      "size": 373145082,
+      "download": "https://github.com/TarbleFR/RewindBox/releases/download/0.0.12/RewindBox-0.0.12.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "iam567/rich4-renew-app": {
+      "version": "1.4.2",
+      "date": "2026-12-08T15:01:47Z",
+      "size": 1544522042,
+      "download": "https://github.com/iam567/rich4-renew-app/releases/download/v1.4.2/rich4-1.4.2-unsigned.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "seanhowarthdev/Roam-Control": {
+      "version": "0.9.9",
+      "date": "2026-10-20T19:33:03Z",
+      "size": 4627321,
+      "download": "https://github.com/seanhowarthdev/Roam-Control/releases/download/v0.9.9/RoamControl-0.9.9-Build105.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "ekomlenovic/rush_hour_ios_android": {
+      "version": "2.2.2-b70",
+      "date": "2026-11-10T17:40:40Z",
+      "size": 19091977,
+      "download": "https://github.com/ekomlenovic/rush_hour_ios_android/releases/download/v2.2.2-b70/rush-hours-unsigned.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "faroukbmiled/RyukSign": {
+      "version": "4.8.0",
+      "date": "2026-12-24T22:45:37Z",
+      "size": 55602180,
+      "download": "https://github.com/faroukbmiled/RyukSign/releases/download/v4.8.0/RyukSign.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "donbytyqi/scenebox": {
+      "version": "1.0.4",
+      "date": "2026-09-23T15:44:54Z",
+      "size": 30593765,
+      "download": "https://github.com/donbytyqi/scenebox/releases/download/v1.0.4/SceneBox-1.0.4.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "lollipopkit/ServerBox": {
+      "version": "1.0.2209",
+      "date": "2026-12-24T06:39:16Z",
+      "size": 75423945,
+      "download": "https://github.com/lollipopkit/ServerBox/releases/download/v1.0.2209/ServerBox_v1.0.2209_NoSign.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "xibrox/Shirox": {
+      "version": "latest",
+      "date": "2026-10-08T13:11:34Z",
+      "size": 27327422,
+      "download": "https://github.com/xibrox/Shirox/releases/download/latest/Shirox.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "SideStore/SideStore": {
+      "version": "0.7.0-alpha",
+      "date": "2026-09-15T11:12:49Z",
+      "size": 27770821,
+      "download": "https://github.com/SideStore/SideStore/releases/download/0.7.0-alpha/SideStore.ipa",
+      "checked": "2026-12-25T07:02:00.672247+00:00"
+    },
+    "akinal5765-byte/Silverphase": {
+      "checked": "2026-12-25T07:02:00.672247+00:00"
     }
   }
 }
