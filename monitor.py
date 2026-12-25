@@ -90,12 +90,13 @@ def bot_api(method, params):
 def send_bot(text):
     if os.environ.get("DRY_RUN"):
         print("[dry-run]", text)
-        return
-    bot_api("sendMessage", {
+        return -1
+    result = bot_api("sendMessage", {
         "chat_id": os.environ["CHANNEL_ID"],
         "text": text,
         "disable_web_page_preview": "true",
     })
+    return result["message_id"]
 
 
 def copy_post(channel, post_id):
@@ -126,10 +127,55 @@ def delete_post(message_id):
         print(f"delete {message_id} failed: {e}", file=sys.stderr)
 
 
+def write_page(state):
+    """Render docs/index.html: latest IPA per app, newest first."""
+    import datetime
+    items = sorted(state["catalog"].values(),
+                   key=lambda x: x["post_id"], reverse=True)
+    now = datetime.datetime.now(
+        datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
+    cards = []
+    for it in items:
+        url = f"https://t.me/{it['channel']}/{it['post_id']}"
+        cards.append(
+            '<a class="card" href="{url}">'
+            '<div class="name">{name}</div>'
+            '<div class="meta">{size} · @{channel} · 点开下载</div></a>'.format(
+                url=html.escape(url),
+                name=html.escape(it["file"]),
+                size=html.escape(it["size"]),
+                channel=html.escape(it["channel"]),
+            ))
+    page = f"""<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPA 最新版</title>
+<style>
+body{{font-family:-apple-system,sans-serif;background:#0f1115;color:#eee;
+margin:0;padding:16px}}
+h1{{font-size:20px;margin:4px 0 2px}}
+.sub{{color:#8a8f98;font-size:13px;margin-bottom:14px}}
+.card{{display:block;background:#1a1d24;border-radius:14px;padding:14px 16px;
+margin-bottom:10px;color:#eee;text-decoration:none}}
+.card:active{{background:#232733}}
+.name{{font-size:15px;font-weight:600;word-break:break-all}}
+.meta{{color:#8a8f98;font-size:13px;margin-top:4px}}
+</style></head><body>
+<h1>IPA 最新版</h1>
+<div class="sub">每个 App 只显示最新版 · 更新于 {now}（北京时间）· 每 15 分钟自动检查</div>
+{''.join(cards) if cards else '<div class="sub">暂无</div>'}
+</body></html>
+"""
+    docs = ROOT / "docs"
+    docs.mkdir(exist_ok=True)
+    (docs / "index.html").write_text(page, encoding="utf-8")
+
+
 def main():
     config = load_json("config.json", {"channels": [], "extensions": [".ipa"]})
     state = load_json("state.json", {"last_id": {}, "apps": {}})
     state.setdefault("posted", {})  # app_key -> message_id in private channel
+    state.setdefault("catalog", {})  # app_key -> latest post info for the page
     exts = tuple(e.lower() for e in config.get("extensions", [".ipa"]))
     first_run = not state["last_id"]
     new_count = 0
@@ -144,6 +190,21 @@ def main():
         last_seen = state["last_id"].get(channel, 0)
         fresh = [p for p in posts if p["id"] > last_seen]
         state["last_id"][channel] = max(p["id"] for p in posts)
+
+        # Catalog: latest post per app from everything currently visible,
+        # so the web page is seeded even for posts seen before it existed.
+        for post in posts:
+            for f in post["files"]:
+                if not f["name"].lower().endswith(exts):
+                    continue
+                key = app_key(f["name"])
+                cur = state["catalog"].get(key)
+                if not cur or post["id"] >= cur["post_id"]:
+                    state["catalog"][key] = {
+                        "file": f["name"], "size": f["size"],
+                        "channel": channel, "post_id": post["id"],
+                    }
+                    state["apps"][key] = f["name"]
 
         for post in fresh:
             ipa_files = [f for f in post["files"]
@@ -166,12 +227,16 @@ def main():
                 key = app_key(f["name"])
                 if new_mid is None:
                     tag = "更新" if key in state["apps"] else "新应用"
-                    send_bot(
+                    new_mid = send_bot(
                         f"📱 {tag} IPA\n"
                         f"{f['name']}（{f['size']}）\n"
                         f"来源：@{channel}\n"
                         f"https://t.me/{channel}/{post['id']}"
                     )
+                    old_mid = state["posted"].get(key)
+                    if old_mid and old_mid != new_mid:
+                        delete_post(old_mid)
+                    state["posted"][key] = new_mid
                 else:
                     old_mid = state["posted"].get(key)
                     if old_mid and old_mid != new_mid:
@@ -184,6 +249,7 @@ def main():
         chans = "、".join("@" + c for c in config["channels"])
         send_bot(f"✅ IPA 监控已开始：{chans}\n之后有新 .ipa 会发到这里。")
 
+    write_page(state)
     (ROOT / "state.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"done, notified {new_count} new IPA post(s)")
