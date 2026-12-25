@@ -134,6 +134,19 @@ def delete_post(message_id):
 
 
 
+
+# Hand-checked corrections: search matching gets these wrong.
+OVERRIDES = {
+    "x_twitter": {
+        "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d3/48/49/d3484936-afa9-2221-710e-468a8ce83cc0/ProductionAppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+        "official": "https://apps.apple.com/us/app/x/id333903271",
+        "official_kind": "App Store",
+    },
+    # Real Filza is not on the App Store; search hits a lookalike.
+    "filza": {"official": "", "official_kind": ""},
+    "filza_hidden": {"official": "", "official_kind": ""},
+}
+
 def _norm(s):
     return re.sub(r"[^0-9a-z\u4e00-\u9fff]", "", s.lower())
 
@@ -155,7 +168,27 @@ def fetch_icon(name):
                 track = _norm(res.get("trackName", ""))
                 base = _norm(name.split("_")[0])
                 if track.startswith(base) or base in track:
-                    return res.get("artworkUrl100", "")
+                    return (res.get("artworkUrl100", ""),
+                            res.get("trackViewUrl", ""))
+    return ("", "")
+
+
+
+def fetch_github(name):
+    """Open-source repo whose name matches the app; return Releases URL."""
+    base = name.split("_")[0]
+    url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode(
+        {"q": base, "per_page": 10})
+    try:
+        req = urllib.request.Request(url, headers={
+            **UA, "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            items = json.loads(r.read()).get("items", [])
+    except Exception:
+        return ""
+    for it in items:
+        if _norm(it.get("name", "")) == _norm(base):
+            return it["html_url"] + "/releases"
     return ""
 
 
@@ -206,13 +239,21 @@ def write_page(state):
                 'hsl(%d,75%%,55%%),hsl(%d,75%%,42%%))">%s</div>'
                 % (_hue(name), (_hue(name) + 50) % 360,
                    html.escape(name[:1].upper())))
+        official = it.get("official") or ""
+        kind = it.get("official_kind") or "官方"
+        buttons = ""
+        if official:
+            buttons += ('<a class="btn official" href="%s">%s</a>'
+                        % (html.escape(official), html.escape(kind)))
+        buttons += ('<a class="btn" href="%s">Telegram</a>'
+                    % html.escape(url))
         cards.append(
-            '<a class="card" href="{url}" data-name="{search}">'
+            '<div class="card" data-name="{search}">'
             + icon_html +
             '<div class="body"><div class="name">{name}</div>'
             '<div class="file">{file}</div>'
-            '<div class="badges">{badges}</div></div>'
-            '<div class="chev">›</div></a>'.format(
+            '<div class="badges">{badges}</div>'
+            '<div class="btns">' + buttons + '</div></div></div>'.format(
                 url=html.escape(url),
                 search=html.escape(it["file"].lower()),
                 name=html.escape(name),
@@ -256,7 +297,13 @@ overflow:hidden;text-overflow:ellipsis}
 .badges{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
 .badge{font-size:11px;color:#cfd6e4;background:rgba(255,255,255,.1);
 padding:3px 8px;border-radius:99px}
-.chev{color:#6b7280;font-size:22px;flex:none}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btn{font-size:13px;font-weight:600;color:#dbe4ff;text-decoration:none;
+background:rgba(88,132,255,.22);border:1px solid rgba(120,160,255,.35);
+padding:7px 14px;border-radius:99px}
+.btn:active{background:rgba(88,132,255,.4)}
+.btn.official{background:rgba(52,199,123,.2);border-color:rgba(52,199,123,.4);
+color:#c9f5da}
 .empty{color:#9aa3b2;text-align:center;padding:40px 0;display:none}
 .foot{color:#5f6775;font-size:12px;text-align:center;margin-top:20px}
 </style></head><body>
@@ -368,8 +415,14 @@ def main():
         send_bot(f"✅ IPA 监控已开始：{chans}\n之后有新 .ipa 会发到这里。")
 
     for key, it in state["catalog"].items():
-        if "icon" not in it:
-            it["icon"] = fetch_icon(_display_name(it["file"]))
+        if "official" not in it:
+            it["icon"], store_url = fetch_icon(_display_name(it["file"]))
+            it["official"] = store_url or fetch_github(
+                _display_name(it["file"]))
+            it["official_kind"] = ("App Store" if store_url else
+                                   "GitHub" if it["official"] else "")
+        if key in OVERRIDES:
+            it.update(OVERRIDES[key])
     write_page(state)
     (ROOT / "state.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
