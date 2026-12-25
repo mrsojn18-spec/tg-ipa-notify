@@ -6,6 +6,8 @@ on:
     paths:
       - "maas-sign/**"
       - ".github/workflows/build-sign.yml"
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -32,3 +34,9 @@ jobs:
         with:
           name: MaasSign-unsigned
           path: maas-sign/MaasSign-unsigned.ipa
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: maas-sign-v0.1.0
+          name: MaasSign v0.1.0
+          files: maas-sign/MaasSign-unsigned.ipa
