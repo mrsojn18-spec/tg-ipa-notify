@@ -248,18 +248,13 @@ def write_page(state):
         buttons += ('<a class="btn" href="%s">Telegram</a>'
                     % html.escape(url))
         cards.append(
-            '<div class="card" data-name="{search}">'
-            + icon_html +
-            '<div class="body"><div class="name">{name}</div>'
-            '<div class="file">{file}</div>'
-            '<div class="badges">{badges}</div>'
-            '<div class="btns">' + buttons + '</div></div></div>'.format(
-                url=html.escape(url),
-                search=html.escape(it["file"].lower()),
-                name=html.escape(name),
-                file=html.escape(it["file"]),
-                badges=badges,
-            ))
+            '<div class="card" data-name="%s">%s'
+            '<div class="body"><div class="name">%s</div>'
+            '<div class="file">%s</div>'
+            '<div class="badges">%s</div>'
+            '<div class="btns">%s</div></div></div>' % (
+                html.escape(it["file"].lower()), icon_html,
+                html.escape(name), html.escape(it["file"]), badges, buttons))
     page = """<!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
