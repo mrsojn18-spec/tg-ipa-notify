@@ -3,8 +3,8 @@
     "name": "Antunes",
     "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
-    "version": "5.1",
-    "date": "2026-12-25T13:44:17Z",
+    "version": "5.2",
+    "date": "2026-12-25T15:50:19Z",
     "size": "12.5 MB",
     "min_os": "16.0",
     "source": "alt",
@@ -12,7 +12,7 @@
     "buttons": [
       [
         "下载 IPA",
-        "https://github.com/Anyu1014/Antunes/releases/download/5.1/Antunes-5.1.ipa",
+        "https://github.com/Anyu1014/Antunes/releases/download/5.2/Antunes-5.2.ipa",
         "official"
       ],
       [
