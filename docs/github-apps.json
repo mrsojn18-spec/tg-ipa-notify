@@ -24,6 +24,30 @@
     "search": "app"
   },
   {
+    "name": "PixAP",
+    "subtitle": "专为 iPhone 和 iPad 打造的原生 Pixiv 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PixAP/icon.webp",
+    "version": "3.0.2",
+    "date": "2026-12-25T17:39:00Z",
+    "size": "30.0 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Duke486/PixAP/releases/download/v3.0.2/PixAP-iOS.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Duke486/PixAP",
+        ""
+      ]
+    ],
+    "search": "pixap"
+  },
+  {
     "name": "Andarium",
     "subtitle": "Android on iPhone and iPad",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Andarium/icon.webp",
@@ -509,30 +533,6 @@
       ]
     ],
     "search": "apollo for reddit"
-  },
-  {
-    "name": "PixAP",
-    "subtitle": "专为 iPhone 和 iPad 打造的原生 Pixiv 客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PixAP/icon.webp",
-    "version": "3.0.1",
-    "date": "2026-12-24T15:45:38Z",
-    "size": "28.5 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Duke486/PixAP/releases/download/v3.0.1/PixAP-iOS.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Duke486/PixAP",
-        ""
-      ]
-    ],
-    "search": "pixap"
   },
   {
     "name": "Getipa",
