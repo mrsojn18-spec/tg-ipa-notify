@@ -106,6 +106,35 @@
     "search": "dsmgr"
   },
   {
+    "name": "MoviePilot",
+    "subtitle": "MoviePilot 的 iOS 原生客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MoviePilot-App/icon.webp",
+    "version": "2.1.6",
+    "date": "2026-12-25T09:51:54Z",
+    "size": "29.7 MB",
+    "min_os": "17.0",
+    "source": "alt",
+    "website": "https://movie-pilot.org/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.1.6/MoviePilot-2.1.6-ios-legacy-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://movie-pilot.org/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/jxxghp/MoviePilot-App",
+        ""
+      ]
+    ],
+    "search": "moviepilot"
+  },
+  {
     "name": "CarWithin",
     "subtitle": "在 iPhone 上运行并操作 CarPlay",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CarWithin/icon.webp",
@@ -162,6 +191,30 @@
       ]
     ],
     "search": "twindesk"
+  },
+  {
+    "name": "MD3Music",
+    "subtitle": "基于酷狗音乐 API 的 Material 3 音乐播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MD3Music-iOS/icon.webp",
+    "version": "6.4.1+56",
+    "date": "2026-12-25T08:27:27Z",
+    "size": "56.6 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/EPXiaohua/MD3Music-iOS/releases/download/v6.4.1%2B56/MD3Music-3D-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/EPXiaohua/MD3Music-iOS",
+        ""
+      ]
+    ],
+    "search": "md3music"
   },
   {
     "name": "小浣熊阅读",
@@ -1095,35 +1148,6 @@
       ]
     ],
     "search": "pixiv-swiftui"
-  },
-  {
-    "name": "MoviePilot",
-    "subtitle": "MoviePilot 的 iOS 原生客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MoviePilot-App/icon.webp",
-    "version": "2.1.5",
-    "date": "2026-12-22T02:16:07Z",
-    "size": "29.6 MB",
-    "min_os": "17.0",
-    "source": "alt",
-    "website": "https://movie-pilot.org/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.1.5/MoviePilot-2.1.5-ios-legacy-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://movie-pilot.org/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/jxxghp/MoviePilot-App",
-        ""
-      ]
-    ],
-    "search": "moviepilot"
   },
   {
     "name": "Swift C001APK",
@@ -2957,30 +2981,6 @@
       ]
     ],
     "search": "rush hours"
-  },
-  {
-    "name": "MD3Music",
-    "subtitle": "基于酷狗音乐 API 的 Material 3 音乐播放器",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MD3Music-iOS/icon.webp",
-    "version": "6.2.0+53",
-    "date": "2026-11-09T08:34:00Z",
-    "size": "56.8 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/EPXiaohua/MD3Music-iOS/releases/download/v6.2.0%2B53/MD3Music-3D-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/EPXiaohua/MD3Music-iOS",
-        ""
-      ]
-    ],
-    "search": "md3music"
   },
   {
     "name": "iDeck",
