@@ -1,5 +1,86 @@
 [
   {
+    "name": "MiniWatts",
+    "subtitle": "MiniWatts-1.8.0_秋名山.ipa",
+    "icon": "",
+    "version": "1.8.0",
+    "date": "2026-12-25T11:54:58+00:00",
+    "size": "3.4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6880",
+        ""
+      ]
+    ],
+    "search": "miniwatts-1.8.0_秋名山.ipa"
+  },
+  {
+    "name": "Reynard beta越狱版",
+    "subtitle": "Reynard-0.26.1 beta越狱版_秋名山.ipa",
+    "icon": "",
+    "version": "0.26.1",
+    "date": "2026-12-25T11:32:59+00:00",
+    "size": "106.3 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6876",
+        ""
+      ]
+    ],
+    "search": "reynard-0.26.1 beta越狱版_秋名山.ipa"
+  },
+  {
+    "name": "LCSign",
+    "subtitle": "LCSign-1.6-4.ipa",
+    "icon": "",
+    "version": "1.6-4.ipa",
+    "date": "2026-12-25T09:19:58+00:00",
+    "size": "23.4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6875",
+        ""
+      ]
+    ],
+    "search": "lcsign-1.6-4.ipa"
+  },
+  {
+    "name": "语音计算器",
+    "subtitle": "语音计算器-1.1.0-iOS15.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c2/2f/78/c22f7892-f94a-eb15-75c9-596af50a8c86/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/100x100bb.jpg",
+    "version": "1.1.0",
+    "date": "2026-12-25T09:18:58+00:00",
+    "size": "3.7 MB",
+    "min_os": "15",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/%E8%AF%AD%E9%9F%B3%E8%AE%A1%E7%AE%97%E5%99%A8-%E6%9C%89%E5%A3%B0%E8%AE%B0%E8%B4%A6%E8%AE%A1%E7%AE%97%E6%9C%BA-%E5%BE%AE%E5%95%86%E9%BB%98%E8%AE%A4%E8%AE%A1%E7%AE%97%E5%99%A8/id1299622541?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6874",
+        ""
+      ]
+    ],
+    "search": "语音计算器-1.1.0-ios15.ipa"
+  },
+  {
     "name": "锤子计算器",
     "subtitle": "锤子计算器-0.1.0.ipa",
     "icon": "",
@@ -40,7 +121,7 @@
   {
     "name": "Orca",
     "subtitle": "Orca-iOS-v0.2.0-unsigned.ipa",
-    "icon": "",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9d/47/09/9d470939-5889-80db-6270-49cc8ea04c94/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
     "version": "0.2.0-unsigned.ipa",
     "date": "2026-12-25T06:01:41+00:00",
     "size": "19.7 MB",
@@ -49,9 +130,9 @@
     "website": "",
     "buttons": [
       [
-        "作者仓库",
-        "https://github.com/huami1314/orca-ios",
-        ""
+        "App Store",
+        "https://apps.apple.com/cn/app/orca-ide/id6766130217?uo=4",
+        "official"
       ],
       [
         "Telegram",
@@ -107,7 +188,7 @@
   {
     "name": "Filza b8",
     "subtitle": "Filza_5.0.1_b8原版_秋名山.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fc/2a/d3/fc2ad3cd-1536-b16c-3ff6-f89d9de26e82/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "icon": "",
     "version": "5.0.1",
     "date": "2026-12-25T01:32:31+00:00",
     "size": "19.8 MB",
@@ -126,7 +207,7 @@
   {
     "name": "Filza Hidden b8",
     "subtitle": "Filza_Hidden_5.0.1_b8原版_秋名山.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fc/2a/d3/fc2ad3cd-1536-b16c-3ff6-f89d9de26e82/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "icon": "",
     "version": "5.0.1",
     "date": "2026-12-25T01:32:31+00:00",
     "size": "19.8 MB",
