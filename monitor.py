@@ -56,9 +56,13 @@ def parse_posts(page, channel):
             size = html.unescape(re.sub(r"<[^>]+>", "", extra)).strip()
             if name:
                 files.append({"name": name, "size": size})
-        if files:
-            dm = re.search(r'datetime="([^"]+)"', block)
+        dm = re.search(r'datetime="([^"]+)"', block)
+        photos = re.findall(
+            r"tgme_widget_message_photo_wrap[^>]*"
+            r"background-image:url\('([^']+)'\)", block)
+        if files or photos:
             posts.append({"id": msg_id, "files": files,
+                          "photo": photos[0] if photos else "",
                           "date": dm.group(1) if dm else ""})
     # de-dupe by id, keep order
     seen, out = set(), []
@@ -129,6 +133,32 @@ def delete_post(message_id):
         print(f"delete {message_id} failed: {e}", file=sys.stderr)
 
 
+
+def _norm(s):
+    return re.sub(r"[^0-9a-z\u4e00-\u9fff]", "", s.lower())
+
+
+def fetch_icon(name):
+    """Real app icon from the App Store search API, matched by name."""
+    for country in ("CN", "US"):
+        for term in (name.split("_")[0], name, name.replace("_", " ")):
+            url = "https://itunes.apple.com/search?" + urllib.parse.urlencode(
+                {"term": term, "entity": "software", "limit": 5,
+                 "country": country})
+            try:
+                req = urllib.request.Request(url, headers=UA)
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    results = json.loads(r.read()).get("results", [])
+            except Exception:
+                continue
+            for res in results:
+                track = _norm(res.get("trackName", ""))
+                base = _norm(name.split("_")[0])
+                if track.startswith(base) or base in track:
+                    return res.get("artworkUrl100", "")
+    return ""
+
+
 def _display_name(filename):
     stem = re.sub(r"\.ipa$", "", filename, flags=re.I)
     stem = re.sub(r"[-_ ]?v?\d+(\.\d+){1,3}.*$", "", stem)
@@ -167,18 +197,24 @@ def write_page(state):
         badges = "".join(
             f'<span class="badge">{html.escape(b)}</span>'
             for b in [ver, it["size"], date] if b)
+        icon_url = it.get("icon") or it.get("photo") or ""
+        if icon_url:
+            icon_html = '<img class="icon" src="%s" alt="">' % html.escape(icon_url)
+        else:
+            icon_html = (
+                '<div class="icon" style="background:linear-gradient(135deg,'
+                'hsl(%d,75%%,55%%),hsl(%d,75%%,42%%))">%s</div>'
+                % (_hue(name), (_hue(name) + 50) % 360,
+                   html.escape(name[:1].upper())))
         cards.append(
             '<a class="card" href="{url}" data-name="{search}">'
-            '<div class="icon" style="background:linear-gradient(135deg,'
-            'hsl({hue},75%,55%),hsl({hue2},75%,42%))">{letter}</div>'
+            + icon_html +
             '<div class="body"><div class="name">{name}</div>'
             '<div class="file">{file}</div>'
             '<div class="badges">{badges}</div></div>'
             '<div class="chev">›</div></a>'.format(
                 url=html.escape(url),
                 search=html.escape(it["file"].lower()),
-                hue=_hue(name), hue2=(_hue(name) + 50) % 360,
-                letter=html.escape(name[:1].upper()),
                 name=html.escape(name),
                 file=html.escape(it["file"]),
                 badges=badges,
@@ -209,7 +245,7 @@ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
 border-radius:20px;padding:14px 16px;margin-bottom:11px;
 box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .card:active{transform:scale(.985);background:rgba(255,255,255,.11)}
-.icon{width:52px;height:52px;flex:none;border-radius:14px;display:flex;
+.icon{width:52px;height:52px;flex:none;border-radius:14px;object-fit:cover;display:flex;
 align-items:center;justify-content:center;font-size:24px;font-weight:700;
 color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.3)}
 .body{flex:1;min-width:0}
@@ -272,6 +308,7 @@ def main():
 
         # Catalog: latest post per app from everything currently visible,
         # so the web page is seeded even for posts seen before it existed.
+        photo_by_id = {p["id"]: p["photo"] for p in posts if p.get("photo")}
         for post in posts:
             for f in post["files"]:
                 if not f["name"].lower().endswith(exts):
@@ -283,6 +320,7 @@ def main():
                         "file": f["name"], "size": f["size"],
                         "channel": channel, "post_id": post["id"],
                         "date": post.get("date", ""),
+                        "photo": photo_by_id.get(post["id"] - 1, ""),
                     }
                     state["apps"][key] = f["name"]
 
@@ -329,6 +367,9 @@ def main():
         chans = "、".join("@" + c for c in config["channels"])
         send_bot(f"✅ IPA 监控已开始：{chans}\n之后有新 .ipa 会发到这里。")
 
+    for key, it in state["catalog"].items():
+        if "icon" not in it:
+            it["icon"] = fetch_icon(_display_name(it["file"]))
     write_page(state)
     (ROOT / "state.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
