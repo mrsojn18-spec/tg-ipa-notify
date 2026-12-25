@@ -1,5 +1,58 @@
 [
   {
+    "name": "APP",
+    "subtitle": "iOS 应用下载与签名工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
+    "version": "3.3.2",
+    "date": "2026-12-25T17:39:02Z",
+    "size": "67.0 MB",
+    "min_os": "16.4",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/pxx917144686/APP/releases/download/3.3.2/APP_3.3.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/pxx917144686/APP",
+        ""
+      ]
+    ],
+    "search": "app"
+  },
+  {
+    "name": "Andarium",
+    "subtitle": "Android on iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Andarium/icon.webp",
+    "version": "andarium-1.4",
+    "date": "2026-12-25T17:17:42Z",
+    "size": "1228.5 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "https://kernarium.com/andarium/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/imxieyi/Kernarium/releases/download/andarium-1.4/Andarium-1.4-27.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://kernarium.com/andarium/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/imxieyi/Kernarium",
+        ""
+      ]
+    ],
+    "search": "andarium"
+  },
+  {
     "name": "Spotube",
     "subtitle": "Cross-platform open-source music streaming app",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Spotube/icon.webp",
@@ -586,30 +639,6 @@
       ]
     ],
     "search": "mornye"
-  },
-  {
-    "name": "APP",
-    "subtitle": "iOS 应用下载与签名工具",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
-    "version": "3.3.1",
-    "date": "2026-12-24T08:52:22Z",
-    "size": "66.9 MB",
-    "min_os": "16.4",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/pxx917144686/APP/releases/download/3.3.1/APP_3.3.1.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/pxx917144686/APP",
-        ""
-      ]
-    ],
-    "search": "app"
   },
   {
     "name": "Erosion-CN",
@@ -1884,35 +1913,6 @@
       ]
     ],
     "search": "airbeep"
-  },
-  {
-    "name": "Andarium",
-    "subtitle": "Android on iPhone and iPad",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Andarium/icon.webp",
-    "version": "andarium-1.3",
-    "date": "2026-12-15T00:13:32Z",
-    "size": "1215.1 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "https://kernarium.com/andarium/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/imxieyi/Kernarium/releases/download/andarium-1.3/Andarium-1.3-20.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://kernarium.com/andarium/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/imxieyi/Kernarium",
-        ""
-      ]
-    ],
-    "search": "andarium"
   },
   {
     "name": "Open Screen Sharing",
