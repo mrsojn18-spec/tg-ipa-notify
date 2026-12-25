@@ -27,76 +27,96 @@
       "file": "Instagram_460_Ryuk210_iOS16.3+_秋名山.ipa",
       "size": "403.6 MB",
       "channel": "ae86_ok",
-      "post_id": 6843
+      "post_id": 6843,
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/5d/98/51/5d98512a-c223-3a97-feee-5a77f92cf44a/Prod-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-85-220.png/100x100bb.jpg"
     },
     "sidekite": {
       "file": "SideKite_2.3.1.ipa",
       "size": "61.2 MB",
       "channel": "ae86_ok",
-      "post_id": 6847
+      "post_id": 6847,
+      "icon": ""
     },
     "x_twitter": {
       "file": "X_Twitter_12.55_NFB7501_秋名山.ipa",
       "size": "313.4 MB",
       "channel": "ae86_ok",
       "post_id": 6868,
-      "date": "2026-12-25T03:21:58+00:00"
+      "date": "2026-12-25T03:21:58+00:00",
+      "photo": "",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e7/f3/6f/e7f36f52-ce6c-3e2a-c0ef-09eae79425b3/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.jpeg/100x100bb.jpg"
     },
     "小红书": {
       "file": "小红书_9.60.1_红薯液态1.9_秋名山.ipa",
       "size": "211.1 MB",
       "channel": "ae86_ok",
       "post_id": 6852,
-      "date": "2026-12-23T23:34:58+00:00"
+      "date": "2026-12-23T23:34:58+00:00",
+      "photo": "https://cdn5.telesco.pe/file/gvrKzHAB-zF68YUhWuuqIEzHSQ0-223vucTee1LoAksQRgiwbY17bER1LinozmyoZUIg7H6YbEkfn3x4edrXx0T-qZn7959QVHblkhkBd3TraOmd1ZnN6a0FK5vH1j50n_81SZov4lk-kGhU7i5mKVzjjvySgeviaYUXopibGSW4uystMRNoHwCiC9LQW9p-zLdIaIppkLaVXTsp6jRYol9LsoMj1e87aQ-CEwYdNnl0FT2IJ7G8p9BYd5cZXnhXI-mCVjMQzNDwsqzxbym-8r5CfuUtOnrFIbN3JHvWC-PIT3BS2bb2261__UgkDf2qTBFBki1L6eozdnFv-NbdYA.jpg",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/ed/d6/8bedd67e-7aa5-1b70-74ef-248d0a9d8e44/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg"
     },
     "哔哩哔哩": {
       "file": "哔哩哔哩_9.25_纯净下载_秋名山.ipa",
       "size": "389.6 MB",
       "channel": "ae86_ok",
       "post_id": 6853,
-      "date": "2026-12-24T01:54:58+00:00"
+      "date": "2026-12-24T01:54:58+00:00",
+      "photo": "",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/30/58/c2/3058c2ea-4962-90f6-fa61-c78e2f68d61b/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg"
     },
     "ipcc守卫": {
       "file": "IPCC守卫-5.1.2-发烫修复版.ipa",
       "size": "4.2 MB",
       "channel": "ae86_ok",
       "post_id": 6857,
-      "date": "2026-12-24T14:06:14+00:00"
+      "date": "2026-12-24T14:06:14+00:00",
+      "photo": "",
+      "icon": ""
     },
     "loon": {
       "file": "Loon_3.5.5_3uFPSync.ipa",
       "size": "51.2 MB",
       "channel": "ae86_ok",
       "post_id": 6858,
-      "date": "2026-12-24T15:19:58+00:00"
+      "date": "2026-12-24T15:19:58+00:00",
+      "photo": "",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4a/11/48/4a114870-ff63-a268-ac70-e922a3adda6c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg"
     },
     "wqfiles": {
       "file": "WQFiles_0.9.92_秋名山.ipa",
       "size": "4.2 MB",
       "channel": "ae86_ok",
       "post_id": 6859,
-      "date": "2026-12-24T16:32:59+00:00"
+      "date": "2026-12-24T16:32:59+00:00",
+      "photo": "",
+      "icon": ""
     },
     "bilisail": {
       "file": "BiliSail-1.3.4+2-ios-arm64-unsigned.ipa",
       "size": "46.8 MB",
       "channel": "ae86_ok",
       "post_id": 6862,
-      "date": "2026-12-24T22:16:58+00:00"
+      "date": "2026-12-24T22:16:58+00:00",
+      "photo": "https://cdn5.telesco.pe/file/M3tFKKAh9Yw3uYONEpXbsV6eA1IJ2RzN2QzMAyrcoJ4-IPpcAwoWGXe9ynaihAQNfDNvmByzIu_gN9_brLWoW0cnYhuAVl2Az0MEdV6SK-xXGPB5nlvqCKee7OW3m-MnvROhFMe80bMu4v9C__vVPyOVRtE7owN7ATrDsGx_nVBc7jzdI3w3h8OpaaJF3WzPXf1kp5D7f4sMuwpgMHh1iRNfoQLrhxJK8TOlhNybLvi8Q0dUa9BT8xDWEQw3IuqiXljHfEqwJ4X7SV81FO0yokkPkHvOgIffSvS_eiS3IWvlORUyxQAUCe937J8X61icTCWiZIBaqya8dbPgRjg-xg.jpg",
+      "icon": ""
     },
     "filza": {
       "file": "Filza_5.0.1_b8原版_秋名山.ipa",
       "size": "19.8 MB",
       "channel": "ae86_ok",
       "post_id": 6863,
-      "date": "2026-12-25T01:32:31+00:00"
+      "date": "2026-12-25T01:32:31+00:00",
+      "photo": "",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fc/2a/d3/fc2ad3cd-1536-b16c-3ff6-f89d9de26e82/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg"
     },
     "filza_hidden": {
       "file": "Filza_Hidden_5.0.1_b8原版_秋名山.ipa",
       "size": "19.8 MB",
       "channel": "ae86_ok",
       "post_id": 6863,
-      "date": "2026-12-25T01:32:31+00:00"
+      "date": "2026-12-25T01:32:31+00:00",
+      "photo": "",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fc/2a/d3/fc2ad3cd-1536-b16c-3ff6-f89d9de26e82/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg"
     }
   }
 }
