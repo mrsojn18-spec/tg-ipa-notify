@@ -1,5 +1,140 @@
 [
   {
+    "name": "DouDuo",
+    "subtitle": "原生 SwiftUI 第三方抖音客户端，适配折叠屏与 iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DouDuo/icon.webp",
+    "version": "3.3.0",
+    "date": "2026-12-25T12:07:02Z",
+    "size": "24.2 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "https://oneduo.app",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/81199000/DouDuo/releases/download/v3.3.0/DouDuo-3.3.0-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://oneduo.app",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/81199000/DouDuo",
+        ""
+      ]
+    ],
+    "search": "douduo"
+  },
+  {
+    "name": "GuoDuo",
+    "subtitle": "原生 SwiftUI 红果短剧客户端，适配折叠屏与 iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GuoDuo/icon.webp",
+    "version": "2.2",
+    "date": "2026-12-25T12:05:24Z",
+    "size": "15.8 MB",
+    "min_os": "18.4",
+    "source": "alt",
+    "website": "https://oneduo.app",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/81199000/GuoDuo/releases/download/v2.2/GuoDuo-2.2-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://oneduo.app",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/81199000/GuoDuo",
+        ""
+      ]
+    ],
+    "search": "guoduo"
+  },
+  {
+    "name": "Ghost Remote",
+    "subtitle": "Open terminals on your other iGhostVT devices",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
+    "version": "1.7.5-474",
+    "date": "2026-12-25T11:50:52Z",
+    "size": "6.8 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.5-474/GhostRemote-1.7.5-474.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/owngoal-dev/iGhostVT",
+        ""
+      ]
+    ],
+    "search": "ghost remote"
+  },
+  {
+    "name": "DSMgr",
+    "subtitle": "面向 Synology NAS 的跨平台管理客户端，适配 DSM 7.3 / 7.4",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DSMgr/icon.webp",
+    "version": "1.8.10",
+    "date": "2026-12-25T11:03:50Z",
+    "size": "15.9 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/kuroyukihime0/DSMgr/releases/download/v1.8.10/DSMgr-1.8.10.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/kuroyukihime0/DSMgr",
+        ""
+      ]
+    ],
+    "search": "dsmgr"
+  },
+  {
+    "name": "CarWithin",
+    "subtitle": "在 iPhone 上运行并操作 CarPlay",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CarWithin/icon.webp",
+    "version": "1.3.0",
+    "date": "2026-12-25T08:33:16Z",
+    "size": "7.1 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "https://www.carwithin.top/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/xmz28/CarWithin/releases/download/v1.3.0/CarWithin-1.3.0-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://www.carwithin.top/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/xmz28/CarWithin",
+        ""
+      ]
+    ],
+    "search": "carwithin"
+  },
+  {
     "name": "TwinDesk",
     "subtitle": "Use your iPhone and your computers as one desk",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
@@ -51,30 +186,6 @@
       ]
     ],
     "search": "小浣熊阅读"
-  },
-  {
-    "name": "Ghost Remote",
-    "subtitle": "Open terminals on your other iGhostVT devices",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
-    "version": "1.7.5-470",
-    "date": "2026-12-25T05:24:09Z",
-    "size": "6.8 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.5-470/GhostRemote-1.7.5-470.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/owngoal-dev/iGhostVT",
-        ""
-      ]
-    ],
-    "search": "ghost remote"
   },
   {
     "name": "Orca",
@@ -260,64 +371,6 @@
     "search": "pixap"
   },
   {
-    "name": "GuoDuo",
-    "subtitle": "原生 SwiftUI 红果短剧客户端，适配折叠屏与 iPad",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GuoDuo/icon.webp",
-    "version": "2.1",
-    "date": "2026-12-24T15:38:25Z",
-    "size": "15.7 MB",
-    "min_os": "18.4",
-    "source": "alt",
-    "website": "https://oneduo.app",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/81199000/GuoDuo/releases/download/v2.1/GuoDuo-2.1-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://oneduo.app",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/81199000/GuoDuo",
-        ""
-      ]
-    ],
-    "search": "guoduo"
-  },
-  {
-    "name": "DouDuo",
-    "subtitle": "原生 SwiftUI 第三方抖音客户端，适配折叠屏与 iPad",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DouDuo/icon.webp",
-    "version": "3.2.0",
-    "date": "2026-12-24T15:18:04Z",
-    "size": "24.1 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "https://oneduo.app",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/81199000/DouDuo/releases/download/v3.2.0/DouDuo-3.2.0-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://oneduo.app",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/81199000/DouDuo",
-        ""
-      ]
-    ],
-    "search": "douduo"
-  },
-  {
     "name": "Getipa",
     "subtitle": "轻量版 iOS IPA 商店客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Getipa/icon.webp",
@@ -422,30 +475,6 @@
       ]
     ],
     "search": "mornye"
-  },
-  {
-    "name": "DSMgr",
-    "subtitle": "面向 Synology NAS 的跨平台管理客户端，适配 DSM 7.3 / 7.4",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DSMgr/icon.webp",
-    "version": "1.8.8",
-    "date": "2026-12-24T11:21:11Z",
-    "size": "15.8 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/kuroyukihime0/DSMgr/releases/download/v1.8.8/DSMgr-1.8.8.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/kuroyukihime0/DSMgr",
-        ""
-      ]
-    ],
-    "search": "dsmgr"
   },
   {
     "name": "APP",
@@ -1273,35 +1302,6 @@
       ]
     ],
     "search": "simple live"
-  },
-  {
-    "name": "CarWithin",
-    "subtitle": "在 iPhone 上运行并操作 CarPlay",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CarWithin/icon.webp",
-    "version": "1.2.2",
-    "date": "2026-12-21T02:36:20Z",
-    "size": "6.9 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "https://www.carwithin.top/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/xmz28/CarWithin/releases/download/v1.2.2/CarWithin-1.2.2-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://www.carwithin.top/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/xmz28/CarWithin",
-        ""
-      ]
-    ],
-    "search": "carwithin"
   },
   {
     "name": "Facet",
