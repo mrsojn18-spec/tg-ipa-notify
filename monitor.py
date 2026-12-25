@@ -207,54 +207,138 @@ def _hue(text):
     return sum(text.encode()) * 37 % 360
 
 
-def write_page(state):
-    """Render docs/index.html: latest IPA per app, newest first."""
+ALT_URL = ("https://raw.githubusercontent.com/bebound/AltGallery/"
+           "refs/heads/master/all-apps.json")
+
+
+def fetch_altgallery():
+    """Open-source apps from the AltGallery AltStore source."""
+    try:
+        req = urllib.request.Request(ALT_URL, headers=UA)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read())
+    except Exception as e:
+        print(f"altgallery fetch failed: {e}", file=sys.stderr)
+        return []
+    out = []
+    for app in data.get("apps", []):
+        versions = app.get("versions") or []
+        if not versions:
+            continue
+        v = versions[0]
+        size = v.get("size") or 0
+        out.append({
+            "name": app.get("name", ""),
+            "subtitle": app.get("subtitle", ""),
+            "icon": app.get("iconURL", ""),
+            "version": v.get("version", ""),
+            "date": v.get("date", ""),
+            "size": f"{size / 1048576:.1f} MB" if size else "",
+            "download": v.get("downloadURL", ""),
+            "min_os": v.get("minOSVersion", ""),
+        })
+    return out
+
+
+def _fmt_date(raw):
     import datetime
-    items = sorted(state["catalog"].values(),
-                   key=lambda x: x["post_id"], reverse=True)
+    if not raw:
+        return ""
+    try:
+        dt = datetime.datetime.fromisoformat(
+            raw.replace("Z", "+00:00")).astimezone(
+                datetime.timezone(datetime.timedelta(hours=8)))
+        return dt.strftime("%m-%d %H:%M")
+    except ValueError:
+        return raw[:10]
+
+
+def _sort_key(raw):
+    return raw or ""
+
+
+def write_page(state, alt_apps):
+    """Render docs/index.html: Telegram channel + AltGallery, newest first."""
+    import datetime
     now = datetime.datetime.now(
         datetime.timezone(datetime.timedelta(hours=8))).strftime("%m-%d %H:%M")
-    cards = []
-    for it in items:
-        url = f"https://t.me/{it['channel']}/{it['post_id']}"
+
+    # Telegram items keyed by normalized app name for merging.
+    tg = {}
+    for it in state["catalog"].values():
         name = _display_name(it["file"])
-        ver = _version(it["file"])
-        date = ""
-        if it.get("date"):
-            try:
-                dt = datetime.datetime.fromisoformat(it["date"]).astimezone(
-                    datetime.timezone(datetime.timedelta(hours=8)))
-                date = dt.strftime("%m-%d %H:%M")
-            except ValueError:
-                date = it["date"][:10]
-        badges = "".join(
-            f'<span class="badge">{html.escape(b)}</span>'
-            for b in [ver, it["size"], date] if b)
-        icon_url = it.get("icon") or it.get("photo") or ""
-        if icon_url:
-            icon_html = '<img class="icon" src="%s" alt="">' % html.escape(icon_url)
+        tg[_norm(name.split("_")[0])] = (name, it)
+
+    cards_data = []
+    used = set()
+    for app in alt_apps:
+        key = _norm(app["name"])
+        entry = {
+            "name": app["name"], "subtitle": app["subtitle"],
+            "icon": app["icon"], "version": app["version"],
+            "date": app["date"], "size": app["size"],
+            "min_os": app["min_os"], "source": "alt",
+            "buttons": [("下载 IPA", app["download"], "official")],
+            "search": app["name"].lower(),
+        }
+        if key in tg:
+            name, it = tg[key]
+            used.add(key)
+            entry["source"] = "both"
+            entry["buttons"].append(
+                ("Telegram", f"https://t.me/{it['channel']}/{it['post_id']}", ""))
+            if _sort_key(it.get("date")) > _sort_key(entry["date"]):
+                entry["date"] = it["date"]
+        cards_data.append(entry)
+    for key, (name, it) in tg.items():
+        if key in used:
+            continue
+        buttons = []
+        if it.get("official"):
+            buttons.append((it.get("official_kind") or "官方",
+                            it["official"], "official"))
+        buttons.append(("Telegram",
+                        f"https://t.me/{it['channel']}/{it['post_id']}", ""))
+        cards_data.append({
+            "name": name, "subtitle": it["file"],
+            "icon": it.get("icon") or it.get("photo") or "",
+            "version": _version(it["file"]).lstrip("v"),
+            "date": it.get("date", ""), "size": it["size"],
+            "min_os": "", "source": "tg", "buttons": buttons,
+            "search": it["file"].lower(),
+        })
+    cards_data.sort(key=lambda x: _sort_key(x["date"]), reverse=True)
+
+    cards = []
+    for e in cards_data:
+        if e["icon"]:
+            icon_html = '<img class="icon" src="%s" alt="" loading="lazy">' % html.escape(e["icon"])
         else:
             icon_html = (
                 '<div class="icon" style="background:linear-gradient(135deg,'
                 'hsl(%d,75%%,55%%),hsl(%d,75%%,42%%))">%s</div>'
-                % (_hue(name), (_hue(name) + 50) % 360,
-                   html.escape(name[:1].upper())))
-        official = it.get("official") or ""
-        kind = it.get("official_kind") or "官方"
-        buttons = ""
-        if official:
-            buttons += ('<a class="btn official" href="%s">%s</a>'
-                        % (html.escape(official), html.escape(kind)))
-        buttons += ('<a class="btn" href="%s">Telegram</a>'
-                    % html.escape(url))
+                % (_hue(e["name"]), (_hue(e["name"]) + 50) % 360,
+                   html.escape(e["name"][:1].upper())))
+        badges = "".join(
+            '<span class="badge">%s</span>' % html.escape(b)
+            for b in [("v" + e["version"]) if e["version"] else "",
+                      e["size"],
+                      ("iOS " + e["min_os"] + "+") if e["min_os"] else "",
+                      _fmt_date(e["date"])] if b)
+        buttons = "".join(
+            '<a class="btn %s" href="%s">%s</a>'
+            % (cls, html.escape(url), html.escape(label))
+            for label, url, cls in e["buttons"] if url)
         cards.append(
-            '<div class="card" data-name="%s">%s'
+            '<div class="card" data-name="%s" data-source="%s">%s'
             '<div class="body"><div class="name">%s</div>'
             '<div class="file">%s</div>'
             '<div class="badges">%s</div>'
             '<div class="btns">%s</div></div></div>' % (
-                html.escape(it["file"].lower()), icon_html,
-                html.escape(name), html.escape(it["file"]), badges, buttons))
+                html.escape(e["search"]), e["source"], icon_html,
+                html.escape(e["name"]), html.escape(e["subtitle"]),
+                badges, buttons))
+
     page = """<!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -271,16 +355,20 @@ linear-gradient(180deg,#0d1017,#0a0c11)}
 h1{font-size:28px;margin:6px 2px 4px;letter-spacing:.5px}
 .sub{color:#9aa3b2;font-size:13px;margin:0 2px 16px}
 .search{width:100%;padding:12px 16px;border:none;border-radius:14px;
-font-size:16px;color:#f2f3f7;outline:none;margin-bottom:14px;
+font-size:16px;color:#f2f3f7;outline:none;margin-bottom:12px;
 background:rgba(255,255,255,.09);backdrop-filter:blur(14px);
 -webkit-backdrop-filter:blur(14px)}
 .search::placeholder{color:#7c8494}
-.card{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:9px 0;text-align:center;font-size:14px;font-weight:600;
+color:#9aa3b2;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+border-radius:99px;cursor:pointer}
+.tab.on{color:#fff;background:rgba(88,132,255,.35);border-color:rgba(120,160,255,.5)}
+.card{display:flex;align-items:center;gap:14px;
 background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
 backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
 border-radius:20px;padding:14px 16px;margin-bottom:11px;
 box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.card:active{transform:scale(.985);background:rgba(255,255,255,.11)}
 .icon{width:52px;height:52px;flex:none;border-radius:14px;object-fit:cover;display:flex;
 align-items:center;justify-content:center;font-size:24px;font-weight:700;
 color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.3)}
@@ -292,7 +380,7 @@ overflow:hidden;text-overflow:ellipsis}
 .badges{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
 .badge{font-size:11px;color:#cfd6e4;background:rgba(255,255,255,.1);
 padding:3px 8px;border-radius:99px}
-.btns{display:flex;gap:8px;margin-top:10px}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .btn{font-size:13px;font-weight:600;color:#dbe4ff;text-decoration:none;
 background:rgba(88,132,255,.22);border:1px solid rgba(120,160,255,.35);
 padding:7px 14px;border-radius:99px}
@@ -303,25 +391,40 @@ color:#c9f5da}
 .foot{color:#5f6775;font-size:12px;text-align:center;margin-top:20px}
 </style></head><body>
 <h1>IPA 最新版</h1>
-<p class="sub">每个 App 只显示最新版 · 共 COUNT 个 · 更新于 NOW</p>
+<p class="sub">共 COUNT 个 App · 更新于 NOW · 每 15 分钟自动检查</p>
 <input class="search" id="q" type="search" placeholder="搜索 App">
+<div class="tabs">
+<div class="tab on" data-f="all">全部</div>
+<div class="tab" data-f="tg">Telegram 频道</div>
+<div class="tab" data-f="alt">开源源</div>
+</div>
 <div id="list">CARDS</div>
 <div class="empty" id="empty">没找到</div>
-<div class="foot">每 15 分钟自动检查 · 点开跳 Telegram 下载</div>
+<div class="foot">Telegram 频道 + AltGallery 开源源</div>
 <script>
 var q=document.getElementById('q'),cards=document.querySelectorAll('.card'),
-empty=document.getElementById('empty');
-q.addEventListener('input',function(){
+empty=document.getElementById('empty'),filter='all';
+function apply(){
  var v=q.value.trim().toLowerCase(),shown=0;
  cards.forEach(function(c){
+  var src=c.dataset.source;
+  var hitSrc=filter==='all'||src===filter||src==='both';
   var hit=!v||c.dataset.name.indexOf(v)>=0;
-  c.style.display=hit?'flex':'none';if(hit)shown++;
+  var show=hitSrc&&hit;
+  c.style.display=show?'flex':'none';if(show)shown++;
  });
  empty.style.display=shown?'none':'block';
+}
+q.addEventListener('input',apply);
+document.querySelectorAll('.tab').forEach(function(t){
+ t.addEventListener('click',function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+  t.classList.add('on');filter=t.dataset.f;apply();
+ });
 });
 </script>
 </body></html>
-""".replace("COUNT", str(len(items))).replace("NOW", now).replace(
+""".replace("COUNT", str(len(cards_data))).replace("NOW", now).replace(
         "CARDS", "".join(cards))
     docs = ROOT / "docs"
     docs.mkdir(exist_ok=True)
@@ -418,7 +521,7 @@ def main():
                                    "GitHub" if it["official"] else "")
         if key in OVERRIDES:
             it.update(OVERRIDES[key])
-    write_page(state)
+    write_page(state, fetch_altgallery())
     (ROOT / "state.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"done, notified {new_count} new IPA post(s)")
