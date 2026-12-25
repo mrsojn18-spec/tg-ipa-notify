@@ -591,7 +591,7 @@ color:#c9f5da}
 .foot{color:#5f6775;font-size:12px;text-align:center;margin-top:20px}
 </style></head><body>
 <h1>IPA 最新版</h1>
-<p class="sub">共 COUNT 个 App · 更新于 NOW · 每 2 小时自动检查</p>
+<p class="sub">共 COUNT 个 App · 最近检查于 NOW · 每 2 小时自动检查</p>
 <input class="search" id="q" type="search" placeholder="搜索 App">
 <div class="tabs">
 <div class="tab on" data-f="all">全部</div>
