@@ -1,5 +1,63 @@
 [
   {
+    "name": "TwinDesk",
+    "subtitle": "Use your iPhone and your computers as one desk",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
+    "version": "3.5.0",
+    "date": "2026-12-25T22:52:10Z",
+    "size": "6.0 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "https://twindesk.org",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/InukaAsith/TwinDesk/releases/download/v3.5.0/TwinDesk.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://twindesk.org",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/InukaAsith/TwinDesk",
+        ""
+      ]
+    ],
+    "search": "twindesk"
+  },
+  {
+    "name": "WQ Files",
+    "subtitle": "File manager for iOS 26 and 27 (worse_query)",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQFiles/icon.webp",
+    "version": "0.9.93",
+    "date": "2026-12-25T22:20:46Z",
+    "size": "4.2 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/kolbicz/WQFiles/releases/download/v0.9.93/WQFiles.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/kolbicz/WQFiles",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6859",
+        ""
+      ]
+    ],
+    "search": "wq files"
+  },
+  {
     "name": "Ghost Remote",
     "subtitle": "Open terminals on your other iGhostVT devices",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
@@ -323,35 +381,6 @@
     "search": "carwithin"
   },
   {
-    "name": "TwinDesk",
-    "subtitle": "Use your iPhone and your computers as one desk",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
-    "version": "3.4.2",
-    "date": "2026-12-25T08:27:32Z",
-    "size": "5.5 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "https://twindesk.org",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/InukaAsith/TwinDesk/releases/download/v3.4.2/TwinDesk.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://twindesk.org",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/InukaAsith/TwinDesk",
-        ""
-      ]
-    ],
-    "search": "twindesk"
-  },
-  {
     "name": "MD3Music",
     "subtitle": "基于酷狗音乐 API 的 Material 3 音乐播放器",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MD3Music-iOS/icon.webp",
@@ -581,35 +610,6 @@
       ]
     ],
     "search": "mydouyin"
-  },
-  {
-    "name": "WQ Files",
-    "subtitle": "File manager for iOS 26 and 27 (worse_query)",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQFiles/icon.webp",
-    "version": "0.9.92",
-    "date": "2026-12-24T13:22:11Z",
-    "size": "4.2 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/kolbicz/WQFiles/releases/download/v0.9.92/WQFiles.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/kolbicz/WQFiles",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6859",
-        ""
-      ]
-    ],
-    "search": "wq files"
   },
   {
     "name": "Mornye",
