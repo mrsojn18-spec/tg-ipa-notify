@@ -12,15 +12,17 @@
     "wqfiles": "WQFiles_0.9.92_秋名山.ipa",
     "bilisail": "BiliSail-1.3.4+2-ios-arm64-unsigned.ipa",
     "filza": "Filza_5.0.1_b8原版_秋名山.ipa",
-    "filza_hidden": "Filza_Hidden_5.0.1_b8原版_秋名山.ipa"
+    "filza_hidden": "Filza_Hidden_5.0.1_b8原版_秋名山.ipa",
+    "ipccwatch": "IPCCWatch5.2.0.ipa"
   },
   "last_id": {
-    "ae86_ok": 6868
+    "ae86_ok": 6869
   },
   "posted": {
     "filza": 6,
     "filza_hidden": 6,
-    "x_twitter": 7
+    "x_twitter": 7,
+    "ipccwatch": 8
   },
   "catalog": {
     "instagram_460_ryuk210_ios": {
@@ -104,8 +106,8 @@
       "date": "2026-12-24T16:32:59+00:00",
       "photo": "",
       "icon": "",
-      "official": "https://github.com/kolbicz/WQFiles/releases",
-      "official_kind": "GitHub"
+      "official": "",
+      "official_kind": ""
     },
     "bilisail": {
       "file": "BiliSail-1.3.4+2-ios-arm64-unsigned.ipa",
@@ -115,8 +117,8 @@
       "date": "2026-12-24T22:16:58+00:00",
       "photo": "https://cdn5.telesco.pe/file/M3tFKKAh9Yw3uYONEpXbsV6eA1IJ2RzN2QzMAyrcoJ4-IPpcAwoWGXe9ynaihAQNfDNvmByzIu_gN9_brLWoW0cnYhuAVl2Az0MEdV6SK-xXGPB5nlvqCKee7OW3m-MnvROhFMe80bMu4v9C__vVPyOVRtE7owN7ATrDsGx_nVBc7jzdI3w3h8OpaaJF3WzPXf1kp5D7f4sMuwpgMHh1iRNfoQLrhxJK8TOlhNybLvi8Q0dUa9BT8xDWEQw3IuqiXljHfEqwJ4X7SV81FO0yokkPkHvOgIffSvS_eiS3IWvlORUyxQAUCe937J8X61icTCWiZIBaqya8dbPgRjg-xg.jpg",
       "icon": "",
-      "official": "https://github.com/CKopoer/BiliSail/releases",
-      "official_kind": "GitHub"
+      "official": "",
+      "official_kind": ""
     },
     "filza": {
       "file": "Filza_5.0.1_b8原版_秋名山.ipa",
@@ -139,6 +141,283 @@
       "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fc/2a/d3/fc2ad3cd-1536-b16c-3ff6-f89d9de26e82/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
       "official": "",
       "official_kind": ""
+    },
+    "ipccwatch": {
+      "file": "IPCCWatch5.2.0.ipa",
+      "size": "4.4 MB",
+      "channel": "ae86_ok",
+      "post_id": 6869,
+      "date": "2026-12-25T05:54:58+00:00",
+      "photo": "",
+      "icon": "",
+      "official": "",
+      "official_kind": ""
+    }
+  },
+  "oss": {
+    "Ckxkx/account-atlas": {
+      "version": "3.0.1",
+      "date": "2026-12-18T08:16:07Z",
+      "size": 8885860,
+      "download": "https://github.com/Ckxkx/account-atlas/releases/download/v3.0.1/Atlas.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "Aidoku/Aidoku": {
+      "version": "0.9.1",
+      "date": "2026-11-30T19:57:32Z",
+      "size": 15039389,
+      "download": "https://github.com/Aidoku/Aidoku/releases/download/v0.9.1/Aidoku.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "LinkPass888/AirBeep": {
+      "version": "3.0.8",
+      "date": "2026-12-15T01:37:36Z",
+      "size": 255858,
+      "download": "https://github.com/LinkPass888/AirBeep/releases/download/v3.0.8/airbeep-v3.0.8-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "Mak5er/AirCard-iOS": {
+      "version": "1.3.2",
+      "date": "2026-10-04T12:22:53Z",
+      "size": 4638147,
+      "download": "https://github.com/Mak5er/AirCard-iOS/releases/download/v1.3.2/AirCard-iOS.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "altstoreio/AltStore": {
+      "version": "2.3",
+      "date": "2026-09-30T20:16:23Z",
+      "size": 40616419,
+      "download": "https://github.com/altstoreio/AltStore/releases/download/v2.3/AltStore_Classic_Notarized_2_3.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "imxieyi/Kernarium": {
+      "version": "andarium-1.3",
+      "date": "2026-12-15T00:13:32Z",
+      "size": 1274099672,
+      "download": "https://github.com/imxieyi/Kernarium/releases/download/andarium-1.3/Andarium-1.3-20.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "AniBakaBaka/AniBaka": {
+      "version": "5.3.0+261211",
+      "date": "2026-12-12T12:32:00Z",
+      "size": 23663604,
+      "download": "https://github.com/AniBakaBaka/AniBaka/releases/download/5.3.0%2B261211/baka-5.3.0%2B261211-ios-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "Sle2p/AniCh": {
+      "version": "1.5.32",
+      "date": "2026-12-19T13:42:45Z",
+      "size": 41738581,
+      "download": "https://github.com/Sle2p/AniCh/releases/download/1.5.32/anich-ios-no_sign-1.5.32.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "openAnimeFlow/AnimeFlow": {
+      "version": "2.8.1",
+      "date": "2026-12-18T04:09:18Z",
+      "size": 40083240,
+      "download": "https://github.com/openAnimeFlow/AnimeFlow/releases/download/v2.8.1/AnimeFlow-ios-2.8.1.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "open-ani/animeko": {
+      "version": "6.4.1",
+      "date": "2026-11-18T14:44:06Z",
+      "size": 48615556,
+      "download": "https://github.com/open-ani/animeko/releases/download/v6.4.1/ani-6.4.1.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "Anyu1014/Antunes": {
+      "version": "5.0",
+      "date": "2026-12-24T19:08:28Z",
+      "size": 12961940,
+      "download": "https://github.com/Anyu1014/Antunes/releases/download/5.0/Antunes-5.0.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "Apollo-Reborn/Apollo-Reborn": {
+      "version": "1.15.11_4.3.0",
+      "date": "2026-12-24T20:23:04Z",
+      "size": 138390526,
+      "download": "https://github.com/Apollo-Reborn/Apollo-Reborn/releases/download/v1.15.11_4.3.0/Apollo-Reborn-4.3.0.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "pxx917144686/APP": {
+      "version": "3.3.1",
+      "date": "2026-12-24T08:52:22Z",
+      "size": 70117452,
+      "download": "https://github.com/pxx917144686/APP/releases/download/3.3.1/APP_3.3.1.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "0xjohnnydev/Applesauce": {
+      "version": "ios-v0.4.2",
+      "date": "2026-08-15T23:21:28Z",
+      "size": 41666853,
+      "download": "https://github.com/0xjohnnydev/Applesauce/releases/download/ios-v0.4.2/Applesauce-iOS-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "ARMSX2/ARMSX2": {
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "Lakr233/Asspp": {
+      "version": "4.2.2",
+      "date": "2026-10-20T03:08:48Z",
+      "size": 16458246,
+      "download": "https://github.com/Lakr233/Asspp/releases/download/4.2.2/Asspp.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "XIaodou0416/Beans-Music": {
+      "version": "1.6.6",
+      "date": "2026-09-06T12:41:32Z",
+      "size": 8761833,
+      "download": "https://github.com/XIaodou0416/Beans-Music/releases/download/v1.6.6/Beans-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "KaiC5504/BiliFast": {
+      "version": "1.6.2-1",
+      "date": "2026-12-20T10:01:04Z",
+      "size": 19785700,
+      "download": "https://github.com/KaiC5504/BiliFast/releases/download/v1.6.2-1/BiliFast-1.6.2.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "CKopoer/BiliSail": {
+      "version": "1.3.4+1",
+      "date": "2026-12-22T14:19:33Z",
+      "size": 49021933,
+      "download": "https://github.com/CKopoer/BiliSail/releases/download/v1.3.4%2B1/BiliSail-1.3.4%2B1-ios-arm64-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "lcmovie/BiliSponsorBlock-ios": {
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "maanya145/BitChord-iOS": {
+      "version": "1.3",
+      "date": "2026-12-18T00:13:37Z",
+      "size": 58283576,
+      "download": "https://github.com/maanya145/BitChord-iOS/releases/download/v1.3/BitChord-1.3-10.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "breeze-project-org/Breeze": {
+      "version": "3.1.5",
+      "date": "2026-12-23T10:23:15Z",
+      "size": 29619872,
+      "download": "https://github.com/breeze-project-org/Breeze/releases/download/v3.1.5/Breeze-iOS-v3.1.5.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "Kianuni/Camlo": {
+      "version": "1.3.5",
+      "date": "2026-12-12T13:40:42Z",
+      "size": 9566762,
+      "download": "https://github.com/Kianuni/Camlo/releases/download/v1.3.5/Camlo_v1.3.5_Bilingual.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "LinkPass888/CarCanvas": {
+      "version": "3.0.4",
+      "date": "2026-12-20T06:20:23Z",
+      "size": 890438,
+      "download": "https://github.com/LinkPass888/CarCanvas/releases/download/v3.0.4/CarCanvas-v3.0.4-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "xmz28/CarWithin": {
+      "version": "1.2.2",
+      "date": "2026-12-21T02:36:20Z",
+      "size": 7233955,
+      "download": "https://github.com/xmz28/CarWithin/releases/download/v1.2.2/CarWithin-1.2.2-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "moffatman/chan": {
+      "version": "1.2.9+126-forked-engine",
+      "date": "2026-11-22T21:26:03Z",
+      "size": 32818095,
+      "download": "https://github.com/moffatman/chan/releases/download/v1.2.9%2B126-forked-engine/Chance.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "Rone89/cilicili": {
+      "version": "2.2.4",
+      "date": "2026-12-22T12:01:28Z",
+      "size": 26321235,
+      "download": "https://github.com/Rone89/cilicili/releases/download/v2.2.4/bili-release-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "mengangs/Cloudn": {
+      "version": "1.4.2",
+      "date": "2026-11-14T07:41:19Z",
+      "size": 9034290,
+      "download": "https://github.com/mengangs/Cloudn/releases/download/v1.4.2/Cloudn-v1.4.2.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "coolapk-desktop/coolapk-desktop": {
+      "version": "1.51.3",
+      "date": "2026-12-24T06:16:57Z",
+      "size": 9390782,
+      "download": "https://github.com/coolapk-desktop/coolapk-desktop/releases/download/v1.51.3/coolapk-v1.51.3-ios-arm64-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "d2r-mobile/d2r-mobile": {
+      "version": "1.0.1",
+      "date": "2026-10-13T01:28:21Z",
+      "size": 4435542,
+      "download": "https://github.com/d2r-mobile/d2r-mobile/releases/download/v1.0.1/D2RMobile-shell.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "aayush2622/Dartotsu": {
+      "version": "1.2.2",
+      "date": "2026-11-24T18:50:07Z",
+      "size": 88947089,
+      "download": "https://github.com/aayush2622/Dartotsu/releases/download/v1.2.2/Dartotsu-iOS-v1.2.2.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "AhmedBafkir/DLiPA": {
+      "version": "1.4",
+      "date": "2026-08-03T08:46:29Z",
+      "size": 534245,
+      "download": "https://github.com/AhmedBafkir/DLiPA/releases/download/v1.4/DLiPA_v1.4.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "moliango/doer": {
+      "version": "1.8.8.1",
+      "date": "2026-11-17T09:01:54Z",
+      "size": 28504713,
+      "download": "https://github.com/moliango/doer/releases/download/v1.8.8.1/doer-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "OatmealDome/dolphin-ios": {
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "81199000/DouDuo": {
+      "version": "3.2.0",
+      "date": "2026-12-24T15:18:04Z",
+      "size": 25280361,
+      "download": "https://github.com/81199000/DouDuo/releases/download/v3.2.0/DouDuo-3.2.0-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "kuroyukihime0/DSMgr": {
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "MaftyManicEMU/DukeX": {
+      "version": "1.0.2",
+      "date": "2026-06-30T12:21:27Z",
+      "size": 20345841,
+      "download": "https://github.com/MaftyManicEMU/DukeX/releases/download/v1.0.2/DukeX.v1.0.2.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "TwilitRealm/dusklight": {
+      "version": "2.0.4",
+      "date": "2026-12-18T00:11:13Z",
+      "size": 37094188,
+      "download": "https://github.com/TwilitRealm/dusklight/releases/download/v2.0.4/Dusklight-v2.0.4-ios-arm64.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "yangokok886/dylix": {
+      "version": "1.1.4",
+      "date": "2026-11-22T07:30:21Z",
+      "size": 103764788,
+      "download": "https://github.com/yangokok886/dylix/releases/download/v1.1.4/Dylix-1.1.4-build284-opensource-unsigned.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
+    },
+    "EhPanda-Team/EhPanda": {
+      "version": "3.1.0",
+      "date": "2026-11-30T09:08:57Z",
+      "size": 21045449,
+      "download": "https://github.com/EhPanda-Team/EhPanda/releases/download/3.1.0/EhPanda-AltStore.ipa",
+      "checked": "2026-12-25T05:57:18.499489+00:00"
     }
   }
 }
