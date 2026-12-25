@@ -75,28 +75,61 @@ def app_key(filename):
     return stem.strip().lower() or filename.lower()
 
 
+def bot_api(method, params):
+    token = os.environ["BOT_TOKEN"]
+    data = urllib.parse.urlencode(params).encode()
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/{method}", data=data)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        resp = json.loads(r.read())
+    if not resp.get("ok"):
+        raise RuntimeError(f"Bot API {method} error: {resp}")
+    return resp.get("result")
+
+
 def send_bot(text):
     if os.environ.get("DRY_RUN"):
         print("[dry-run]", text)
         return
-    token = os.environ["BOT_TOKEN"]
-    chat_id = os.environ["CHANNEL_ID"]
-    data = urllib.parse.urlencode({
-        "chat_id": chat_id,
+    bot_api("sendMessage", {
+        "chat_id": os.environ["CHANNEL_ID"],
         "text": text,
         "disable_web_page_preview": "true",
-    }).encode()
-    req = urllib.request.Request(
-        f"https://api.telegram.org/bot{token}/sendMessage", data=data)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        resp = json.loads(r.read())
-    if not resp.get("ok"):
-        raise RuntimeError(f"Bot API error: {resp}")
+    })
+
+
+def copy_post(channel, post_id):
+    """Copy the original post (file + caption) into the private channel.
+    Returns the new message_id, or None if Telegram refuses (e.g. the bot
+    cannot access the source). No file-size limit applies to copies."""
+    if os.environ.get("DRY_RUN"):
+        print(f"[dry-run] copyMessage @{channel}/{post_id}")
+        return -1
+    result = bot_api("copyMessage", {
+        "chat_id": os.environ["CHANNEL_ID"],
+        "from_chat_id": f"@{channel}",
+        "message_id": post_id,
+    })
+    return result["message_id"]
+
+
+def delete_post(message_id):
+    if os.environ.get("DRY_RUN"):
+        print(f"[dry-run] deleteMessage {message_id}")
+        return
+    try:
+        bot_api("deleteMessage", {
+            "chat_id": os.environ["CHANNEL_ID"],
+            "message_id": message_id,
+        })
+    except Exception as e:  # old copy may already be gone; not fatal
+        print(f"delete {message_id} failed: {e}", file=sys.stderr)
 
 
 def main():
     config = load_json("config.json", {"channels": [], "extensions": [".ipa"]})
     state = load_json("state.json", {"last_id": {}, "apps": {}})
+    state.setdefault("posted", {})  # app_key -> message_id in private channel
     exts = tuple(e.lower() for e in config.get("extensions", [".ipa"]))
     first_run = not state["last_id"]
     new_count = 0
@@ -113,22 +146,37 @@ def main():
         state["last_id"][channel] = max(p["id"] for p in posts)
 
         for post in fresh:
-            for f in post["files"]:
-                if not f["name"].lower().endswith(exts):
-                    continue
+            ipa_files = [f for f in post["files"]
+                         if f["name"].lower().endswith(exts)]
+            if not ipa_files:
+                continue
+            if first_run:
+                for f in ipa_files:
+                    state["apps"][app_key(f["name"])] = f["name"]
+                continue
+            # Copy the original post (file itself) into the private channel,
+            # then delete each app's previous copy so only the latest stays.
+            try:
+                new_mid = copy_post(channel, post["id"])
+            except Exception as e:
+                print(f"copy @{channel}/{post['id']} failed: {e}",
+                      file=sys.stderr)
+                new_mid = None
+            for f in ipa_files:
                 key = app_key(f["name"])
-                known = key in state["apps"]
-                if first_run:
-                    state["apps"][key] = f["name"]
-                    continue
-                tag = "更新" if known else "新应用"
-                text = (
-                    f"📱 {tag} IPA\n"
-                    f"{f['name']}（{f['size']}）\n"
-                    f"来源：@{channel}\n"
-                    f"https://t.me/{channel}/{post['id']}"
-                )
-                send_bot(text)
+                if new_mid is None:
+                    tag = "更新" if key in state["apps"] else "新应用"
+                    send_bot(
+                        f"📱 {tag} IPA\n"
+                        f"{f['name']}（{f['size']}）\n"
+                        f"来源：@{channel}\n"
+                        f"https://t.me/{channel}/{post['id']}"
+                    )
+                else:
+                    old_mid = state["posted"].get(key)
+                    if old_mid and old_mid != new_mid:
+                        delete_post(old_mid)
+                    state["posted"][key] = new_mid
                 state["apps"][key] = f["name"]
                 new_count += 1
 
