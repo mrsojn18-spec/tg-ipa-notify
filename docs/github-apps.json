@@ -1,5 +1,29 @@
 [
   {
+    "name": "Ghost Remote",
+    "subtitle": "Open terminals on your other iGhostVT devices",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
+    "version": "1.7.5-475",
+    "date": "2026-12-25T19:43:02Z",
+    "size": "6.8 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.5-475/GhostRemote-1.7.5-475.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/owngoal-dev/iGhostVT",
+        ""
+      ]
+    ],
+    "search": "ghost remote"
+  },
+  {
     "name": "APP",
     "subtitle": "iOS 应用下载与签名工具",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
@@ -215,30 +239,6 @@
       ]
     ],
     "search": "guoduo"
-  },
-  {
-    "name": "Ghost Remote",
-    "subtitle": "Open terminals on your other iGhostVT devices",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
-    "version": "1.7.5-474",
-    "date": "2026-12-25T11:50:52Z",
-    "size": "6.8 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.5-474/GhostRemote-1.7.5-474.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/owngoal-dev/iGhostVT",
-        ""
-      ]
-    ],
-    "search": "ghost remote"
   },
   {
     "name": "DSMgr",
