@@ -1,19 +1,60 @@
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IPA 最新版">
 <title>IPA 最新版</title>
 <style>
-body{font-family:-apple-system,sans-serif;background:#0f1115;color:#eee;
-margin:0;padding:16px}
-h1{font-size:20px;margin:4px 0 2px}
-.sub{color:#8a8f98;font-size:13px;margin-bottom:14px}
-.card{display:block;background:#1a1d24;border-radius:14px;padding:14px 16px;
-margin-bottom:10px;color:#eee;text-decoration:none}
-.card:active{background:#232733}
-.name{font-size:15px;font-weight:600;word-break:break-all}
-.meta{color:#8a8f98;font-size:13px;margin-top:4px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;margin:0;
+padding:20px 16px 32px;min-height:100vh;color:#f2f3f7;
+background:radial-gradient(120% 90% at 15% 0%,#2b3a67 0%,transparent 55%),
+radial-gradient(120% 90% at 90% 10%,#5b2a6e 0%,transparent 50%),
+linear-gradient(180deg,#0d1017,#0a0c11)}
+h1{font-size:28px;margin:6px 2px 4px;letter-spacing:.5px}
+.sub{color:#9aa3b2;font-size:13px;margin:0 2px 16px}
+.search{width:100%;padding:12px 16px;border:none;border-radius:14px;
+font-size:16px;color:#f2f3f7;outline:none;margin-bottom:14px;
+background:rgba(255,255,255,.09);backdrop-filter:blur(14px);
+-webkit-backdrop-filter:blur(14px)}
+.search::placeholder{color:#7c8494}
+.card{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border-radius:20px;padding:14px 16px;margin-bottom:11px;
+box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.card:active{transform:scale(.985);background:rgba(255,255,255,.11)}
+.icon{width:52px;height:52px;flex:none;border-radius:14px;display:flex;
+align-items:center;justify-content:center;font-size:24px;font-weight:700;
+color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.3)}
+.body{flex:1;min-width:0}
+.name{font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
+.file{color:#9aa3b2;font-size:12px;margin-top:2px;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis}
+.badges{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;color:#cfd6e4;background:rgba(255,255,255,.1);
+padding:3px 8px;border-radius:99px}
+.chev{color:#6b7280;font-size:22px;flex:none}
+.empty{color:#9aa3b2;text-align:center;padding:40px 0;display:none}
+.foot{color:#5f6775;font-size:12px;text-align:center;margin-top:20px}
 </style></head><body>
 <h1>IPA 最新版</h1>
-<div class="sub">每个 App 只显示最新版 · 更新于 2026-12-25 09:12（北京时间）· 每 15 分钟自动检查</div>
-<a class="card" href="https://t.me/ae86_ok/6862"><div class="name">BiliSail-1.3.4+2-ios-arm64-unsigned.ipa</div><div class="meta">46.8 MB · @ae86_ok · 点开下载</div></a><a class="card" href="https://t.me/ae86_ok/6859"><div class="name">WQFiles_0.9.92_秋名山.ipa</div><div class="meta">4.2 MB · @ae86_ok · 点开下载</div></a><a class="card" href="https://t.me/ae86_ok/6858"><div class="name">Loon_3.5.5_3uFPSync.ipa</div><div class="meta">51.2 MB · @ae86_ok · 点开下载</div></a><a class="card" href="https://t.me/ae86_ok/6857"><div class="name">IPCC守卫-5.1.2-发烫修复版.ipa</div><div class="meta">4.2 MB · @ae86_ok · 点开下载</div></a><a class="card" href="https://t.me/ae86_ok/6853"><div class="name">哔哩哔哩_9.25_纯净下载_秋名山.ipa</div><div class="meta">389.6 MB · @ae86_ok · 点开下载</div></a><a class="card" href="https://t.me/ae86_ok/6852"><div class="name">小红书_9.60.1_红薯液态1.9_秋名山.ipa</div><div class="meta">211.1 MB · @ae86_ok · 点开下载</div></a><a class="card" href="https://t.me/ae86_ok/6848"><div class="name">X_Twitter_12.54.1_NFB750_秋名山.ipa</div><div class="meta">309 MB · @ae86_ok · 点开下载</div></a><a class="card" href="https://t.me/ae86_ok/6847"><div class="name">SideKite_2.3.1.ipa</div><div class="meta">61.2 MB · @ae86_ok · 点开下载</div></a><a class="card" href="https://t.me/ae86_ok/6843"><div class="name">Instagram_460_Ryuk210_iOS16.3+_秋名山.ipa</div><div class="meta">403.6 MB · @ae86_ok · 点开下载</div></a>
+<p class="sub">每个 App 只显示最新版 · 共 11 个 · 更新于 12-25 12:29</p>
+<input class="search" id="q" type="search" placeholder="搜索 App">
+<div id="list"><a class="card" href="https://t.me/ae86_ok/6868" data-name="x_twitter_12.55_nfb7501_秋名山.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(146,75%,55%),hsl(196,75%,42%))">X</div><div class="body"><div class="name">X_Twitter</div><div class="file">X_Twitter_12.55_NFB7501_秋名山.ipa</div><div class="badges"><span class="badge">v12.55</span><span class="badge">313.4 MB</span><span class="badge">12-25 11:21</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6863" data-name="filza_5.0.1_b8原版_秋名山.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(214,75%,55%),hsl(264,75%,42%))">F</div><div class="body"><div class="name">Filza</div><div class="file">Filza_5.0.1_b8原版_秋名山.ipa</div><div class="badges"><span class="badge">v5.0.1</span><span class="badge">19.8 MB</span><span class="badge">12-25 09:32</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6863" data-name="filza_hidden_5.0.1_b8原版_秋名山.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(285,75%,55%),hsl(335,75%,42%))">F</div><div class="body"><div class="name">Filza_Hidden</div><div class="file">Filza_Hidden_5.0.1_b8原版_秋名山.ipa</div><div class="badges"><span class="badge">v5.0.1</span><span class="badge">19.8 MB</span><span class="badge">12-25 09:32</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6862" data-name="bilisail-1.3.4+2-ios-arm64-unsigned.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(309,75%,55%),hsl(359,75%,42%))">B</div><div class="body"><div class="name">BiliSail</div><div class="file">BiliSail-1.3.4+2-ios-arm64-unsigned.ipa</div><div class="badges"><span class="badge">v1.3.4</span><span class="badge">46.8 MB</span><span class="badge">12-25 06:16</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6859" data-name="wqfiles_0.9.92_秋名山.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(199,75%,55%),hsl(249,75%,42%))">W</div><div class="body"><div class="name">WQFiles</div><div class="file">WQFiles_0.9.92_秋名山.ipa</div><div class="badges"><span class="badge">v0.9.92</span><span class="badge">4.2 MB</span><span class="badge">12-25 00:32</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6858" data-name="loon_3.5.5_3ufpsync.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(336,75%,55%),hsl(26,75%,42%))">L</div><div class="body"><div class="name">Loon</div><div class="file">Loon_3.5.5_3uFPSync.ipa</div><div class="badges"><span class="badge">v3.5.5</span><span class="badge">51.2 MB</span><span class="badge">12-24 23:19</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6857" data-name="ipcc守卫-5.1.2-发烫修复版.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(179,75%,55%),hsl(229,75%,42%))">I</div><div class="body"><div class="name">IPCC守卫</div><div class="file">IPCC守卫-5.1.2-发烫修复版.ipa</div><div class="badges"><span class="badge">v5.1.2</span><span class="badge">4.2 MB</span><span class="badge">12-24 22:06</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6853" data-name="哔哩哔哩_9.25_纯净下载_秋名山.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(266,75%,55%),hsl(316,75%,42%))">哔</div><div class="body"><div class="name">哔哩哔哩</div><div class="file">哔哩哔哩_9.25_纯净下载_秋名山.ipa</div><div class="badges"><span class="badge">v9.25</span><span class="badge">389.6 MB</span><span class="badge">12-24 09:54</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6852" data-name="小红书_9.60.1_红薯液态1.9_秋名山.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(122,75%,55%),hsl(172,75%,42%))">小</div><div class="body"><div class="name">小红书</div><div class="file">小红书_9.60.1_红薯液态1.9_秋名山.ipa</div><div class="badges"><span class="badge">v9.60.1</span><span class="badge">211.1 MB</span><span class="badge">12-24 07:34</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6847" data-name="sidekite_2.3.1.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(282,75%,55%),hsl(332,75%,42%))">S</div><div class="body"><div class="name">SideKite</div><div class="file">SideKite_2.3.1.ipa</div><div class="badges"><span class="badge">v2.3.1</span><span class="badge">61.2 MB</span></div></div><div class="chev">›</div></a><a class="card" href="https://t.me/ae86_ok/6843" data-name="instagram_460_ryuk210_ios16.3+_秋名山.ipa"><div class="icon" style="background:linear-gradient(135deg,hsl(198,75%,55%),hsl(248,75%,42%))">I</div><div class="body"><div class="name">Instagram_460_Ryuk210_iOS</div><div class="file">Instagram_460_Ryuk210_iOS16.3+_秋名山.ipa</div><div class="badges"><span class="badge">v16.3</span><span class="badge">403.6 MB</span></div></div><div class="chev">›</div></a></div>
+<div class="empty" id="empty">没找到</div>
+<div class="foot">每 15 分钟自动检查 · 点开跳 Telegram 下载</div>
+<script>
+var q=document.getElementById('q'),cards=document.querySelectorAll('.card'),
+empty=document.getElementById('empty');
+q.addEventListener('input',function(){
+ var v=q.value.trim().toLowerCase(),shown=0;
+ cards.forEach(function(c){
+  var hit=!v||c.dataset.name.indexOf(v)>=0;
+  c.style.display=hit?'flex':'none';if(hit)shown++;
+ });
+ empty.style.display=shown?'none':'block';
+});
+</script>
 </body></html>

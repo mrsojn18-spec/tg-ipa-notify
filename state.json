@@ -4,18 +4,24 @@
     "gestaltedit": "GestaltEdit-v3.0.2-adhoc.ipa",
     "instagram_460_ryuk210_ios": "Instagram_460_Ryuk210_iOS16.3+_秋名山.ipa",
     "sidekite": "SideKite_2.3.1.ipa",
-    "x_twitter": "X_Twitter_12.54.1_NFB750_秋名山.ipa",
+    "x_twitter": "X_Twitter_12.55_NFB7501_秋名山.ipa",
     "小红书": "小红书_9.60.1_红薯液态1.9_秋名山.ipa",
     "哔哩哔哩": "哔哩哔哩_9.25_纯净下载_秋名山.ipa",
     "ipcc守卫": "IPCC守卫-5.1.2-发烫修复版.ipa",
     "loon": "Loon_3.5.5_3uFPSync.ipa",
     "wqfiles": "WQFiles_0.9.92_秋名山.ipa",
-    "bilisail": "BiliSail-1.3.4+2-ios-arm64-unsigned.ipa"
+    "bilisail": "BiliSail-1.3.4+2-ios-arm64-unsigned.ipa",
+    "filza": "Filza_5.0.1_b8原版_秋名山.ipa",
+    "filza_hidden": "Filza_Hidden_5.0.1_b8原版_秋名山.ipa"
   },
   "last_id": {
-    "ae86_ok": 6862
+    "ae86_ok": 6868
   },
-  "posted": {},
+  "posted": {
+    "filza": 6,
+    "filza_hidden": 6,
+    "x_twitter": 7
+  },
   "catalog": {
     "instagram_460_ryuk210_ios": {
       "file": "Instagram_460_Ryuk210_iOS16.3+_秋名山.ipa",
@@ -30,46 +36,67 @@
       "post_id": 6847
     },
     "x_twitter": {
-      "file": "X_Twitter_12.54.1_NFB750_秋名山.ipa",
-      "size": "309 MB",
+      "file": "X_Twitter_12.55_NFB7501_秋名山.ipa",
+      "size": "313.4 MB",
       "channel": "ae86_ok",
-      "post_id": 6848
+      "post_id": 6868,
+      "date": "2026-12-25T03:21:58+00:00"
     },
     "小红书": {
       "file": "小红书_9.60.1_红薯液态1.9_秋名山.ipa",
       "size": "211.1 MB",
       "channel": "ae86_ok",
-      "post_id": 6852
+      "post_id": 6852,
+      "date": "2026-12-23T23:34:58+00:00"
     },
     "哔哩哔哩": {
       "file": "哔哩哔哩_9.25_纯净下载_秋名山.ipa",
       "size": "389.6 MB",
       "channel": "ae86_ok",
-      "post_id": 6853
+      "post_id": 6853,
+      "date": "2026-12-24T01:54:58+00:00"
     },
     "ipcc守卫": {
       "file": "IPCC守卫-5.1.2-发烫修复版.ipa",
       "size": "4.2 MB",
       "channel": "ae86_ok",
-      "post_id": 6857
+      "post_id": 6857,
+      "date": "2026-12-24T14:06:14+00:00"
     },
     "loon": {
       "file": "Loon_3.5.5_3uFPSync.ipa",
       "size": "51.2 MB",
       "channel": "ae86_ok",
-      "post_id": 6858
+      "post_id": 6858,
+      "date": "2026-12-24T15:19:58+00:00"
     },
     "wqfiles": {
       "file": "WQFiles_0.9.92_秋名山.ipa",
       "size": "4.2 MB",
       "channel": "ae86_ok",
-      "post_id": 6859
+      "post_id": 6859,
+      "date": "2026-12-24T16:32:59+00:00"
     },
     "bilisail": {
       "file": "BiliSail-1.3.4+2-ios-arm64-unsigned.ipa",
       "size": "46.8 MB",
       "channel": "ae86_ok",
-      "post_id": 6862
+      "post_id": 6862,
+      "date": "2026-12-24T22:16:58+00:00"
+    },
+    "filza": {
+      "file": "Filza_5.0.1_b8原版_秋名山.ipa",
+      "size": "19.8 MB",
+      "channel": "ae86_ok",
+      "post_id": 6863,
+      "date": "2026-12-25T01:32:31+00:00"
+    },
+    "filza_hidden": {
+      "file": "Filza_Hidden_5.0.1_b8原版_秋名山.ipa",
+      "size": "19.8 MB",
+      "channel": "ae86_ok",
+      "post_id": 6863,
+      "date": "2026-12-25T01:32:31+00:00"
     }
   }
 }
