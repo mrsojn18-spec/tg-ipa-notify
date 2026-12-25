@@ -1,0 +1,3352 @@
+[
+  {
+    "name": "Orca",
+    "subtitle": "iPhone client for Orca, the agent development environment",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Orca/icon.webp",
+    "version": "0.2.0",
+    "date": "2026-12-25T04:51:23Z",
+    "size": 20685408,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huami1314/orca-ios/releases/download/v0.2.0/Orca-iOS-v0.2.0-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "huami1314/orca-ios",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6870",
+        ""
+      ]
+    ],
+    "search": "orca"
+  },
+  {
+    "name": "MiniWatts",
+    "subtitle": "Battery, charging and thermal instrument",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MiniWatts/icon.webp",
+    "version": "1.8.0",
+    "date": "2026-12-25T03:29:55Z",
+    "size": 3533319,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/ResistanceTo/MiniWatts/releases/download/v1.8.0/MiniWatts-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "ResistanceTo/MiniWatts",
+        ""
+      ]
+    ],
+    "search": "miniwatts"
+  },
+  {
+    "name": "Ghost Remote",
+    "subtitle": "Open terminals on your other iGhostVT devices",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
+    "version": "1.7.5",
+    "date": "2026-12-25T02:08:23Z",
+    "size": 7195514,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.5-468/GhostRemote-1.7.5-468.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "owngoal-dev/iGhostVT",
+        ""
+      ]
+    ],
+    "search": "ghost remote"
+  },
+  {
+    "name": "Madeira",
+    "subtitle": "Windows PC games on your iPhone",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
+    "version": "0.3.6",
+    "date": "2026-12-24T23:35:44Z",
+    "size": 426678915,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/willfaust/Madeira/releases/download/v0.3.6/Madeira-0.3.6.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "willfaust/Madeira",
+        ""
+      ]
+    ],
+    "search": "madeira"
+  },
+  {
+    "name": "RyukSign",
+    "subtitle": "On-device iOS app signer and installer",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/RyukSign/icon.webp",
+    "version": "4.8.0",
+    "date": "2026-12-24T22:45:37Z",
+    "size": 55602180,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/faroukbmiled/RyukSign/releases/download/v4.8.0/RyukSign.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "faroukbmiled/RyukSign",
+        ""
+      ]
+    ],
+    "search": "ryuksign"
+  },
+  {
+    "name": "Apollo for Reddit",
+    "subtitle": "Apollo-Reborn build with Liquid Glass patch",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Apollo-Reborn/icon.webp",
+    "version": "4.3.0",
+    "date": "2026-12-24T20:23:04Z",
+    "size": 138390526,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Apollo-Reborn/Apollo-Reborn/releases/download/v1.15.11_4.3.0/Apollo-Reborn-4.3.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Apollo-Reborn/Apollo-Reborn",
+        ""
+      ]
+    ],
+    "search": "apollo for reddit"
+  },
+  {
+    "name": "Antunes",
+    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
+    "version": "5.0",
+    "date": "2026-12-24T19:08:28Z",
+    "size": 12961940,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Anyu1014/Antunes/releases/download/5.0/Antunes-5.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Anyu1014/Antunes",
+        ""
+      ]
+    ],
+    "search": "antunes"
+  },
+  {
+    "name": "PixAP",
+    "subtitle": "专为 iPhone 和 iPad 打造的原生 Pixiv 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PixAP/icon.webp",
+    "version": "3.0.1",
+    "date": "2026-12-24T15:45:38Z",
+    "size": 29896885,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Duke486/PixAP/releases/download/v3.0.1/PixAP-iOS.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Duke486/PixAP",
+        ""
+      ]
+    ],
+    "search": "pixap"
+  },
+  {
+    "name": "GuoDuo",
+    "subtitle": "原生 SwiftUI 红果短剧客户端，适配折叠屏与 iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GuoDuo/icon.webp",
+    "version": "2.1",
+    "date": "2026-12-24T15:38:25Z",
+    "size": 16441690,
+    "min_os": "18.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/81199000/GuoDuo/releases/download/v2.1/GuoDuo-2.1-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "81199000/GuoDuo",
+        ""
+      ]
+    ],
+    "search": "guoduo"
+  },
+  {
+    "name": "DouDuo",
+    "subtitle": "原生 SwiftUI 第三方抖音客户端，适配折叠屏与 iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DouDuo/icon.webp",
+    "version": "3.2.0",
+    "date": "2026-12-24T15:18:04Z",
+    "size": 25280361,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/81199000/DouDuo/releases/download/v3.2.0/DouDuo-3.2.0-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "81199000/DouDuo",
+        ""
+      ]
+    ],
+    "search": "douduo"
+  },
+  {
+    "name": "Getipa",
+    "subtitle": "轻量版 iOS IPA 商店客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Getipa/icon.webp",
+    "version": "1.5.9",
+    "date": "2026-12-24T14:54:28Z",
+    "size": 3355627,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/sngxpro3/Getipa/releases/download/v1.5.9/Getipa-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "sngxpro3/Getipa",
+        ""
+      ]
+    ],
+    "search": "getipa"
+  },
+  {
+    "name": "MyDouyin",
+    "subtitle": "开源原生十合一视频、直播、小说与有声书客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MyDouyin/icon.webp",
+    "version": "0.4.15",
+    "date": "2026-12-24T14:20:15Z",
+    "size": 18209190,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.15/mydouyin-ios-0.4.15-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "margbug01/MyDouyin",
+        ""
+      ]
+    ],
+    "search": "mydouyin"
+  },
+  {
+    "name": "WQ Files",
+    "subtitle": "File manager for iOS 26 and 27 (worse_query)",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQFiles/icon.webp",
+    "version": "0.9.92",
+    "date": "2026-12-24T13:22:11Z",
+    "size": 4390961,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/kolbicz/WQFiles/releases/download/v0.9.92/WQFiles.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "kolbicz/WQFiles",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6859",
+        ""
+      ]
+    ],
+    "search": "wq files"
+  },
+  {
+    "name": "Mornye",
+    "subtitle": "Hi-res music player with downloads",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Mornye/icon.webp",
+    "version": "5.6.0",
+    "date": "2026-12-24T11:31:44Z",
+    "size": 41835656,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/mornyeapp/Mornye/releases/download/v5.6.0/Mornye-v5.6.0-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "mornyeapp/Mornye",
+        ""
+      ]
+    ],
+    "search": "mornye"
+  },
+  {
+    "name": "DSMgr",
+    "subtitle": "面向 Synology NAS 的跨平台管理客户端，适配 DSM 7.3 / 7.4",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DSMgr/icon.webp",
+    "version": "1.8.8",
+    "date": "2026-12-24T11:21:11Z",
+    "size": 16610864,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/kuroyukihime0/DSMgr/releases/download/v1.8.8/DSMgr-1.8.8.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "kuroyukihime0/DSMgr",
+        ""
+      ]
+    ],
+    "search": "dsmgr"
+  },
+  {
+    "name": "APP",
+    "subtitle": "iOS 应用下载与签名工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
+    "version": "3.3.1",
+    "date": "2026-12-24T08:52:22Z",
+    "size": 70117452,
+    "min_os": "16.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/pxx917144686/APP/releases/download/3.3.1/APP_3.3.1.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "pxx917144686/APP",
+        ""
+      ]
+    ],
+    "search": "app"
+  },
+  {
+    "name": "Erosion-CN",
+    "subtitle": "iOS / iPadOS 系统配置与 MobileGestalt 研究工具箱",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Erosion-CN/icon.webp",
+    "version": "1.0.19",
+    "date": "2026-12-24T08:36:10Z",
+    "size": 7494917,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Kianuni/Erosion-CN",
+        ""
+      ]
+    ],
+    "search": "erosion-cn"
+  },
+  {
+    "name": "ServerBox",
+    "subtitle": "Monitor and manage Linux, Unix, and Windows servers",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ServerBox/icon.webp",
+    "version": "1.0.2209",
+    "date": "2026-12-24T06:39:16Z",
+    "size": 75423945,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/lollipopkit/ServerBox/releases/download/v1.0.2209/ServerBox_v1.0.2209_NoSign.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "lollipopkit/ServerBox",
+        ""
+      ]
+    ],
+    "search": "serverbox"
+  },
+  {
+    "name": "CoolapkDesktop",
+    "subtitle": "非官方酷安第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CoolapkDesktop/icon.webp",
+    "version": "1.51.3",
+    "date": "2026-12-24T06:16:57Z",
+    "size": 9390782,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/coolapk-desktop/coolapk-desktop/releases/download/v1.51.3/coolapk-v1.51.3-ios-arm64-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "coolapk-desktop/coolapk-desktop",
+        ""
+      ]
+    ],
+    "search": "coolapkdesktop"
+  },
+  {
+    "name": "Tsumiru",
+    "subtitle": "Native manga & manhwa reader for Suwayomi-Server",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Suwayomi-Tsumiru/icon.webp",
+    "version": "1.8.0",
+    "date": "2026-12-24T05:16:28Z",
+    "size": 17609340,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Suwayomi/Suwayomi-Tsumiru/releases/download/v1.8.0/tsumiru-v1.8.0-ios.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Suwayomi/Suwayomi-Tsumiru",
+        ""
+      ]
+    ],
+    "search": "tsumiru"
+  },
+  {
+    "name": "PiliNara",
+    "subtitle": "基于 PiliPlus 的第三方 Fork，加入个人定制改动",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PiliNara/icon.webp",
+    "version": "2.2.2",
+    "date": "2026-12-24T05:15:03Z",
+    "size": 26864765,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Starfallan/PiliNara/releases/download/2.2.2/PiliNara_ios_2.2.2%2B6344.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Starfallan/PiliNara",
+        ""
+      ]
+    ],
+    "search": "pilinara"
+  },
+  {
+    "name": "小浣熊阅读",
+    "subtitle": "搜书快一点，读书舒服一点",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/lagado-ios/icon.webp",
+    "version": "0.1.27",
+    "date": "2026-12-24T04:54:57Z",
+    "size": 32342148,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Aminark/legado-ios/releases/download/v0.1.27/legado-ios-v0.1.27-build42-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Aminark/legado-ios",
+        ""
+      ]
+    ],
+    "search": "小浣熊阅读"
+  },
+  {
+    "name": "NusaNX",
+    "subtitle": "Convert Switch game containers into native iOS/iPadOS apps on device",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/NusaNX/icon.webp",
+    "version": "NusaNX-0.5.1",
+    "date": "2026-12-24T04:26:11Z",
+    "size": 13815977,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/optimalabsistem/NusaNX/releases/download/NusaNX-0.5.1/NusaNX.0.5.1.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "optimalabsistem/NusaNX",
+        ""
+      ]
+    ],
+    "search": "nusanx"
+  },
+  {
+    "name": "Jellume",
+    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
+    "version": "1.30.4",
+    "date": "2026-12-24T03:58:59Z",
+    "size": 21917311,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.30.4%2B160-g63705b967398/Jellume-1.30.4-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "eater-altria/Jellume",
+        ""
+      ]
+    ],
+    "search": "jellume"
+  },
+  {
+    "name": "TwinDesk",
+    "subtitle": "Use your iPhone and your computers as one desk",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
+    "version": "3.4.1",
+    "date": "2026-12-24T02:10:38Z",
+    "size": 5708407,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/InukaAsith/TwinDesk/releases/download/v3.4.1/TwinDesk.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "InukaAsith/TwinDesk",
+        ""
+      ]
+    ],
+    "search": "twindesk"
+  },
+  {
+    "name": "Mori",
+    "subtitle": "Client-side media downloader for 16 platforms",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Mori/icon.webp",
+    "version": "4.10.0",
+    "date": "2026-12-24T01:37:13Z",
+    "size": 2337623,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/coflyn/Mori/releases/download/v4.10.0/Mori-v4.10.0-iOS-Unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "coflyn/Mori",
+        ""
+      ]
+    ],
+    "search": "mori"
+  },
+  {
+    "name": "iBuilder",
+    "subtitle": "Switch games, built on your iPhone",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iBuilder/icon.webp",
+    "version": "0.2.7",
+    "date": "2026-12-23T18:20:36Z",
+    "size": 113509728,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Absenti/iBuilder/releases/download/v0.2.7/iBuilder-0.2.7.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Absenti/iBuilder",
+        ""
+      ]
+    ],
+    "search": "ibuilder"
+  },
+  {
+    "name": "WQGuard",
+    "subtitle": "iOS 沙盒越权检测与侧载 IPA 审查工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQGuard/icon.webp",
+    "version": "1.4.2",
+    "date": "2026-12-23T14:39:25Z",
+    "size": 3027285,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Kianuni/WQGuard/releases/download/v1.4.2/WQGuard_v1.4.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Kianuni/WQGuard",
+        ""
+      ]
+    ],
+    "search": "wqguard"
+  },
+  {
+    "name": "Breeze",
+    "subtitle": "使用 Flutter 开发的插件化漫画阅读器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Breeze/icon.webp",
+    "version": "3.1.5",
+    "date": "2026-12-23T10:23:15Z",
+    "size": 29619872,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/breeze-project-org/Breeze/releases/download/v3.1.5/Breeze-iOS-v3.1.5.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "breeze-project-org/Breeze",
+        ""
+      ]
+    ],
+    "search": "breeze"
+  },
+  {
+    "name": "HDmanager",
+    "subtitle": "Hotd0g-powered app data manager and cleaner for iOS 16+",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/HDmanager/icon.webp",
+    "version": "0.7.3",
+    "date": "2026-12-23T08:08:16Z",
+    "size": 1885247,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/hseons/WQManager/releases/download/v0.7.3/HDmanager-0.7.3.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "hseons/WQManager",
+        ""
+      ]
+    ],
+    "search": "hdmanager"
+  },
+  {
+    "name": "WQManager",
+    "subtitle": "无需越狱的 App 数据备份与缓存清理工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQManager/icon.webp",
+    "version": "0.7.3",
+    "date": "2026-12-23T08:08:16Z",
+    "size": 1885247,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/hseons/WQManager/releases/download/v0.7.3/HDmanager-0.7.3.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "hseons/WQManager",
+        ""
+      ]
+    ],
+    "search": "wqmanager"
+  },
+  {
+    "name": "i短剧",
+    "subtitle": "免费开源的多源短剧/视频/漫画/Telegram 聚合播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iDuanJu/icon.webp",
+    "version": "1.0.38",
+    "date": "2026-12-23T06:35:37Z",
+    "size": 55813536,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.38-release/STV-1.0.38b39-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "my-name-is-alan/iDuanJu",
+        ""
+      ]
+    ],
+    "search": "i短剧"
+  },
+  {
+    "name": "HGhubX",
+    "subtitle": "按需接入第三方插件与站点订阅的纯壳视频客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/HGhubX/icon.webp",
+    "version": "3.9.3",
+    "date": "2026-12-23T01:06:10Z",
+    "size": 8208212,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/zxsos/HGhubX/releases/download/v3.9.3/HGhubX_3.9.3_ios.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "zxsos/HGhubX",
+        ""
+      ]
+    ],
+    "search": "hghubx"
+  },
+  {
+    "name": "Recon Bolt Revived",
+    "subtitle": "Open-source Valorant companion for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Recon-Bolt-Revived/icon.webp",
+    "version": "2.7",
+    "date": "2026-12-23T01:01:07Z",
+    "size": 25302477,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/TMaume/Recon-Bolt-Revived/releases/download/v2.7/Recon_Bolt-v2.7-Widgets.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "TMaume/Recon-Bolt-Revived",
+        ""
+      ]
+    ],
+    "search": "recon bolt revived"
+  },
+  {
+    "name": "RewindBox",
+    "subtitle": "Emulation frontend for iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/RewindBox/icon.webp",
+    "version": "0.0.12",
+    "date": "2026-12-23T00:07:43Z",
+    "size": 373145082,
+    "min_os": "18.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/TarbleFR/RewindBox/releases/download/0.0.12/RewindBox-0.0.12.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "TarbleFR/RewindBox",
+        ""
+      ]
+    ],
+    "search": "rewindbox"
+  },
+  {
+    "name": "VRCM",
+    "subtitle": "Bring your VRChat social life to your phone",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/VRCM/icon.webp",
+    "version": "1.1.7",
+    "date": "2026-12-22T22:26:39Z",
+    "size": 27135355,
+    "min_os": "15.3",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/vrcm-team/VRCM/releases/download/1.1.7/VRCM-v1.1.7.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "vrcm-team/VRCM",
+        ""
+      ]
+    ],
+    "search": "vrcm"
+  },
+  {
+    "name": "GestaltX",
+    "subtitle": "MobileGestalt editor for iOS 27 with region-code tweaks and presets",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GestaltX/icon.webp",
+    "version": "1.2.4",
+    "date": "2026-12-22T17:32:00Z",
+    "size": 7142403,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huami1314/GestaltX/releases/download/v1.2.4/GestaltX_1.2.4.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "huami1314/GestaltX",
+        ""
+      ]
+    ],
+    "search": "gestaltx"
+  },
+  {
+    "name": "BiliSail",
+    "subtitle": "专注观看体验的跨平台 BiliBili 第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliSail/icon.webp",
+    "version": "1.3.4",
+    "date": "2026-12-22T14:19:33Z",
+    "size": 49021933,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/CKopoer/BiliSail/releases/download/v1.3.4%2B1/BiliSail-1.3.4%2B1-ios-arm64-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "CKopoer/BiliSail",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6862",
+        ""
+      ]
+    ],
+    "search": "bilisail"
+  },
+  {
+    "name": "VeneraNext",
+    "subtitle": "跨平台漫画阅读器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Venera-Next/icon.webp",
+    "version": "1.21.0",
+    "date": "2026-12-22T12:14:47Z",
+    "size": 22276471,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/CyrilPeng/Venera-Next/releases/download/v1.21.0/VeneraNext-ios-1.21.0%2B260.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "CyrilPeng/Venera-Next",
+        ""
+      ]
+    ],
+    "search": "veneranext"
+  },
+  {
+    "name": "cilicili",
+    "subtitle": "使用 SwiftUI 开发的BiliBili第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/cilicili/icon.webp",
+    "version": "2.2.4",
+    "date": "2026-12-22T12:01:28Z",
+    "size": 26321235,
+    "min_os": "26.1",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Rone89/cilicili/releases/download/v2.2.4/bili-release-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Rone89/cilicili",
+        ""
+      ]
+    ],
+    "search": "cilicili"
+  },
+  {
+    "name": "LiquidGlassHelper",
+    "subtitle": "为多款 iPhone 应用开启液态玻璃界面",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/LiquidGlassHelper/icon.webp",
+    "version": "1.0.6",
+    "date": "2026-12-22T03:49:57Z",
+    "size": 1959221,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/zhosix/LiquidGlassHelper/releases/download/v1.0.6/LiquidGlassHelper-1.0.6.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "zhosix/LiquidGlassHelper",
+        ""
+      ]
+    ],
+    "search": "liquidglasshelper"
+  },
+  {
+    "name": "Pixiv-SwiftUI",
+    "subtitle": "基于 SwiftUI 的 Pixiv 第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Pixiv-SwiftUI/icon.webp",
+    "version": "0.17.2",
+    "date": "2026-12-22T03:33:47Z",
+    "size": 13402745,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Eslzzyl/Pixiv-SwiftUI/releases/download/v0.17.2/Pixiv-SwiftUI.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Eslzzyl/Pixiv-SwiftUI",
+        ""
+      ]
+    ],
+    "search": "pixiv-swiftui"
+  },
+  {
+    "name": "MoviePilot",
+    "subtitle": "MoviePilot 的 iOS 原生客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MoviePilot-App/icon.webp",
+    "version": "2.1.5",
+    "date": "2026-12-22T02:16:07Z",
+    "size": 31067285,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.1.5/MoviePilot-2.1.5-ios-legacy-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "jxxghp/MoviePilot-App",
+        ""
+      ]
+    ],
+    "search": "moviepilot"
+  },
+  {
+    "name": "Swift C001APK",
+    "subtitle": "原生 iOS SwiftUI 酷安客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Swift-C001APK/icon.webp",
+    "version": "3.0.0",
+    "date": "2026-12-22T02:08:57Z",
+    "size": 11329022,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/AsrielXuwu/swift-c001apk/releases/download/v3.0.0/Swift-C001APK-v3.0.0-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "AsrielXuwu/swift-c001apk",
+        ""
+      ]
+    ],
+    "search": "swift c001apk"
+  },
+  {
+    "name": "Melee-PC",
+    "subtitle": "Native port of Super Smash Bros. Melee",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Melee-PC/icon.webp",
+    "version": "0.5.0",
+    "date": "2026-12-21T22:39:21Z",
+    "size": 10361784,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/999sian/melee-pc/releases/download/v0.5.0/Melee-iOS-arm64.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "999sian/melee-pc",
+        ""
+      ]
+    ],
+    "search": "melee-pc"
+  },
+  {
+    "name": "EmuPC",
+    "subtitle": "Play the Windows games you own",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/EmuPC/icon.webp",
+    "version": "2.1.3",
+    "date": "2026-12-21T22:14:05Z",
+    "size": 184254322,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/yabdelsa2862-lab/EmuPC/releases/download/v2.1.3/EmuPC-2.1.3.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "yabdelsa2862-lab/EmuPC",
+        ""
+      ]
+    ],
+    "search": "emupc"
+  },
+  {
+    "name": "YouProEXTRA",
+    "subtitle": "YouTube mod with customizable tweaks",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/YouProEXTRA/icon.webp",
+    "version": "21.51.1",
+    "date": "2026-12-21T19:25:11Z",
+    "size": 139324719,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/mrdrvt99/YouProEXTRA/releases/download/youproextra-ipa3/YouProExtra_21.51.1_1.3.4.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "mrdrvt99/YouProEXTRA",
+        ""
+      ]
+    ],
+    "search": "youproextra"
+  },
+  {
+    "name": "Kazumi-Swift",
+    "subtitle": "基于自定义规则的番剧采集APP，支持流媒体在线观看、弹幕与实时超分辨率，使用 SwiftUI 实现。",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kazumi-Swift/icon.webp",
+    "version": "3.2.1",
+    "date": "2026-12-21T16:04:47Z",
+    "size": 21056800,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/LinkPass888/Kazumi-Swift/releases/download/v3.2.1/Kazumi_ios_v3.2.1_no_sign.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "LinkPass888/Kazumi-Swift",
+        ""
+      ]
+    ],
+    "search": "kazumi-swift"
+  },
+  {
+    "name": "Kazumi",
+    "subtitle": "基于自定义规则的番剧采集APP，支持流媒体在线观看、弹幕与实时超分辨率，使用 Flutter 实现。",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kazumi/icon.webp",
+    "version": "2.5.1",
+    "date": "2026-12-21T12:39:03Z",
+    "size": 31561544,
+    "min_os": "13.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Predidit/Kazumi/releases/download/2.5.1/Kazumi_ios_2.5.1_no_sign.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Predidit/Kazumi",
+        ""
+      ]
+    ],
+    "search": "kazumi"
+  },
+  {
+    "name": "CarWithin",
+    "subtitle": "在 iPhone 上运行并操作 CarPlay",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CarWithin/icon.webp",
+    "version": "1.2.2",
+    "date": "2026-12-21T02:36:20Z",
+    "size": 7233955,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/xmz28/CarWithin/releases/download/v1.2.2/CarWithin-1.2.2-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "xmz28/CarWithin",
+        ""
+      ]
+    ],
+    "search": "carwithin"
+  },
+  {
+    "name": "Facet",
+    "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
+    "version": "0.2.6",
+    "date": "2026-12-20T17:15:54Z",
+    "size": 2621336,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_0.2.6.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "huami1314/Facet",
+        ""
+      ]
+    ],
+    "search": "facet"
+  },
+  {
+    "name": "ARMSX2",
+    "subtitle": "PlayStation 2 emulator for ARM64",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ARMSX2/icon.webp",
+    "version": "2.7.0-nightly.20261220.1041",
+    "date": "2026-12-20T11:08:54Z",
+    "size": 43185569,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/ARMSX2/ARMSX2/releases/download/nightly-20261220/ARMSX2-nightly-20261220-30f990c113-iOS-arm64.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "ARMSX2/ARMSX2",
+        ""
+      ]
+    ],
+    "search": "armsx2"
+  },
+  {
+    "name": "BiliFast",
+    "subtitle": "BiliBili 第三方客户端，还是熟悉的味道，就是快了亿点点",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliFast/icon.webp",
+    "version": "1.6.2",
+    "date": "2026-12-20T10:01:04Z",
+    "size": 19785700,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/KaiC5504/BiliFast/releases/download/v1.6.2-1/BiliFast-1.6.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "KaiC5504/BiliFast",
+        ""
+      ]
+    ],
+    "search": "bilifast"
+  },
+  {
+    "name": "CarCanvas",
+    "subtitle": "Custom CarPlay wallpapers",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CarCanvas/icon.webp",
+    "version": "3.0.4",
+    "date": "2026-12-20T06:20:23Z",
+    "size": 890438,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/LinkPass888/CarCanvas/releases/download/v3.0.4/CarCanvas-v3.0.4-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "LinkPass888/CarCanvas",
+        ""
+      ]
+    ],
+    "search": "carcanvas"
+  },
+  {
+    "name": "AniCh",
+    "subtitle": "支持超分辨率的在线动漫弹幕播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AniCh/icon.webp",
+    "version": "1.5.32",
+    "date": "2026-12-19T13:42:45Z",
+    "size": 41738581,
+    "min_os": "12.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Sle2p/AniCh/releases/download/1.5.32/anich-ios-no_sign-1.5.32.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Sle2p/AniCh",
+        ""
+      ]
+    ],
+    "search": "anich"
+  },
+  {
+    "name": "Pikapika",
+    "subtitle": "Ad-free Bika manga client for iOS and other platforms",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Pikapika/icon.webp",
+    "version": "1.8.32",
+    "date": "2026-12-19T12:08:32Z",
+    "size": 22241531,
+    "min_os": "13.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/ComicSparks/pikapika/releases/download/v1.8.32/pikapika-v1.8.32-ios_nosign-flutter_3.38.4.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "ComicSparks/pikapika",
+        ""
+      ]
+    ],
+    "search": "pikapika"
+  },
+  {
+    "name": "LiveContainer+SideStore",
+    "subtitle": "Run iOS apps without actually installing them!",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/master/apps/LiveContainer+SideStore/icon.webp",
+    "version": "3.8.16",
+    "date": "2026-12-18T16:09:00Z",
+    "size": 22029601,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer%2BSideStore.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "LiveContainer/LiveContainer",
+        ""
+      ]
+    ],
+    "search": "livecontainer+sidestore"
+  },
+  {
+    "name": "Account Atlas",
+    "subtitle": "记录邮箱和手机号绑定的各类账号",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AccountAtlas/icon.webp",
+    "version": "3.0.1",
+    "date": "2026-12-18T08:16:07Z",
+    "size": 8885860,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Ckxkx/account-atlas/releases/download/v3.0.1/Atlas.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Ckxkx/account-atlas",
+        ""
+      ]
+    ],
+    "search": "account atlas"
+  },
+  {
+    "name": "AnimeFlow",
+    "subtitle": "跨平台动漫视频播放器，支持多数据源、实时 4K 超分辨率与弹幕",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AnimeFlow/icon.webp",
+    "version": "2.8.1",
+    "date": "2026-12-18T04:09:18Z",
+    "size": 40083240,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/openAnimeFlow/AnimeFlow/releases/download/v2.8.1/AnimeFlow-ios-2.8.1.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "openAnimeFlow/AnimeFlow",
+        ""
+      ]
+    ],
+    "search": "animeflow"
+  },
+  {
+    "name": "BitChord",
+    "subtitle": "Open-source YouTube Music client for iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BitChord/icon.webp",
+    "version": "1.3",
+    "date": "2026-12-18T00:13:37Z",
+    "size": 58283576,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/maanya145/BitChord-iOS/releases/download/v1.3/BitChord-1.3-10.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "maanya145/BitChord-iOS",
+        ""
+      ]
+    ],
+    "search": "bitchord"
+  },
+  {
+    "name": "Dusklight",
+    "subtitle": "A native port of a classic adventure",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Dusklight/icon.webp",
+    "version": "2.0.4",
+    "date": "2026-12-18T00:11:13Z",
+    "size": 37094188,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/TwilitRealm/dusklight/releases/download/v2.0.4/Dusklight-v2.0.4-ios-arm64.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "TwilitRealm/dusklight",
+        ""
+      ]
+    ],
+    "search": "dusklight"
+  },
+  {
+    "name": "NeoFreeBird",
+    "subtitle": "Modified Twitter with classic branding and QoL tweaks",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/NeoFreeBird/icon.webp",
+    "version": "12.53",
+    "date": "2026-12-17T18:54:31Z",
+    "size": 307178053,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/NeoFreeBird/app/releases/download/v6.12.0/NeoFreeBird-sideloaded-Twitter_6.12.0_12.53.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "NeoFreeBird/app",
+        ""
+      ]
+    ],
+    "search": "neofreebird"
+  },
+  {
+    "name": "Opaline",
+    "subtitle": "YouTube client for iOS 12+",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Opaline/icon.webp",
+    "version": "1.13.0",
+    "date": "2026-12-17T15:44:58Z",
+    "size": 6760457,
+    "min_os": "12.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/verback2308/Opaline/releases/download/1.13.0/Opaline_1.13.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "verback2308/Opaline",
+        ""
+      ]
+    ],
+    "search": "opaline"
+  },
+  {
+    "name": "红果独立版",
+    "subtitle": "在 iPhone 上发现好剧，随时接着看",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Hongguo/icon.webp",
+    "version": "0.2.2",
+    "date": "2026-12-16T15:32:44Z",
+    "size": 4545893,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/OOIUa/hongguo-ios/releases/download/v0.2.2/Hongguo-iOS-0.2.2-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "OOIUa/hongguo-ios",
+        ""
+      ]
+    ],
+    "search": "红果独立版"
+  },
+  {
+    "name": "ZhihuMinusMinus",
+    "subtitle": "轻量、纯净的第三方知乎客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ZhihuMinusMinus/icon.webp",
+    "version": "0.10.3",
+    "date": "2026-12-16T15:01:43Z",
+    "size": 15361147,
+    "min_os": "15.1",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huamurui/zhihu-minus-minus/releases/download/v0.10.3/zhihu-minus-minus-v0.10.3-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "huamurui/zhihu-minus-minus",
+        ""
+      ]
+    ],
+    "search": "zhihuminusminus"
+  },
+  {
+    "name": "LiLite",
+    "subtitle": "轻盈顺滑的第三方BiliBili客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/LiLite/icon.webp",
+    "version": "1.0.80",
+    "date": "2026-12-16T09:35:29Z",
+    "size": 40195621,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/liuliuya2333/LiLite/releases/download/v1.0.80/LiLite-1.0.80-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "liuliuya2333/LiLite",
+        ""
+      ]
+    ],
+    "search": "lilite"
+  },
+  {
+    "name": "WCLab",
+    "subtitle": "在 iPhone 上开关微信灰度实验",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WCLab/icon.webp",
+    "version": "2.0.5",
+    "date": "2026-12-16T08:43:18Z",
+    "size": 1152643,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huami1314/WCLab/releases/download/v2.0.5/WCLab_2.0.5.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "huami1314/WCLab",
+        ""
+      ]
+    ],
+    "search": "wclab"
+  },
+  {
+    "name": "StikDebug",
+    "subtitle": "On-device JIT enabler and device toolbox.",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/StikDebug/icon.webp",
+    "version": "3.4.0",
+    "date": "2026-12-16T06:07:23Z",
+    "size": 17399661,
+    "min_os": "17.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/StikDebug/StikDebug/releases/download/3.4.0/StikDebug-3.4.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "StikDebug/StikDebug",
+        ""
+      ]
+    ],
+    "search": "stikdebug"
+  },
+  {
+    "name": "ZFeed",
+    "subtitle": "轻量、纯净的多源 RSS 阅读器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ZFeed/icon.webp",
+    "version": "0.0.5",
+    "date": "2026-12-16T04:31:00Z",
+    "size": 16383437,
+    "min_os": "16.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/mcxen/ZFeed/releases/download/v0.0.5/zfeed-v0.0.5-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "mcxen/ZFeed",
+        ""
+      ]
+    ],
+    "search": "zfeed"
+  },
+  {
+    "name": "iRAM+",
+    "subtitle": "Enable Increased Memory Limit for sideloaded apps on device",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iRAM-Plus/icon.webp",
+    "version": "1.3.2",
+    "date": "2026-12-16T03:06:50Z",
+    "size": 4678509,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/NexSideloading/iRAM-Plus/releases/download/v1.3.2/iRAM-Plus.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "NexSideloading/iRAM-Plus",
+        ""
+      ]
+    ],
+    "search": "iram+"
+  },
+  {
+    "name": "ManicEMU",
+    "subtitle": "All-in-one retro game emulator for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ManicEMU/icon.webp",
+    "version": "2.1.0",
+    "date": "2026-12-16T01:25:41Z",
+    "size": 326348407,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Manic-EMU/ManicEMU/releases/download/v2.1.0/ManicEMU.v2.1.0.SideloadJIT.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Manic-EMU/ManicEMU",
+        ""
+      ]
+    ],
+    "search": "manicemu"
+  },
+  {
+    "name": "AirBeep",
+    "subtitle": "Silence iOS call-recording disclosure tones",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AirBeep/icon.webp",
+    "version": "3.0.8",
+    "date": "2026-12-15T01:37:36Z",
+    "size": 255858,
+    "min_os": "18.1",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/LinkPass888/AirBeep/releases/download/v3.0.8/airbeep-v3.0.8-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "LinkPass888/AirBeep",
+        ""
+      ]
+    ],
+    "search": "airbeep"
+  },
+  {
+    "name": "Andarium",
+    "subtitle": "Android on iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Andarium/icon.webp",
+    "version": "1.3",
+    "date": "2026-12-15T00:13:32Z",
+    "size": 1274099672,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/imxieyi/Kernarium/releases/download/andarium-1.3/Andarium-1.3-20.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "imxieyi/Kernarium",
+        ""
+      ]
+    ],
+    "search": "andarium"
+  },
+  {
+    "name": "Open Screen Sharing",
+    "subtitle": "Remote desktop client optimized for Mac screen sharing",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/OpenScreenSharing/icon.webp",
+    "version": "1.1.0",
+    "date": "2026-12-13T16:22:29Z",
+    "size": 12223656,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/nekohasekai/open-screen-sharing/releases/download/v1.1.0/OpenScreenSharing.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "nekohasekai/open-screen-sharing",
+        ""
+      ]
+    ],
+    "search": "open screen sharing"
+  },
+  {
+    "name": "Swipt",
+    "subtitle": "The universal iOS automation platform",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Swipt/icon.webp",
+    "version": "0.1.0",
+    "date": "2026-12-13T01:25:46Z",
+    "size": 65666672,
+    "min_os": "16.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/swipt-automation/swipt/releases/download/nightly/Swipt.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "swipt-automation/swipt",
+        ""
+      ]
+    ],
+    "search": "swipt"
+  },
+  {
+    "name": "Camlo",
+    "subtitle": "开幕 · 零门槛「滑动解锁变身 + 动态锁屏」壁纸工坊",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Camlo/icon.webp",
+    "version": "1.3.5",
+    "date": "2026-12-12T13:40:42Z",
+    "size": 9566762,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Kianuni/Camlo/releases/download/v1.3.5/Camlo_v1.3.5_Bilingual.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Kianuni/Camlo",
+        ""
+      ]
+    ],
+    "search": "camlo"
+  },
+  {
+    "name": "AniBaka",
+    "subtitle": "跨平台番剧聚合、媒体播放与弹幕客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AniBaka/icon.webp",
+    "version": "5.3.0",
+    "date": "2026-12-12T12:32:00Z",
+    "size": 23663604,
+    "min_os": "13.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/AniBakaBaka/AniBaka/releases/download/5.3.0%2B261211/baka-5.3.0%2B261211-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "AniBakaBaka/AniBaka",
+        ""
+      ]
+    ],
+    "search": "anibaka"
+  },
+  {
+    "name": "Kumone",
+    "subtitle": "原生 NetEase Cloud Music iOS 客户端（雲の音）",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kumone/icon.webp",
+    "version": "0.4.2",
+    "date": "2026-12-12T09:20:32Z",
+    "size": 4772249,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/missuo/kumone/releases/download/v0.4.2/Kumone-iOS-0.4.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "missuo/kumone",
+        ""
+      ]
+    ],
+    "search": "kumone"
+  },
+  {
+    "name": "MeloX",
+    "subtitle": "使用 SwiftUI 开发的网易云音乐第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MeloX/icon.webp",
+    "version": "1.6.1",
+    "date": "2026-12-12T07:52:42Z",
+    "size": 34588870,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/youshen2/MeloX/releases/download/v1.6.1/MeloX-iOS-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "youshen2/MeloX",
+        ""
+      ]
+    ],
+    "search": "melox"
+  },
+  {
+    "name": "iReloc",
+    "subtitle": "面向 iPhone 与 iPad 的本机虚拟外设定位模拟工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iReloc/icon.webp",
+    "version": "1.1.0",
+    "date": "2026-12-10T12:20:10Z",
+    "size": 6845016,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "copymuse/iReloc",
+        ""
+      ]
+    ],
+    "search": "ireloc"
+  },
+  {
+    "name": "LSX4",
+    "subtitle": "Open-source PS4/PS5 emulator",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/LSX4/icon.webp",
+    "version": "128.9955",
+    "date": "2026-12-10T00:24:34Z",
+    "size": 77587720,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/lpfoj/lsx4/releases/download/ios-jit-128.9955/LSX4-JIT-128.9955.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "lpfoj/lsx4",
+        ""
+      ]
+    ],
+    "search": "lsx4"
+  },
+  {
+    "name": "Feather",
+    "subtitle": "On-device signing application",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Feather/icon.webp",
+    "version": "2.10.1",
+    "date": "2026-12-09T05:49:34Z",
+    "size": 14207944,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/claration/feather/releases/download/v2.10.1/Feather.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "claration/feather",
+        ""
+      ]
+    ],
+    "search": "feather"
+  },
+  {
+    "name": "Musly",
+    "subtitle": "Free Navidrome client & Subsonic music player",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Musly/icon.webp",
+    "version": "2.1.0",
+    "date": "2026-12-08T16:59:41Z",
+    "size": 14410784,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/dddevid/Musly/releases/download/v2.1.0/musly-ios.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "dddevid/Musly",
+        ""
+      ]
+    ],
+    "search": "musly"
+  },
+  {
+    "name": "Rich4Renew",
+    "subtitle": "大富翁4 高清重制版，新增歌舞伎町地图与大富豪模式",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Rich4Renew/icon.webp",
+    "version": "1.4.2",
+    "date": "2026-12-08T15:01:47Z",
+    "size": 1544522042,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/iam567/rich4-renew-app/releases/download/v1.4.2/rich4-1.4.2-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "iam567/rich4-renew-app",
+        ""
+      ]
+    ],
+    "search": "rich4renew"
+  },
+  {
+    "name": "Spotube",
+    "subtitle": "Cross-platform open-source music streaming app",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Spotube/icon.webp",
+    "version": "6.2.0",
+    "date": "2026-12-08T03:28:41Z",
+    "size": 47659467,
+    "min_os": "18.2",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/team-spotube/spotube/releases/download/v6.2.0/Spotube-ios.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "team-spotube/spotube",
+        ""
+      ]
+    ],
+    "search": "spotube"
+  },
+  {
+    "name": "MetricMeasurement",
+    "subtitle": "CocoaTop-inspired iOS process monitor",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MetricMeasurement/icon.webp",
+    "version": "0.1.0",
+    "date": "2026-12-06T01:48:29Z",
+    "size": 1333733,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/abooodix0/SysMetricMeasurement/releases/download/v0.1.0/MetricMeasurement-v0.1.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "abooodix0/SysMetricMeasurement",
+        ""
+      ]
+    ],
+    "search": "metricmeasurement"
+  },
+  {
+    "name": "MoviePilotLite",
+    "subtitle": "MoviePilot 移动端，基于 Flutter 实现",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MoviePilotLite/icon.webp",
+    "version": "1.3.3",
+    "date": "2026-12-04T13:12:49Z",
+    "size": 37758545,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/singleton-altman/MoviePilotLite/releases/download/release-v1.3.3-2026-12-04/ios-v1.3.3-2026-12-04.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "singleton-altman/MoviePilotLite",
+        ""
+      ]
+    ],
+    "search": "moviepilotlite"
+  },
+  {
+    "name": "Hackers",
+    "subtitle": "A native Hacker News reader for iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Hackers/icon.webp",
+    "version": "5.6.4",
+    "date": "2026-12-02T12:19:12Z",
+    "size": 11420255,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/weiran/Hackers/releases/download/v5.6.4%2B175/Hackers.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "weiran/Hackers",
+        ""
+      ]
+    ],
+    "search": "hackers"
+  },
+  {
+    "name": "RepoPocket",
+    "subtitle": "在 iPhone、iPad 上浏览 GitHub 与管理 Git 项目",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/RepoPocket/icon.webp",
+    "version": "1.2.9",
+    "date": "2026-12-01T22:00:32Z",
+    "size": 13588573,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/wm0104/RepoPocket/releases/download/v1.2.9/RepoPocket.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "wm0104/RepoPocket",
+        ""
+      ]
+    ],
+    "search": "repopocket"
+  },
+  {
+    "name": "iTorrent",
+    "subtitle": "Torrent client for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iTorrent/icon.webp",
+    "version": "2.3.0-1",
+    "date": "2026-12-01T13:25:01Z",
+    "size": 25073464,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/XITRIX/iTorrent/releases/download/v2.3.0-1/iTorrent.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "XITRIX/iTorrent",
+        ""
+      ]
+    ],
+    "search": "itorrent"
+  },
+  {
+    "name": "Aidoku",
+    "subtitle": "Free and open source manga reader for iOS and iPadOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Aidoku/icon.webp",
+    "version": "0.9.1",
+    "date": "2026-11-30T19:57:32Z",
+    "size": 15039389,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Aidoku/Aidoku/releases/download/v0.9.1/Aidoku.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Aidoku/Aidoku",
+        ""
+      ]
+    ],
+    "search": "aidoku"
+  },
+  {
+    "name": "HermesEnabler",
+    "subtitle": "Enable Hermès Watch Faces on any Apple Watch",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/HermesEnabler/icon.webp",
+    "version": "1.0",
+    "date": "2026-11-30T15:21:19Z",
+    "size": 964996,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/pookjw/HermesEnabler/releases/download/1.6.6/HermesEnabler.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "pookjw/HermesEnabler",
+        ""
+      ]
+    ],
+    "search": "hermesenabler"
+  },
+  {
+    "name": "WrapPin",
+    "subtitle": "本机虚拟定位与步行路线测试工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WrapPin/icon.webp",
+    "version": "1.0.29",
+    "date": "2026-11-30T13:16:28Z",
+    "size": 7310602,
+    "min_os": "18.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/suversal/WrapPin/releases/download/v1.0.29/WrapPin-Standard-1.0.29-build108-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "suversal/WrapPin",
+        ""
+      ]
+    ],
+    "search": "wrappin"
+  },
+  {
+    "name": "EhPanda",
+    "subtitle": "An unofficial E-Hentai App for iOS built with SwiftUI & TCA",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/EhPanda/icon.webp",
+    "version": "3.1.0",
+    "date": "2026-11-30T09:08:57Z",
+    "size": 21045449,
+    "min_os": "27.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/EhPanda-Team/EhPanda/releases/download/3.1.0/EhPanda-AltStore.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "EhPanda-Team/EhPanda",
+        ""
+      ]
+    ],
+    "search": "ehpanda"
+  },
+  {
+    "name": "Simple Live",
+    "subtitle": "支持弹幕与 IPTV 的开源多平台直播聚合播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/SimpleLive/icon.webp",
+    "version": "1.13.4",
+    "date": "2026-11-29T09:34:13Z",
+    "size": 31996317,
+    "min_os": "13.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/June6699/dart_simple_live/releases/download/v1.13.4/ios_no_sign.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "June6699/dart_simple_live",
+        ""
+      ]
+    ],
+    "search": "simple live"
+  },
+  {
+    "name": "Photos Backup",
+    "subtitle": "On-device Google Photos backup",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PhotosBackup/icon.webp",
+    "version": "0.4.1",
+    "date": "2026-11-27T13:11:42Z",
+    "size": 2973509,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/g8row/PhotosBackup/releases/download/0.4.1/PhotosBackup.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "g8row/PhotosBackup",
+        ""
+      ]
+    ],
+    "search": "photos backup"
+  },
+  {
+    "name": "Unbound",
+    "subtitle": "A client modification for Discord on mobile.",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Unbound/icon.webp",
+    "version": "355.0_1.13.2",
+    "date": "2026-11-26T19:39:30Z",
+    "size": 85561973,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/marioparaschiv/unbound/releases/download/loader-latest/Unbound.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "marioparaschiv/unbound",
+        ""
+      ]
+    ],
+    "search": "unbound"
+  },
+  {
+    "name": "LightNovelShelf",
+    "subtitle": "轻书架官方 Flutter 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/LightNovelShelf/icon.webp",
+    "version": "1.13.3",
+    "date": "2026-11-25T03:28:26Z",
+    "size": 11911212,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/LightNovelShelf/Flutter/releases/download/v1.13.3/app-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "LightNovelShelf/Flutter",
+        ""
+      ]
+    ],
+    "search": "lightnovelshelf"
+  },
+  {
+    "name": "Dartotsu",
+    "subtitle": "Multiplatform anime and manga tracking client",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Dartotsu/icon.webp",
+    "version": "1.2.2",
+    "date": "2026-11-24T18:50:07Z",
+    "size": 88947089,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/aayush2622/Dartotsu/releases/download/v1.2.2/Dartotsu-iOS-v1.2.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "aayush2622/Dartotsu",
+        ""
+      ]
+    ],
+    "search": "dartotsu"
+  },
+  {
+    "name": "iPadn",
+    "subtitle": "下载 App Store 的历史版本与已下架应用",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iPadn/icon.webp",
+    "version": "2.3.5",
+    "date": "2026-11-23T15:22:43Z",
+    "size": 49971723,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/mengangs/ipadn/releases/download/v2.3.5/iPadn-2.3.5-lite-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "mengangs/ipadn",
+        ""
+      ]
+    ],
+    "search": "ipadn"
+  },
+  {
+    "name": "Chance",
+    "subtitle": "Imageboard browser for iOS and Android",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Chance/icon.webp",
+    "version": "1.2.9",
+    "date": "2026-11-22T21:26:03Z",
+    "size": 32818095,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/moffatman/chan/releases/download/v1.2.9%2B126-forked-engine/Chance.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "moffatman/chan",
+        ""
+      ]
+    ],
+    "search": "chance"
+  },
+  {
+    "name": "Dylix",
+    "subtitle": "iPhone / iPad 上的 AI 插件开发工作台",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Dylix/icon.webp",
+    "version": "1.1.4",
+    "date": "2026-11-22T07:30:21Z",
+    "size": 103764788,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/yangokok886/dylix/releases/download/v1.1.4/Dylix-1.1.4-build284-opensource-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "yangokok886/dylix",
+        ""
+      ]
+    ],
+    "search": "dylix"
+  },
+  {
+    "name": "Locus",
+    "subtitle": "Free and open-source iPhone location teleport",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Locus/icon.webp",
+    "version": "1.0.3",
+    "date": "2026-11-22T04:17:20Z",
+    "size": 7152965,
+    "min_os": "18.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/ChrisMack32/Locus/releases/download/v1.0.3/Locus-1.0.3.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "ChrisMack32/Locus",
+        ""
+      ]
+    ],
+    "search": "locus"
+  },
+  {
+    "name": "Nuvio",
+    "subtitle": "Open-source media client for your own sources",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Nuvio/icon.webp",
+    "version": "1.0.1",
+    "date": "2026-11-21T14:50:47Z",
+    "size": 69936384,
+    "min_os": "16.1",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/NuvioMedia/NuvioMobile/releases/download/1.0.1/nuvio-1.0.1-full-release.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "NuvioMedia/NuvioMobile",
+        ""
+      ]
+    ],
+    "search": "nuvio"
+  },
+  {
+    "name": "Fladder",
+    "subtitle": "A cross-platform Jellyfin frontend built on Flutter",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Fladder/icon.webp",
+    "version": "0.12.1",
+    "date": "2026-11-20T18:51:46Z",
+    "size": 36768050,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/DonutWare/Fladder/releases/download/v0.12.1/Fladder-iOS-0.12.1.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "DonutWare/Fladder",
+        ""
+      ]
+    ],
+    "search": "fladder"
+  },
+  {
+    "name": "GlobalRefresh",
+    "subtitle": "基于 iOS 画中画的悬浮窗高刷辅助工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GlobalRefresh/icon.webp",
+    "version": "1.1.2",
+    "date": "2026-11-20T10:21:33Z",
+    "size": 7878284,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Yoroin/GlobalRefresh-PiP/releases/download/v1.1.2/GlobalRefresh_1.1.2_2026112101_unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Yoroin/GlobalRefresh-PiP",
+        ""
+      ]
+    ],
+    "search": "globalrefresh"
+  },
+  {
+    "name": "Animeko",
+    "subtitle": "一站式弹幕追番平台",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Animeko/icon.webp",
+    "version": "6.4.1",
+    "date": "2026-11-18T14:44:06Z",
+    "size": 48615556,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/open-ani/animeko/releases/download/v6.4.1/ani-6.4.1.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "open-ani/animeko",
+        ""
+      ]
+    ],
+    "search": "animeko"
+  },
+  {
+    "name": "UTM",
+    "subtitle": "Virtual machines for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/UTM/icon.webp",
+    "version": "5.0.9-2",
+    "date": "2026-11-18T09:03:04Z",
+    "size": 150730029,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/utmapp/UTM/releases/download/v5.0.9-2/UTM.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "utmapp/UTM",
+        ""
+      ]
+    ],
+    "search": "utm"
+  },
+  {
+    "name": "Stats",
+    "subtitle": "Your Mac's activity, at a glance",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Stats/icon.webp",
+    "version": "0.3.18",
+    "date": "2026-11-18T02:58:26Z",
+    "size": 2881745,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/ishtiaq156/stats/releases/download/v0.3.27/Stats-v0.3.18-iOS.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "ishtiaq156/stats",
+        ""
+      ]
+    ],
+    "search": "stats"
+  },
+  {
+    "name": "Doer",
+    "subtitle": "A native iOS client for Linux.do",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Doer/icon.webp",
+    "version": "1.8.8.1",
+    "date": "2026-11-17T09:01:54Z",
+    "size": 28504713,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/moliango/doer/releases/download/v1.8.8.1/doer-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "moliango/doer",
+        ""
+      ]
+    ],
+    "search": "doer"
+  },
+  {
+    "name": "PiliPlus",
+    "subtitle": "使用Flutter开发的BiliBili第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PiliPlus/icon.webp",
+    "version": "2.2.1",
+    "date": "2026-11-14T08:11:53Z",
+    "size": 25053075,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "bggRGjQaUbCoE/PiliPlus",
+        ""
+      ]
+    ],
+    "search": "piliplus"
+  },
+  {
+    "name": "Cloudn",
+    "subtitle": "网盘分享与短视频高速解析下载",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Cloudn/icon.webp",
+    "version": "1.4.2",
+    "date": "2026-11-14T07:41:19Z",
+    "size": 9034290,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/mengangs/Cloudn/releases/download/v1.4.2/Cloudn-v1.4.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "mengangs/Cloudn",
+        ""
+      ]
+    ],
+    "search": "cloudn"
+  },
+  {
+    "name": "OpenParsec",
+    "subtitle": "Open Parsec client for iOS/iPadOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/OpenParsec/icon.webp",
+    "version": "2.0.0",
+    "date": "2026-11-13T07:02:53Z",
+    "size": 4445097,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/NearFrame/OpenParsec/releases/download/2.0.0/OpenParsec.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "NearFrame/OpenParsec",
+        ""
+      ]
+    ],
+    "search": "openparsec"
+  },
+  {
+    "name": "WQToolkit",
+    "subtitle": "File browser and maintenance panel for your own app containers",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQToolkit/icon.webp",
+    "version": "1.0",
+    "date": "2026-11-11T22:59:56Z",
+    "size": 4819436,
+    "min_os": "27.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/MchinaMd57764/WQToolkit/releases/download/v1.0/WQToolkit-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "MchinaMd57764/WQToolkit",
+        ""
+      ]
+    ],
+    "search": "wqtoolkit"
+  },
+  {
+    "name": "EscapeOS",
+    "subtitle": "On-device file browser and backup tool for another app's Data container",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/EscapeOS/icon.webp",
+    "version": "0.3.2",
+    "date": "2026-11-11T14:19:37Z",
+    "size": 7683406,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/pwnapplehat/EscapeOS/releases/download/v0.3.2/EscapeOS-0.3.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "pwnapplehat/EscapeOS",
+        ""
+      ]
+    ],
+    "search": "escapeos"
+  },
+  {
+    "name": "Rush Hours",
+    "subtitle": "Slide the cars, free the red one.",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/RushHours/icon.webp",
+    "version": "2.2.2",
+    "date": "2026-11-10T17:40:40Z",
+    "size": 19091977,
+    "min_os": "16.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/ekomlenovic/rush_hour_ios_android/releases/download/v2.2.2-b70/rush-hours-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "ekomlenovic/rush_hour_ios_android",
+        ""
+      ]
+    ],
+    "search": "rush hours"
+  },
+  {
+    "name": "MD3Music",
+    "subtitle": "基于酷狗音乐 API 的 Material 3 音乐播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MD3Music-iOS/icon.webp",
+    "version": "6.2.0",
+    "date": "2026-11-09T08:34:00Z",
+    "size": 59561466,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/EPXiaohua/MD3Music-iOS/releases/download/v6.2.0%2B53/MD3Music-3D-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "EPXiaohua/MD3Music-iOS",
+        ""
+      ]
+    ],
+    "search": "md3music"
+  },
+  {
+    "name": "iDeck",
+    "subtitle": "Steam Big Picture on iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iDeck/icon.webp",
+    "version": "0.1.3",
+    "date": "2026-11-06T05:45:57Z",
+    "size": 173835258,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/kuscholar/iDeck/releases/download/v0.1.3-alpha.6/iDeck-0.1.3-alpha.6-build145.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "kuscholar/iDeck",
+        ""
+      ]
+    ],
+    "search": "ideck"
+  },
+  {
+    "name": "Husk",
+    "subtitle": "Android app launcher for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Husk/icon.webp",
+    "version": "3.4",
+    "date": "2026-11-05T03:33:53Z",
+    "size": 142303569,
+    "min_os": "16.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Leviidev/Husk/releases/download/3.4/Husk.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Leviidev/Husk",
+        ""
+      ]
+    ],
+    "search": "husk"
+  },
+  {
+    "name": "Silverphase",
+    "subtitle": "面向 iPhone 与 iPad 的原生胶片与印相模拟器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Silverphase/icon.webp",
+    "version": "1.1.1",
+    "date": "2026-11-02T16:14:09Z",
+    "size": 92284015,
+    "min_os": "18.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/akinal5765-byte/Silverphase/releases/download/v1.1.1/Silverphase-1.1.1-iOS-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "akinal5765-byte/Silverphase",
+        ""
+      ]
+    ],
+    "search": "silverphase"
+  },
+  {
+    "name": "Playport",
+    "subtitle": "PC games on your iPhone. Natively, no streaming.",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Playport/icon.webp",
+    "version": "0.5.0",
+    "date": "2026-11-02T10:13:17Z",
+    "size": 413322913,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/playportdev/playport/releases/download/v0.5.0/Playport-0.5.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "playportdev/playport",
+        ""
+      ]
+    ],
+    "search": "playport"
+  },
+  {
+    "name": "TDrive",
+    "subtitle": "Turn your private Telegram storage into a cloud drive",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TDrive/icon.webp",
+    "version": "3.1.9",
+    "date": "2026-11-02T07:08:10Z",
+    "size": 36249723,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/ndgthuan/tdrive/releases/download/v3.1.9/TDrive-v3.1.9-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "ndgthuan/tdrive",
+        ""
+      ]
+    ],
+    "search": "tdrive"
+  },
+  {
+    "name": "LinuxRunner",
+    "subtitle": "Run ARM64 Linux apps and desktops on iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/LinuxRunner/icon.webp",
+    "version": "1.0.1",
+    "date": "2026-10-27T07:30:48Z",
+    "size": 14646386,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/mxhm11cr/LinuxRunner/releases/download/v1.0.1/LinuxRunner-1.0.1.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "mxhm11cr/LinuxRunner",
+        ""
+      ]
+    ],
+    "search": "linuxrunner"
+  },
+  {
+    "name": "SideStore",
+    "subtitle": "Untethered alternative app store for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/SideStore/icon.webp",
+    "version": "0.7.0-20261027.1507+cd260851",
+    "date": "2026-10-27T04:19:42Z",
+    "size": 30681634,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/SideStore/SideStore/releases/download/nightly/SideStore.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "SideStore/SideStore",
+        ""
+      ]
+    ],
+    "search": "sidestore"
+  },
+  {
+    "name": "Roam Control",
+    "subtitle": "Choose, test and move your iPhone's reported location",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Roam-Control/icon.webp",
+    "version": "0.9.9",
+    "date": "2026-10-20T19:33:03Z",
+    "size": 4627321,
+    "min_os": "27.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/seanhowarthdev/Roam-Control/releases/download/v0.9.9/RoamControl-0.9.9-Build105.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "seanhowarthdev/Roam-Control",
+        ""
+      ]
+    ],
+    "search": "roam control"
+  },
+  {
+    "name": "Asspp",
+    "subtitle": "The ultimate multi-region App Store manager",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Asspp/icon.webp",
+    "version": "4.2.0",
+    "date": "2026-10-20T03:08:48Z",
+    "size": 16458246,
+    "min_os": "17.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Lakr233/Asspp/releases/download/4.2.2/Asspp.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Lakr233/Asspp",
+        ""
+      ]
+    ],
+    "search": "asspp"
+  },
+  {
+    "name": "BiliSponsorBlock",
+    "subtitle": "官方BiliBili iOS App 的 SponsorBlock 空降助手插件",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliSponsorBlock/icon.webp",
+    "version": "9.10.0",
+    "date": "2026-10-19T07:09:39Z",
+    "size": 279835183,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/lcmovie/BiliSponsorBlock-ios/releases/download/v2.0.0/bili-9.10.0-BiliSponsorBlock.V2.0.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "lcmovie/BiliSponsorBlock-ios",
+        ""
+      ]
+    ],
+    "search": "bilisponsorblock"
+  },
+  {
+    "name": "D2R Mobile",
+    "subtitle": "Play Diablo II: Resurrected on iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/D2RMobile/icon.webp",
+    "version": "1.0",
+    "date": "2026-10-13T01:28:21Z",
+    "size": 4435542,
+    "min_os": "26.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/d2r-mobile/d2r-mobile/releases/download/v1.0.1/D2RMobile-shell.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "d2r-mobile/d2r-mobile",
+        ""
+      ]
+    ],
+    "search": "d2r mobile"
+  },
+  {
+    "name": "TiebaPure",
+    "subtitle": "基于 SwiftUI 的第三方百度贴吧客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TiebaPure/icon.webp",
+    "version": "1.4.15",
+    "date": "2026-10-10T06:07:37Z",
+    "size": 9347637,
+    "min_os": "16.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.4.15/TiebaPure-v1.4.15-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "infinityf4p/TiebaPure-iOS",
+        ""
+      ]
+    ],
+    "search": "tiebapure"
+  },
+  {
+    "name": "PureLive",
+    "subtitle": "基于 Flutter 的开源多平台直播聚合播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PureLive/icon.webp",
+    "version": "3.1.19",
+    "date": "2026-10-10T04:32:55Z",
+    "size": 66858114,
+    "min_os": "15.6",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/liuchuancong/pure_live/releases/download/v3.1.19/PureLive-3.1.19-4108-ios-arm64-trollstore.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "liuchuancong/pure_live",
+        ""
+      ]
+    ],
+    "search": "purelive"
+  },
+  {
+    "name": "Shirox",
+    "subtitle": "Personal anime and manga library manager for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Shirox/icon.webp",
+    "version": "1.0.6",
+    "date": "2026-10-08T13:11:34Z",
+    "size": 27327422,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/xibrox/Shirox/releases/download/latest/Shirox.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "xibrox/Shirox",
+        ""
+      ]
+    ],
+    "search": "shirox"
+  },
+  {
+    "name": "AirCard-iOS",
+    "subtitle": "Apple Wallet card skins, passcode themes and wallpapers",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AirCard/icon.webp",
+    "version": "1.3.2",
+    "date": "2026-10-04T12:22:53Z",
+    "size": 4638147,
+    "min_os": "27.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Mak5er/AirCard-iOS/releases/download/v1.3.2/AirCard-iOS.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Mak5er/AirCard-iOS",
+        ""
+      ]
+    ],
+    "search": "aircard-ios"
+  },
+  {
+    "name": "Iridium",
+    "subtitle": "Experimental Windows-game runtime for iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Iridium/icon.webp",
+    "version": "0.2.0",
+    "date": "2026-10-04T02:20:31Z",
+    "size": 399916792,
+    "min_os": "18.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/intraducine/iridium/releases/download/v0.2.0/Iridium-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "intraducine/iridium",
+        ""
+      ]
+    ],
+    "search": "iridium"
+  },
+  {
+    "name": "AltStore",
+    "subtitle": "Sideload non-notarized apps with AltServer.",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AltStore/icon.webp",
+    "version": "2.3.1",
+    "date": "2026-09-30T20:16:23Z",
+    "size": 40616419,
+    "min_os": "17.4",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/altstoreio/AltStore/releases/download/v2.3/AltStore_Classic_Notarized_2_3.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "altstoreio/AltStore",
+        ""
+      ]
+    ],
+    "search": "altstore"
+  },
+  {
+    "name": "Orchard",
+    "subtitle": "Apple Silicon macOS Ventura running inside an iPhone app",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Orchard/icon.webp",
+    "version": "0.2",
+    "date": "2026-09-25T16:12:05Z",
+    "size": 18477287,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/MakrSas/orchard-ios/releases/download/v0.2/Orchard.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "MakrSas/orchard-ios",
+        ""
+      ]
+    ],
+    "search": "orchard"
+  },
+  {
+    "name": "SceneBox",
+    "subtitle": "Torrent streaming client",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/SceneBox/icon.webp",
+    "version": "1.0.4",
+    "date": "2026-09-23T15:44:54Z",
+    "size": 30593765,
+    "min_os": "18.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/donbytyqi/scenebox/releases/download/v1.0.4/SceneBox-1.0.4.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "donbytyqi/scenebox",
+        ""
+      ]
+    ],
+    "search": "scenebox"
+  },
+  {
+    "name": "Fathom",
+    "subtitle": "x86-64 PC emulator for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Fathom/icon.webp",
+    "version": "1.0.0",
+    "date": "2026-09-14T23:13:23Z",
+    "size": 1175175,
+    "min_os": "18.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Leviidev/Fathom/releases/download/v1.0.0/Fathom.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Leviidev/Fathom",
+        ""
+      ]
+    ],
+    "search": "fathom"
+  },
+  {
+    "name": "Beans Music",
+    "subtitle": "使用 SwiftUI 开发的多平台音乐播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Beans-Music/icon.webp",
+    "version": "1.6.6",
+    "date": "2026-09-06T12:41:32Z",
+    "size": 8761833,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/XIaodou0416/Beans-Music/releases/download/v1.6.6/Beans-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "XIaodou0416/Beans-Music",
+        ""
+      ]
+    ],
+    "search": "beans music"
+  },
+  {
+    "name": "PSX3IOS",
+    "subtitle": "PlayStation 3 emulator for iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PSX3IOS/icon.webp",
+    "version": "0.2.7-beta",
+    "date": "2026-09-02T20:35:54Z",
+    "size": 67644766,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/xmiguel911x/PSX3IOS/releases/download/v0.2.7-beta/PSX3IOS-beta.0.2.7-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "xmiguel911x/PSX3IOS",
+        ""
+      ]
+    ],
+    "search": "psx3ios"
+  },
+  {
+    "name": "Applesauce",
+    "subtitle": "A playful emulator for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Applesauce/icon.webp",
+    "version": "0.4.2",
+    "date": "2026-08-15T23:21:28Z",
+    "size": 41666853,
+    "min_os": "15.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/0xjohnnydev/Applesauce/releases/download/ios-v0.4.2/Applesauce-iOS-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "0xjohnnydev/Applesauce",
+        ""
+      ]
+    ],
+    "search": "applesauce"
+  },
+  {
+    "name": "DLiPA",
+    "subtitle": "Download, install and share App Store IPAs",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DLiPA/icon.webp",
+    "version": "1.4",
+    "date": "2026-08-03T08:46:29Z",
+    "size": 534245,
+    "min_os": "13.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/AhmedBafkir/DLiPA/releases/download/v1.4/DLiPA_v1.4.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "AhmedBafkir/DLiPA",
+        ""
+      ]
+    ],
+    "search": "dlipa"
+  },
+  {
+    "name": "qBitControl",
+    "subtitle": "Remote client for qBittorrent",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/qBitControl/icon.webp",
+    "version": "1.4.1",
+    "date": "2026-07-23T18:28:15Z",
+    "size": 4777720,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Michael-128/qBitControl/releases/download/release-1.4.1/qBitControl.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Michael-128/qBitControl",
+        ""
+      ]
+    ],
+    "search": "qbitcontrol"
+  },
+  {
+    "name": "DukeX",
+    "subtitle": "Original Xbox emulation for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DukeX/icon.webp",
+    "version": "1.0.2",
+    "date": "2026-06-30T12:21:27Z",
+    "size": 20345841,
+    "min_os": "16.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/MaftyManicEMU/DukeX/releases/download/v1.0.2/DukeX.v1.0.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "MaftyManicEMU/DukeX",
+        ""
+      ]
+    ],
+    "search": "dukex"
+  },
+  {
+    "name": "DolphiniOS",
+    "subtitle": "GameCube and Wii emulator for iOS/iPadOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DolphiniOS/icon.webp",
+    "version": "5.0.0b6",
+    "date": "2026-06-20T07:09:18Z",
+    "size": 17963367,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b6/Non-Jailbroken.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "OatmealDome/dolphin-ios",
+        ""
+      ]
+    ],
+    "search": "dolphinios"
+  },
+  {
+    "name": "KMusic",
+    "subtitle": "基于 SwiftUI 的多源音乐聚合播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/KMusic/icon.webp",
+    "version": "2.3.0",
+    "date": "2026-03-12T08:39:59Z",
+    "size": 3836900,
+    "min_os": "14.0",
+    "source": "alt",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Mac-XK/KMusic/releases/download/%E6%AD%8C%E4%B8%80%E5%88%802.3.0/_2.3.0_22.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "Mac-XK/KMusic",
+        ""
+      ]
+    ],
+    "search": "kmusic"
+  }
+]

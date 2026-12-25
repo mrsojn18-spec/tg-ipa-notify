@@ -2,7 +2,7 @@
 
 监控公开 Telegram 频道的新 .ipa 帖子，用自己的机器人通知到私人频道。
 不登录任何 Telegram 用户账号：源频道读公开预览页 t.me/s/<频道名>，
-通知走 Bot API。跑在自己 GitHub 私有仓库的 Actions 里，每小时一次。
+通知走 Bot API。跑在自己 GitHub 仓库的 Actions 里，每 2 小时一次。
 
 ## 一次性设置
 
@@ -17,13 +17,13 @@
    - CHANNEL_ID：上一步的频道 ID
 6. 仓库 Actions 页，手动 Run workflow 跑一次。
    私人频道收到「✅ IPA 监控已开始」就是通了。
-   之后每小时自动查，有新 .ipa 才发通知。
+   之后每 2 小时自动查，有新 .ipa 才发通知。
 
 ## 日常维护
 
 - 加频道：改 config.json 的 channels，填公开频道用户名（不要 @）。
   私密频道没有公开预览页，抓不了。
-- 改频率：改 .github/workflows/monitor.yml 里的 cron。
+- 改频率：改 .github/workflows/monitor.yml 里的 cron；页面文案在 monitor.py 的 write_page() 中同步修改。
 - 停用：仓库 Actions 页禁用 workflow，或删仓库。
 - 机器人令牌泄露：BotFather 里 /revoke 换新 token，更新 secret。
 - state.json 是已见帖子记录，任务自动提交，不要手改；
@@ -41,4 +41,5 @@ monitor.py 只用 Python 标准库。任何能跑定时任务的地方都能跑�
 - 同名应用再次出现标「更新」，第一次出现标「新应用」，
   按文件名粗略判断，不读包内信息。
 - Actions 免费额度：Linux 按 1 倍计费，每次运行约 1 分钟，
-  每小时一次约每月 720 分钟；改成每 2 小时一次再减半。
+  每 2 小时一次约每月 360 分钟。公开仓库通常不计私有仓库的免费分钟额度，
+  但仍可能受到 Actions 频率和 API 限流约束。

@@ -192,15 +192,144 @@ def fetch_github(name):
     return ""
 
 
+MIN_OS_RE = re.compile(r"iOS\s*(\d+(?:\.\d+){0,2})\s*\+?", re.I)
+BUILD_LABEL_RE = re.compile(
+    r"(?:[-_ ]?(?:NFB|Ryuk)\d+[A-Za-z0-9]*|"
+    r"[-_ ]?b\d+(?=[-_ ]|$)|[-_ ]?(?:unsigned|arm64|ios|arm)(?=[-_ ]|$))",
+    re.I,
+)
+TRAILING_BUILD_RE = re.compile(r"[-_ ]b\d+(?=\s|$)", re.I)
+BARE_BUILD_RE = re.compile(r"(?<![0-9A-Za-z])b\d+(?=\s|$)", re.I)
+CHINESE_BUILD_RE = re.compile(
+    r"(?<=[\u4e00-\u9fff])(?:\s+)?(?:\d+(?:\.\d+)+|\d{2,4})(?=\s|$)")
+VERSION_TOKEN_RE = re.compile(
+    r"(?<![0-9A-Za-z])v?(?P<ver>\d+\.\d+(?:\.\d+){0,2}"
+    r"(?:(?:\+|-)[0-9A-Za-z][0-9A-Za-z.\-]*)?)",
+    re.I,
+)
+VERSION_SUFFIX_RE = re.compile(
+    r"(?<=[0-9A-Za-z])(?:[-_](?:unsigned|arm64|ios|arm))+", re.I)
+LEADING_BUILD_RE = re.compile(r"^[-_ ]?\d+(?=[-_ ])", re.I)
+
+
+def _version_parts(filename):
+    """Return (version, version_span) while excluding iOS minimum versions."""
+    text = re.sub(r"iOS\s*\d+(?:\.\d+){0,2}\s*\+?", " ", filename, flags=re.I)
+    candidates = []
+    for m in VERSION_TOKEN_RE.finditer(text):
+        value = m.group("ver")
+        if re.fullmatch(r"\d{4,}", value):
+            continue
+        # A number attached directly to a letter is usually a build label,
+        # e.g. IPCCWatch5.2.0 and LoonuFPSync3u_3.5.5. A Chinese source
+        # label can directly precede the real version.
+        previous = text[m.start() - 1:m.start()]
+        if previous.isalpha() and not (
+            m.start() >= 3 and text[m.start() - 3:m.start()] == "歌一刀"
+        ):
+            continue
+        candidates.append((m.start(), m.end(), value))
+    if not candidates:
+        return "", None
+    # Prefer a version immediately following a known Chinese source label.
+    selected = None
+    for candidate in candidates:
+        start = candidate[0]
+        if start >= 3 and text[start - 3:start] == "歌一刀":
+            selected = candidate
+            break
+    if selected is None:
+        selected = candidates[0]
+    start, end, value = selected
+    suffix = VERSION_SUFFIX_RE.match(text[end:])
+    if suffix:
+        end += suffix.end()
+        value += suffix.group(0)
+    return "v" + value, (start, end)
+
+
 def _display_name(filename):
     stem = re.sub(r"\.ipa$", "", filename, flags=re.I)
-    stem = re.sub(r"[-_ ]?v?\d+(\.\d+){1,3}.*$", "", stem)
-    return stem.strip(" -_") or filename
+    _, span = _version_parts(stem)
+    if span:
+        stem = stem[:span[0]] + " " + stem[span[1]:]
+    # Remove iOS minimum version and common build/source labels.
+    stem = MIN_OS_RE.sub(" ", stem)
+    stem = BUILD_LABEL_RE.sub(" ", stem)
+    # Chinese source labels such as 红薯液态 are not app names.
+    stem = re.sub(r"红薯液态\d+(?:\.\d+)?", " ", stem)
+    stem = re.sub(r"红薯液态", " ", stem)
+    # Remove known Chinese source labels and any attached build number.
+    stem = re.sub(r"歌一刀\s*\d+(?:\.\d+)+", " ", stem)
+    stem = re.sub(r"歌一刀", " ", stem)
+    # A version has already been extracted; remaining numeric tokens are
+    # build numbers or source labels. Keep numbers embedded in app names.
+    stem = re.sub(
+        r"(?<=[A-Za-z\u4e00-\u9fff])(?:[-_ ]?)(?:\d+(?:\.\d+)+|\d{2,4})"
+        r"(?=[-_ ]|$)",
+        " ", stem)
+    # A standalone build number can remain after the real version and source
+    # label are removed, e.g. KMusic_ _22.2.
+    stem = re.sub(
+        r"(?<=[A-Za-z\u4e00-\u9fff])[-_ ]*\d+(?:\.\d+)+(?=\s|$)",
+        " ", stem)
+    # A build label may be attached directly to the version prefix, e.g.
+    # LoonuFPSync3u_3.5.5. It can also appear before the app name, e.g.
+    # Loon_3.5.5_3uFPSync.
+    stem = re.sub(
+        r"(?<=[A-Za-z])\d+[A-Za-z](?=[-_ ]\d+(?:\.\d+)+)", " ", stem)
+    stem = re.sub(
+        r"(?<=[A-Za-z])\s+\d+[A-Za-z](?=[-_ ]\d+(?:\.\d+)+)", " ", stem)
+    stem = re.sub(
+        r"(?<=[A-Za-z])\s+\d+[A-Za-z](?=[A-Z])", " ", stem)
+    stem = re.sub(r"(?<![A-Za-z0-9])\d+[A-Za-z](?=[A-Z])", " ", stem)
+    # A source/build label can sit between two parts of the app name.
+    stem = re.sub(
+        r"(?<=[A-Za-z])\s+\d+[A-Za-z](?=\s+[A-Za-z])", " ", stem)
+    # A version number attached to the app name, e.g. IPCCWatch5.2.0.
+    stem = re.sub(
+        r"(?<=[A-Za-z])\d+(?:\.\d+){1,3}(?=[-_ ]|$)", " ", stem)
+    # Remove a trailing build number after the real version was extracted.
+    stem = re.sub(r"(?<=[A-Za-z])\s+\d+(?:\.\d+)+(?=\s|$)", " ", stem)
+    stem = re.sub(r"(?<=[\u4e00-\u9fff])\s*\d+(?:\.\d+)+(?=\s|$)", " ", stem)
+    # A build label embedded directly in the name, e.g. LoonuFPSync3u.
+    stem = re.sub(r"(?<=[A-Za-z])\d+[A-Za-z](?=[-_ ]|$)", " ", stem)
+    # Split an embedded build label from a following Latin app name.
+    stem = re.sub(r"(?<=[A-Za-z])\d+[A-Za-z](?=[A-Z])", " ", stem)
+    # A numeric build prefix can remain attached to a following Latin name.
+    stem = re.sub(r"(?<=[A-Za-z])\d+(?=[A-Za-z])", " ", stem)
+    stem = TRAILING_BUILD_RE.sub(" ", stem)
+    stem = BARE_BUILD_RE.sub(" ", stem)
+    # "b8" can remain attached to a Chinese name after version removal.
+    stem = re.sub(
+        r"(?<=[\u4e00-\u9fff])(?:[-_ ]?)b\d+(?=[-_ ]|$)",
+        " ", stem, flags=re.I)
+    # "App5.2.0" leaves "App5." after removing the version; keep the app name.
+    stem = re.sub(r"(?<=[A-Za-z])\d+\.(?=\s|$)", "", stem)
+    stem = re.sub(
+        r"[-_ ]?(?:原版|纯净下载|发烫修复版|修复版|最新版|正式版|测试版|"
+        r"秋名山|红薯液态\d+(?:\.\d+)?)",
+        " ", stem, flags=re.I)
+    stem = re.sub(r"[-_ ]+", " ", stem).strip(" -_")
+    if re.fullmatch(r"Loon\s+FPSync", stem):
+        stem = "LoonuFPSync"
+    return stem or filename
 
 
 def _version(filename):
-    m = re.search(r"v?(\d+(\.\d+){1,3})", filename)
-    return "v" + m.group(1) if m else ""
+    return _version_parts(filename)[0]
+
+
+def _min_os(filename):
+    m = MIN_OS_RE.search(filename)
+    return m.group(1) if m else ""
+
+
+def _normalize_size(size):
+    """Keep Telegram's human size; normalize numeric bytes for sorting."""
+    if isinstance(size, (int, float)):
+        return f"{size / 1048576:.1f} MB" if size else ""
+    return str(size or "").strip()
 
 
 def _hue(text):
@@ -287,31 +416,62 @@ def _sort_key(raw):
     return raw or ""
 
 
-def write_page(state, alt_apps):
-    """Render docs/index.html: Telegram channel + AltGallery, newest first."""
-    import datetime
-    now = datetime.datetime.now(
-        datetime.timezone(datetime.timedelta(hours=8))).strftime("%m-%d %H:%M")
+def _source_label(source):
+    return {"tg": "Telegram", "alt": "GitHub", "both": "Telegram + GitHub"}.get(
+        source, source)
 
-    # Telegram items keyed by normalized app name for merging.
+
+def _card_from_alt(app):
+    return {
+        "name": app["name"], "subtitle": app["subtitle"],
+        "icon": app["icon"], "version": str(app.get("version") or "").lstrip("v"),
+        "date": app["date"], "size": app["size"],
+        "min_os": app.get("min_os", ""), "source": "alt",
+        "buttons": [("下载 IPA", app["download"], "official"),
+                    ("作者仓库", app.get("repo", ""), "")],
+        "search": app["name"].lower(),
+    }
+
+
+def _card_from_tg(it):
+    buttons = []
+    if it.get("official"):
+        if it.get("official_kind") == "GitHub":
+            buttons.append(("作者仓库",
+                             it["official"].removesuffix("/releases"), ""))
+        else:
+            buttons.append((it.get("official_kind") or "官方",
+                             it["official"], "official"))
+    buttons.append(("Telegram",
+                    f"https://t.me/{it['channel']}/{it['post_id']}", ""))
+    return {
+        "name": _display_name(it["file"]), "subtitle": it["file"],
+        "icon": it.get("icon") or it.get("photo") or "",
+        "version": str(it.get("version") or _version(it["file"])).lstrip("v"),
+        "date": it.get("date", ""),
+        "size": _normalize_size(it.get("size")),
+        "min_os": it.get("min_os") or _min_os(it["file"]),
+        "source": "tg", "buttons": buttons,
+        "search": it["file"].lower(),
+    }
+
+
+def build_cards(state, alt_apps):
+    """Build merged cards plus separate Telegram/GitHub JSON records."""
     tg = {}
     for it in state["catalog"].values():
         name = _display_name(it["file"])
         tg[_norm(name.split("_")[0])] = (name, it)
 
     cards_data = []
+    telegram_records = []
+    github_records = []
     used = set()
+
     for app in alt_apps:
+        entry = _card_from_alt(app)
+        github_records.append(dict(entry))
         key = _norm(app["name"])
-        entry = {
-            "name": app["name"], "subtitle": app["subtitle"],
-            "icon": app["icon"], "version": app["version"],
-            "date": app["date"], "size": app["size"],
-            "min_os": app["min_os"], "source": "alt",
-            "buttons": [("下载 IPA", app["download"], "official"),
-                        ("作者仓库", app.get("repo", ""), "")],
-            "search": app["name"].lower(),
-        }
         if key in tg:
             name, it = tg[key]
             used.add(key)
@@ -320,29 +480,33 @@ def write_page(state, alt_apps):
                 ("Telegram", f"https://t.me/{it['channel']}/{it['post_id']}", ""))
             if _sort_key(it.get("date")) > _sort_key(entry["date"]):
                 entry["date"] = it["date"]
+            if not entry["version"]:
+                entry["version"] = str(it.get("version") or _version(it["file"])).lstrip("v")
+            if not entry["size"]:
+                entry["size"] = _normalize_size(it.get("size"))
+            if not entry["min_os"]:
+                entry["min_os"] = it.get("min_os") or _min_os(it["file"])
         cards_data.append(entry)
+
     for key, (name, it) in tg.items():
-        if key in used:
-            continue
-        buttons = []
-        if it.get("official"):
-            if it.get("official_kind") == "GitHub":
-                buttons.append(("作者仓库",
-                                it["official"].removesuffix("/releases"), ""))
-            else:
-                buttons.append((it.get("official_kind") or "官方",
-                                it["official"], "official"))
-        buttons.append(("Telegram",
-                        f"https://t.me/{it['channel']}/{it['post_id']}", ""))
-        cards_data.append({
-            "name": name, "subtitle": it["file"],
-            "icon": it.get("icon") or it.get("photo") or "",
-            "version": _version(it["file"]).lstrip("v"),
-            "date": it.get("date", ""), "size": it["size"],
-            "min_os": "", "source": "tg", "buttons": buttons,
-            "search": it["file"].lower(),
-        })
+        card = _card_from_tg(it)
+        telegram_records.append(dict(card))
+        if key not in used:
+            cards_data.append(card)
+
     cards_data.sort(key=lambda x: _sort_key(x["date"]), reverse=True)
+    telegram_records.sort(key=lambda x: _sort_key(x["date"]), reverse=True)
+    github_records.sort(key=lambda x: _sort_key(x["date"]), reverse=True)
+    return cards_data, telegram_records, github_records
+
+
+def write_page(state, alt_apps):
+    """Render docs/index.html and split JSON data files."""
+    import datetime
+    now = datetime.datetime.now(
+        datetime.timezone(datetime.timedelta(hours=8))).strftime("%m-%d %H:%M")
+
+    cards_data, telegram_records, github_records = build_cards(state, alt_apps)
 
     cards = []
     for e in cards_data:
@@ -356,9 +520,10 @@ def write_page(state, alt_apps):
                    html.escape(e["name"][:1].upper())))
         badges = "".join(
             '<span class="badge">%s</span>' % html.escape(b)
-            for b in [("v" + e["version"]) if e["version"] else "",
-                      e["size"],
-                      ("iOS " + e["min_os"] + "+") if e["min_os"] else "",
+            for b in [_source_label(e["source"]),
+                      ("v" + str(e["version"])) if e["version"] else "",
+                      str(e["size"]),
+                      ("iOS " + str(e["min_os"]) + "+") if e["min_os"] else "",
                       _fmt_date(e["date"])] if b)
         buttons = "".join(
             '<a class="btn %s" href="%s">%s</a>'
@@ -426,7 +591,7 @@ color:#c9f5da}
 .foot{color:#5f6775;font-size:12px;text-align:center;margin-top:20px}
 </style></head><body>
 <h1>IPA 最新版</h1>
-<p class="sub">共 COUNT 个 App · 更新于 NOW · 每 15 分钟自动检查</p>
+<p class="sub">共 COUNT 个 App · 更新于 NOW · 每 2 小时自动检查</p>
 <input class="search" id="q" type="search" placeholder="搜索 App">
 <div class="tabs">
 <div class="tab on" data-f="all">全部</div>
@@ -464,6 +629,12 @@ document.querySelectorAll('.tab').forEach(function(t){
     docs = ROOT / "docs"
     docs.mkdir(exist_ok=True)
     (docs / "index.html").write_text(page, encoding="utf-8")
+    (docs / "telegram-apps.json").write_text(
+        json.dumps(telegram_records, ensure_ascii=False, indent=2),
+        encoding="utf-8")
+    (docs / "github-apps.json").write_text(
+        json.dumps(github_records, ensure_ascii=False, indent=2),
+        encoding="utf-8")
 
 
 def main():
@@ -497,7 +668,10 @@ def main():
                 cur = state["catalog"].get(key)
                 if not cur or post["id"] >= cur["post_id"]:
                     state["catalog"][key] = {
-                        "file": f["name"], "size": f["size"],
+                        "file": f["name"],
+                        "size": _normalize_size(f["size"]),
+                        "version": _version(f["name"]).lstrip("v"),
+                        "min_os": _min_os(f["name"]),
                         "channel": channel, "post_id": post["id"],
                         "date": post.get("date", ""),
                         "photo": photo_by_id.get(post["id"] - 1, ""),
