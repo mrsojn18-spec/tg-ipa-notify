@@ -57,7 +57,9 @@ def parse_posts(page, channel):
             if name:
                 files.append({"name": name, "size": size})
         if files:
-            posts.append({"id": msg_id, "files": files})
+            dm = re.search(r'datetime="([^"]+)"', block)
+            posts.append({"id": msg_id, "files": files,
+                          "date": dm.group(1) if dm else ""})
     # de-dupe by id, keep order
     seen, out = set(), []
     for p in posts:
@@ -127,45 +129,122 @@ def delete_post(message_id):
         print(f"delete {message_id} failed: {e}", file=sys.stderr)
 
 
+def _display_name(filename):
+    stem = re.sub(r"\.ipa$", "", filename, flags=re.I)
+    stem = re.sub(r"[-_ ]?v?\d+(\.\d+){1,3}.*$", "", stem)
+    return stem.strip(" -_") or filename
+
+
+def _version(filename):
+    m = re.search(r"v?(\d+(\.\d+){1,3})", filename)
+    return "v" + m.group(1) if m else ""
+
+
+def _hue(text):
+    return sum(text.encode()) * 37 % 360
+
+
 def write_page(state):
     """Render docs/index.html: latest IPA per app, newest first."""
     import datetime
     items = sorted(state["catalog"].values(),
                    key=lambda x: x["post_id"], reverse=True)
     now = datetime.datetime.now(
-        datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
+        datetime.timezone(datetime.timedelta(hours=8))).strftime("%m-%d %H:%M")
     cards = []
     for it in items:
         url = f"https://t.me/{it['channel']}/{it['post_id']}"
+        name = _display_name(it["file"])
+        ver = _version(it["file"])
+        date = ""
+        if it.get("date"):
+            try:
+                dt = datetime.datetime.fromisoformat(it["date"]).astimezone(
+                    datetime.timezone(datetime.timedelta(hours=8)))
+                date = dt.strftime("%m-%d %H:%M")
+            except ValueError:
+                date = it["date"][:10]
+        badges = "".join(
+            f'<span class="badge">{html.escape(b)}</span>'
+            for b in [ver, it["size"], date] if b)
         cards.append(
-            '<a class="card" href="{url}">'
-            '<div class="name">{name}</div>'
-            '<div class="meta">{size} · @{channel} · 点开下载</div></a>'.format(
+            '<a class="card" href="{url}" data-name="{search}">'
+            '<div class="icon" style="background:linear-gradient(135deg,'
+            'hsl({hue},75%,55%),hsl({hue2},75%,42%))">{letter}</div>'
+            '<div class="body"><div class="name">{name}</div>'
+            '<div class="file">{file}</div>'
+            '<div class="badges">{badges}</div></div>'
+            '<div class="chev">›</div></a>'.format(
                 url=html.escape(url),
-                name=html.escape(it["file"]),
-                size=html.escape(it["size"]),
-                channel=html.escape(it["channel"]),
+                search=html.escape(it["file"].lower()),
+                hue=_hue(name), hue2=(_hue(name) + 50) % 360,
+                letter=html.escape(name[:1].upper()),
+                name=html.escape(name),
+                file=html.escape(it["file"]),
+                badges=badges,
             ))
-    page = f"""<!DOCTYPE html>
+    page = """<!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IPA 最新版">
 <title>IPA 最新版</title>
 <style>
-body{{font-family:-apple-system,sans-serif;background:#0f1115;color:#eee;
-margin:0;padding:16px}}
-h1{{font-size:20px;margin:4px 0 2px}}
-.sub{{color:#8a8f98;font-size:13px;margin-bottom:14px}}
-.card{{display:block;background:#1a1d24;border-radius:14px;padding:14px 16px;
-margin-bottom:10px;color:#eee;text-decoration:none}}
-.card:active{{background:#232733}}
-.name{{font-size:15px;font-weight:600;word-break:break-all}}
-.meta{{color:#8a8f98;font-size:13px;margin-top:4px}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;margin:0;
+padding:20px 16px 32px;min-height:100vh;color:#f2f3f7;
+background:radial-gradient(120% 90% at 15% 0%,#2b3a67 0%,transparent 55%),
+radial-gradient(120% 90% at 90% 10%,#5b2a6e 0%,transparent 50%),
+linear-gradient(180deg,#0d1017,#0a0c11)}
+h1{font-size:28px;margin:6px 2px 4px;letter-spacing:.5px}
+.sub{color:#9aa3b2;font-size:13px;margin:0 2px 16px}
+.search{width:100%;padding:12px 16px;border:none;border-radius:14px;
+font-size:16px;color:#f2f3f7;outline:none;margin-bottom:14px;
+background:rgba(255,255,255,.09);backdrop-filter:blur(14px);
+-webkit-backdrop-filter:blur(14px)}
+.search::placeholder{color:#7c8494}
+.card{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border-radius:20px;padding:14px 16px;margin-bottom:11px;
+box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.card:active{transform:scale(.985);background:rgba(255,255,255,.11)}
+.icon{width:52px;height:52px;flex:none;border-radius:14px;display:flex;
+align-items:center;justify-content:center;font-size:24px;font-weight:700;
+color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.3)}
+.body{flex:1;min-width:0}
+.name{font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
+.file{color:#9aa3b2;font-size:12px;margin-top:2px;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis}
+.badges{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;color:#cfd6e4;background:rgba(255,255,255,.1);
+padding:3px 8px;border-radius:99px}
+.chev{color:#6b7280;font-size:22px;flex:none}
+.empty{color:#9aa3b2;text-align:center;padding:40px 0;display:none}
+.foot{color:#5f6775;font-size:12px;text-align:center;margin-top:20px}
 </style></head><body>
 <h1>IPA 最新版</h1>
-<div class="sub">每个 App 只显示最新版 · 更新于 {now}（北京时间）· 每 15 分钟自动检查</div>
-{''.join(cards) if cards else '<div class="sub">暂无</div>'}
+<p class="sub">每个 App 只显示最新版 · 共 COUNT 个 · 更新于 NOW</p>
+<input class="search" id="q" type="search" placeholder="搜索 App">
+<div id="list">CARDS</div>
+<div class="empty" id="empty">没找到</div>
+<div class="foot">每 15 分钟自动检查 · 点开跳 Telegram 下载</div>
+<script>
+var q=document.getElementById('q'),cards=document.querySelectorAll('.card'),
+empty=document.getElementById('empty');
+q.addEventListener('input',function(){
+ var v=q.value.trim().toLowerCase(),shown=0;
+ cards.forEach(function(c){
+  var hit=!v||c.dataset.name.indexOf(v)>=0;
+  c.style.display=hit?'flex':'none';if(hit)shown++;
+ });
+ empty.style.display=shown?'none':'block';
+});
+</script>
 </body></html>
-"""
+""".replace("COUNT", str(len(items))).replace("NOW", now).replace(
+        "CARDS", "".join(cards))
     docs = ROOT / "docs"
     docs.mkdir(exist_ok=True)
     (docs / "index.html").write_text(page, encoding="utf-8")
@@ -203,6 +282,7 @@ def main():
                     state["catalog"][key] = {
                         "file": f["name"], "size": f["size"],
                         "channel": channel, "post_id": post["id"],
+                        "date": post.get("date", ""),
                     }
                     state["apps"][key] = f["name"]
 
