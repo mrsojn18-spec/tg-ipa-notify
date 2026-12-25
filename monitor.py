@@ -265,6 +265,7 @@ def fetch_oss(state):
             "size": f"{size / 1048576:.1f} MB" if size else "",
             "download": c.get("download", app["download"]),
             "min_os": app["min_os"],
+            "repo": f"https://github.com/{app['repo']}",
         })
     return out
 
@@ -307,7 +308,8 @@ def write_page(state, alt_apps):
             "icon": app["icon"], "version": app["version"],
             "date": app["date"], "size": app["size"],
             "min_os": app["min_os"], "source": "alt",
-            "buttons": [("下载 IPA", app["download"], "official")],
+            "buttons": [("下载 IPA", app["download"], "official"),
+                        ("作者仓库", app.get("repo", ""), "")],
             "search": app["name"].lower(),
         }
         if key in tg:
@@ -324,8 +326,12 @@ def write_page(state, alt_apps):
             continue
         buttons = []
         if it.get("official"):
-            buttons.append((it.get("official_kind") or "官方",
-                            it["official"], "official"))
+            if it.get("official_kind") == "GitHub":
+                buttons.append(("作者仓库",
+                                it["official"].removesuffix("/releases"), ""))
+            else:
+                buttons.append((it.get("official_kind") or "官方",
+                                it["official"], "official"))
         buttons.append(("Telegram",
                         f"https://t.me/{it['channel']}/{it['post_id']}", ""))
         cards_data.append({
