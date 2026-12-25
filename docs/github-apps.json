@@ -1,5 +1,34 @@
 [
   {
+    "name": "BiliSail",
+    "subtitle": "专注观看体验的跨平台 BiliBili 第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliSail/icon.webp",
+    "version": "1.3.4+2",
+    "date": "2026-12-25T13:40:45Z",
+    "size": "46.8 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/CKopoer/BiliSail/releases/download/v1.3.4%2B2/BiliSail-1.3.4%2B2-ios-arm64-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/CKopoer/BiliSail",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6862",
+        ""
+      ]
+    ],
+    "search": "bilisail"
+  },
+  {
     "name": "DouDuo",
     "subtitle": "原生 SwiftUI 第三方抖音客户端，适配折叠屏与 iPad",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DouDuo/icon.webp",
@@ -1023,35 +1052,6 @@
       ]
     ],
     "search": "gestaltx"
-  },
-  {
-    "name": "BiliSail",
-    "subtitle": "专注观看体验的跨平台 BiliBili 第三方客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliSail/icon.webp",
-    "version": "1.3.4+1",
-    "date": "2026-12-22T14:19:33Z",
-    "size": "46.8 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/CKopoer/BiliSail/releases/download/v1.3.4%2B1/BiliSail-1.3.4%2B1-ios-arm64-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/CKopoer/BiliSail",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6862",
-        ""
-      ]
-    ],
-    "search": "bilisail"
   },
   {
     "name": "VeneraNext",
