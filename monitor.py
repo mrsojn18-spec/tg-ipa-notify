@@ -207,35 +207,64 @@ def _hue(text):
     return sum(text.encode()) * 37 % 360
 
 
-ALT_URL = ("https://raw.githubusercontent.com/bebound/AltGallery/"
-           "refs/heads/master/all-apps.json")
+def fetch_oss(state):
+    """Open-source apps tracked directly from each author's GitHub repo.
 
-
-def fetch_altgallery():
-    """Open-source apps from the AltGallery AltStore source."""
-    try:
-        req = urllib.request.Request(ALT_URL, headers=UA)
-        with urllib.request.urlopen(req, timeout=30) as r:
-            data = json.loads(r.read())
-    except Exception as e:
-        print(f"altgallery fetch failed: {e}", file=sys.stderr)
-        return []
-    out = []
-    for app in data.get("apps", []):
-        versions = app.get("versions") or []
-        if not versions:
+    The app list lives in apps.json (name/subtitle/icon/repo + seed data).
+    Each run refreshes the 40 least-recently-checked repos via the GitHub
+    Releases API and caches results in state["oss"], so all 145 repos are
+    rechecked roughly every hour without hitting API rate limits.
+    """
+    import datetime
+    apps = load_json("apps.json", [])
+    cache = state.setdefault("oss", {})
+    token = os.environ.get("GITHUB_TOKEN", "")
+    headers = {**UA, "Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    order = sorted(apps, key=lambda a: cache.get(a["repo"], {}).get("checked", ""))
+    for app in order[:40]:
+        repo = app["repo"]
+        url = f"https://api.github.com/repos/{repo}/releases/latest"
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=10) as r:
+                rel = json.loads(r.read())
+        except Exception as e:
+            print(f"oss {repo} failed: {e}", file=sys.stderr)
+            if "403" in str(e) or "429" in str(e):
+                break  # rate limited; keep seed/cache data this run
+            cache.setdefault(repo, {})["checked"] = now
             continue
-        v = versions[0]
-        size = v.get("size") or 0
+        ipa = [a for a in rel.get("assets", [])
+               if a["name"].lower().endswith(".ipa")]
+        if not ipa:
+            cache.setdefault(repo, {})["checked"] = now
+            continue
+        # Prefer the asset whose name matches the previously known file.
+        prev = cache.get(repo, {}).get("download", app["download"])
+        prev_name = prev.rsplit("/", 1)[-1]
+        asset = next((a for a in ipa if a["name"] == prev_name), ipa[0])
+        cache[repo] = {
+            "version": (rel.get("tag_name") or "").lstrip("v"),
+            "date": rel.get("published_at", ""),
+            "size": asset.get("size", 0),
+            "download": asset.get("browser_download_url", ""),
+            "checked": now,
+        }
+    out = []
+    for app in apps:
+        c = cache.get(app["repo"], {})
+        size = c.get("size", app["size"]) or 0
         out.append({
-            "name": app.get("name", ""),
-            "subtitle": app.get("subtitle", ""),
-            "icon": app.get("iconURL", ""),
-            "version": v.get("version", ""),
-            "date": v.get("date", ""),
+            "name": app["name"], "subtitle": app["subtitle"],
+            "icon": app["icon"],
+            "version": c.get("version", app["version"]),
+            "date": c.get("date", app["date"]),
             "size": f"{size / 1048576:.1f} MB" if size else "",
-            "download": v.get("downloadURL", ""),
-            "min_os": v.get("minOSVersion", ""),
+            "download": c.get("download", app["download"]),
+            "min_os": app["min_os"],
         })
     return out
 
@@ -400,7 +429,7 @@ color:#c9f5da}
 </div>
 <div id="list">CARDS</div>
 <div class="empty" id="empty">没找到</div>
-<div class="foot">Telegram 频道 + AltGallery 开源源</div>
+<div class="foot">Telegram 频道 + 作者 GitHub 开源源</div>
 <script>
 var q=document.getElementById('q'),cards=document.querySelectorAll('.card'),
 empty=document.getElementById('empty'),filter='all';
@@ -521,7 +550,7 @@ def main():
                                    "GitHub" if it["official"] else "")
         if key in OVERRIDES:
             it.update(OVERRIDES[key])
-    write_page(state, fetch_altgallery())
+    write_page(state, fetch_oss(state))
     (ROOT / "state.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"done, notified {new_count} new IPA post(s)")
