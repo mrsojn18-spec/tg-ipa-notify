@@ -17,6 +17,9 @@ struct SignOptions {
     var removeExtensions = false
     var injectionFiles: [URL] = []
     var injectIntoExtensions = false
+    var outputName = ""
+    var outputFormat = "ipa"
+    var fastCompression = false
 }
 
 struct SignedApp {
@@ -130,6 +133,35 @@ final class SigningService {
                                  cert: cert, options: options, progress: progress)
     }
 
+    func signProject(meta: ProjectMeta, cert: CertStore,
+                     progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
+        if !meta.certSlotId.isEmpty { cert.selectSlot(meta.certSlotId) }
+        _ = try cert.validate()
+        progress(.packing)
+        let payload = ProjectStore.workDir(meta.id)
+            .appendingPathComponent("Payload", isDirectory: true)
+        let tmpIPA = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".ipa")
+        try FileManager.default.zipItem(at: payload, to: tmpIPA,
+                                        shouldKeepParent: true)
+        defer { try? FileManager.default.removeItem(at: tmpIPA) }
+        var options = SignOptions()
+        options.customName = meta.name
+        options.customBundleId = meta.bundleId
+        options.customVersion = meta.version
+        options.removeExtensions = meta.removeExtensions
+        options.injectionFiles = meta.plugins.map {
+            ProjectStore.pluginsDir(meta.id).appendingPathComponent($0)
+        }
+        options.injectIntoExtensions = meta.injectIntoExtensions
+        options.outputName = meta.outputName
+        options.outputFormat = meta.outputFormat
+        options.fastCompression = meta.fastCompression
+        return try await signIPA(at: tmpIPA, fallbackName: meta.name,
+                                 fallbackVersion: meta.version, icon: nil,
+                                 cert: cert, options: options, progress: progress)
+    }
+
     private func signIPA(at tmp: URL, fallbackName: String, fallbackVersion: String,
                          icon: String?, cert: CertStore, options: SignOptions,
                          progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
@@ -223,11 +255,13 @@ final class SigningService {
         guard ok else { throw SignError.signFailed(log) }
 
         progress(.packing)
+        let outName = options.outputName.isEmpty ? "\(name)-signed" : options.outputName
         let signedIPA = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(name)-signed.ipa")
+            .appendingPathComponent("\(outName).\(options.outputFormat)")
         try? FileManager.default.removeItem(at: signedIPA)
-        try FileManager.default.zipItem(at: payload, to: signedIPA,
-                                        shouldKeepParent: true)
+        try FileManager.default.zipItem(
+            at: payload, to: signedIPA, shouldKeepParent: true,
+            compressionMethod: options.fastCompression ? .none : .deflate)
         progress(.ready)
         let signed = SignedApp(ipaURL: signedIPA, bundleId: bundleId,
                                name: name, version: version)
