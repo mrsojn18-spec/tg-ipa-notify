@@ -6,6 +6,8 @@ struct ProjectsView: View {
     @State private var projects: [ProjectMeta] = []
     @State private var importing = false
     @State private var message = ""
+    @State private var searchShown = false
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
             List {
@@ -60,6 +62,7 @@ struct ProjectDetailView: View {
     @State var meta: ProjectMeta
     @ObservedObject var cert: CertStore
     @StateObject private var installer = Installer()
+    @State private var signLogShow = false
     @State private var addingPlugin = false
     @State private var showInstall = false
     @State private var showDeps = false
@@ -198,29 +201,44 @@ struct ProjectDetailView: View {
         save()
         busy = true
         status = "准备中…"
+        SignLog.shared.begin(meta.name)
+        signLogShow = true
         Task {
             do {
                 let signed = try await SigningService().signProject(
                     meta: meta, cert: cert) { stage in
-                    Task { @MainActor in status = stage.rawValue }
+                    Task { @MainActor in
+                        status = stage.rawValue
+                        SignLog.shared.log("Signer", stage.rawValue)
+                    }
                 }
                 await MainActor.run {
                     busy = false
+                    SignLog.shared.log("Signer",
+                        "签名完成 \(signed.name) \(signed.version)")
+                    SignLog.shared.installAction = { [installer] in
+                        try? installer.prepare(signed)
+                    }
                     if autoInstall {
                         do {
+                            SignLog.shared.log("Install", "唤起系统安装…")
                             try installer.prepare(signed)
                             status = installer.installStatus
-                                                    } catch {
+                        } catch {
                             status = "已签名，安装准备失败：\(error.localizedDescription)"
+                            SignLog.shared.log("Install", status)
                         }
                     } else {
                         status = "签名完成，已存入「应用-已签名」"
                     }
+                    SignLog.shared.finish(ok: true, file: signed.ipaURL)
                 }
             } catch {
                 await MainActor.run {
                     busy = false
                     status = "失败：\(error.localizedDescription)"
+                    SignLog.shared.log("System", status)
+                    SignLog.shared.finish(ok: false)
                 }
             }
         }
@@ -324,9 +342,29 @@ struct FilesView: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
+                if searchShown {
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(.secondary)
+                        TextField("搜索", text: $query)
+                            .focused($searchFocused)
+                            .autocorrectionDisabled()
+                        if !query.isEmpty {
+                            Button { query = "" } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .padding(10)
+                    .background(Color(.secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal)
+                    .padding(.bottom, 8)
+                }
                 List {
                     if filtered.isEmpty {
-                        Text("暂无文件，点右上角导入").foregroundStyle(.secondary)
+                        Text("暂无文件，点左上角菜单导入").foregroundStyle(.secondary)
                     }
                     ForEach(filtered, id: \.path) { url in
                         fileRow(url)
@@ -359,14 +397,21 @@ struct FilesView: View {
             }
             .navigationTitle("文件")
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, prompt: "搜索")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Button("导入文件") { importing = true }
                         Button("刷新") { reload() }
                     } label: {
                         Image(systemName: "ellipsis.circle")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        withAnimation { searchShown.toggle() }
+                        if searchShown { searchFocused = true }
+                    } label: {
+                        Image(systemName: "magnifyingglass")
                     }
                 }
             }
