@@ -1,5 +1,34 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import UIKit
+
+struct DocumentPicker: UIViewControllerRepresentable {
+    var onPick: ([URL]) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(
+            forOpeningContentTypes: [.item], asCopy: true)
+        picker.allowsMultipleSelection = true
+        picker.delegate = context.coordinator
+        return picker
+    }
+    func updateUIViewController(_ vc: UIDocumentPickerViewController, context: Context) {}
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let parent: DocumentPicker
+        init(_ parent: DocumentPicker) { self.parent = parent }
+        func documentPicker(_ controller: UIDocumentPickerViewController,
+                            didPickDocumentsAt urls: [URL]) {
+            parent.onPick(urls)
+            parent.dismiss()
+        }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            parent.dismiss()
+        }
+    }
+}
 
 struct ContentView: View {
     @StateObject private var store = SourceStore()
@@ -183,11 +212,8 @@ struct CertView: View {
                     Button("完成") { dismiss() }
                 }
             }
-            .fileImporter(isPresented: $importing,
-                          allowedContentTypes: [.data, .item],
-                          allowsMultipleSelection: true) { result in
-                switch result {
-                case .success(let urls):
+            .sheet(isPresented: $importing) {
+                DocumentPicker { urls in
                     var ok = 0
                     for url in urls {
                         do { try cert.importFile(url); ok += 1 }
@@ -195,8 +221,6 @@ struct CertView: View {
                     }
                     if ok > 0 { message = "已导入 \(ok) 个文件" }
                     cert.refresh()
-                case .failure(let error):
-                    message = "选择失败：\(error.localizedDescription)"
                 }
             }
         }
