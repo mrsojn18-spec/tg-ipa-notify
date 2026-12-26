@@ -34,14 +34,26 @@ struct ContentView: View {
     @StateObject private var store = SourceStore()
     @StateObject private var cert = CertStore()
     @State private var query = ""
-    @State private var showCert = false
+    @State private var tab = 0
 
-    var filtered: [SourceApp] {
+    var body: some View {
+        TabView(selection: $tab) {
+            sourceList
+                .tabItem { Label("源", systemImage: "square.grid.2x2") }
+                .tag(0)
+            CertView(cert: cert)
+                .tabItem { Label("证书", systemImage: cert.hasP12 && cert.hasProfile
+                                 ? "checkmark.seal.fill" : "seal") }
+                .tag(1)
+        }
+    }
+
+    private var filtered: [SourceApp] {
         query.isEmpty ? store.apps
             : store.apps.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
-    var body: some View {
+    private var sourceList: some View {
         NavigationStack {
             List(filtered) { app in
                 NavigationLink {
@@ -71,7 +83,7 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showCert = true
+                        tab = 1
                     } label: {
                         Image(systemName: cert.hasP12 && cert.hasProfile
                               ? "checkmark.seal.fill" : "seal")
@@ -80,9 +92,6 @@ struct ContentView: View {
             }
             .refreshable { await store.load() }
             .task { if store.apps.isEmpty { await store.load() } }
-            .sheet(isPresented: $showCert) {
-                CertView(cert: cert)
-            }
             .overlay {
                 if store.loading && store.apps.isEmpty {
                     ProgressView("加载源…")
@@ -150,15 +159,21 @@ struct AppDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showInstall) {
             if let url = installer.installURL {
-                InstallWebView(url: url)
+                SafariView(url: url)
                     .ignoresSafeArea()
             }
+        }
+        .onChange(of: installer.payloadStarted) { started in
+            if started { showInstall = false }
+        }
+        .onChange(of: installer.installStatus) { text in
+            if !text.isEmpty { status = text }
         }
     }
 
     private func downloadAndSign() async {
         guard cert.hasP12, cert.hasProfile else {
-            status = "先在右上角导入证书（p12 + 描述文件）"
+            status = "先在「证书」页导入证书（p12 + 描述文件）"
             return
         }
         busy = true
@@ -169,7 +184,7 @@ struct AppDetailView: View {
                 Task { @MainActor in status = stage.rawValue + "…" }
             }
             try installer.prepare(signed)
-            status = "已签名，唤起安装。安装完成前别切走 MaasSign，装完回桌面看图标"
+            status = installer.installStatus
             showInstall = true
         } catch {
             status = "失败：\(error.localizedDescription)"
@@ -208,14 +223,6 @@ struct CertView: View {
                 }
             }
             .navigationTitle("签名证书")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
-                        if !password.isEmpty { cert.savePassword(password) }
-                        dismiss()
-                    }
-                }
-            }
             .sheet(isPresented: $importing) {
                 DocumentPicker { urls in
                     var failures: [String] = []
@@ -235,6 +242,9 @@ struct CertView: View {
                 if cert.hasP12 && cert.hasProfile {
                     validateMessage(prefix: "")
                 }
+            }
+            .onDisappear {
+                if !password.isEmpty { cert.savePassword(password) }
             }
         }
     }
