@@ -39,3 +39,5 @@ jobs:
           tag_name: maas-sign-v0.9.1
           name: MaasSign v0.7.1
           files: maas-sign/MaasSign-unsigned.ipa
+
+# rebuild v0.9.1 with icons
