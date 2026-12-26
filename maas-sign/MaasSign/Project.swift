@@ -23,6 +23,7 @@ enum FileStore {
     static var input: URL { ensure(docs.appendingPathComponent("InputFile", isDirectory: true)) }
     static var output: URL { SignedLibrary.shared.dir }
     static var projects: URL { ensure(docs.appendingPathComponent("Projects", isDirectory: true)) }
+    static var downloads: URL { ensure(docs.appendingPathComponent("Downloads", isDirectory: true)) }
     @discardableResult
     static func ensure(_ url: URL) -> URL {
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
