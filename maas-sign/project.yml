@@ -16,6 +16,8 @@ targets:
     platform: iOS
     sources:
       - MaasSign
+    resources:
+      - MaasSign/Assets.xcassets
     dependencies:
       - package: Zsign
         product: Zsign
@@ -46,8 +48,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.maas.sign
-        MARKETING_VERSION: "0.9.1"
-        CURRENT_PROJECT_VERSION: "20"
+        MARKETING_VERSION: "0.9.2"
+        CURRENT_PROJECT_VERSION: "21"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGNING_ALLOWED: "NO"
