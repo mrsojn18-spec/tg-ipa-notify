@@ -31,12 +31,16 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.maas.sign
+            CFBundleURLSchemes:
+              - maassign
         NSLocalNetworkUsageDescription: "MaasSign 需要通过本地网络把签名好的 App 交给系统安装"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.maas.sign
-        MARKETING_VERSION: "0.7.1"
-        CURRENT_PROJECT_VERSION: "17"
+        MARKETING_VERSION: "0.8.0"
+        CURRENT_PROJECT_VERSION: "18"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGNING_ALLOWED: "NO"
