@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - "maas-sign/**"
       - ".github/workflows/build-sign.yml"
 permissions:
   contents: write
@@ -37,6 +36,6 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: maas-sign-v0.8.0
+          tag_name: maas-sign-v0.9.0
           name: MaasSign v0.7.1
           files: maas-sign/MaasSign-unsigned.ipa
