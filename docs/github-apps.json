@@ -1,5 +1,29 @@
 [
   {
+    "name": "Recon Bolt Revived",
+    "subtitle": "Open-source Valorant companion for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Recon-Bolt-Revived/icon.webp",
+    "version": "2.7.1",
+    "date": "2026-12-26T15:01:03Z",
+    "size": "21.2 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/TMaume/Recon-Bolt-Revived/releases/download/v2.7.1/Recon_Bolt-v2.7.1-NoWidgets.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/TMaume/Recon-Bolt-Revived",
+        ""
+      ]
+    ],
+    "search": "recon bolt revived"
+  },
+  {
     "name": "AniBaka",
     "subtitle": "跨平台番剧聚合、媒体播放与弹幕客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AniBaka/icon.webp",
@@ -1139,30 +1163,6 @@
       ]
     ],
     "search": "hghubx"
-  },
-  {
-    "name": "Recon Bolt Revived",
-    "subtitle": "Open-source Valorant companion for iOS",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Recon-Bolt-Revived/icon.webp",
-    "version": "2.7",
-    "date": "2026-12-23T01:01:07Z",
-    "size": "24.1 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/TMaume/Recon-Bolt-Revived/releases/download/v2.7/Recon_Bolt-v2.7-Widgets.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/TMaume/Recon-Bolt-Revived",
-        ""
-      ]
-    ],
-    "search": "recon bolt revived"
   },
   {
     "name": "RewindBox",
