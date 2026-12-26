@@ -7,6 +7,8 @@ final class LocalServer {
     private(set) var port: UInt16 = 0
     var ipaURL: URL?
     var installPageHTML: String = ""
+    var onPayloadStart: (() -> Void)?
+    var onPayloadFinish: (() -> Void)?
 
     func start() throws {
         let params = NWParameters.tcp
@@ -93,6 +95,8 @@ final class LocalServer {
             status = "206 Partial Content"
             extra = "Content-Range: bytes \(start)-\(end)/\(size)\r\n"
         }
+        onPayloadStart?()
+        let finish = onPayloadFinish
         let length = max(0, end - start + 1)
         try? handle.seek(toOffset: UInt64(start))
         var remaining = length
@@ -102,6 +106,7 @@ final class LocalServer {
                 if remaining <= 0 {
                     try? handle.close()
                     conn.cancel()
+                    finish?()
                     return
                 }
                 let chunk = handle.readData(ofLength: min(262144, remaining))
