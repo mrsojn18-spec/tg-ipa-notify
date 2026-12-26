@@ -25,11 +25,22 @@ struct SourceApp: Identifiable, Decodable {
         return nil
     }
     var iconURL: URL? { URL(string: icon) }
+    var telegramURL: URL? {
+        for b in buttons where b.first == "Telegram" { return URL(string: b[1]) }
+        return nil
+    }
+    var officialURL: URL? {
+        for b in buttons where b.count > 2 && b[2] == "official" {
+            return URL(string: b[1])
+        }
+        return nil
+    }
 }
 
 @MainActor
 final class SourceStore: ObservableObject {
     @Published var apps: [SourceApp] = []
+    @Published var tgApps: [SourceApp] = []
     @Published var loading = false
     @Published var error: String?
 
@@ -44,6 +55,13 @@ final class SourceStore: ObservableObject {
             let (data, _) = try await URLSession.shared.data(for: req)
             apps = try JSONDecoder().decode([SourceApp].self, from: data)
             error = nil
+            let tgURL = URL(string: "https://ipa-latest.pages.dev/telegram-apps.json")!
+            var tgReq = URLRequest(url: tgURL)
+            tgReq.cachePolicy = .reloadIgnoringLocalCacheData
+            if let (tgData, _) = try? await URLSession.shared.data(for: tgReq),
+               let decoded = try? JSONDecoder().decode([SourceApp].self, from: tgData) {
+                tgApps = decoded
+            }
         } catch {
             self.error = "源加载失败：\(error.localizedDescription)"
         }
