@@ -292,6 +292,7 @@ struct ImportSignView: View {
     let file: URL
     @ObservedObject var cert: CertStore
     @State private var options = SignOptions()
+    @State private var showDylibPicker = false
     @State private var status = ""
     @State private var busy = false
     @StateObject private var installer = Installer()
@@ -313,6 +314,14 @@ struct ImportSignView: View {
                     TextField("自定义版本号", text: $options.customVersion)
                         .autocorrectionDisabled()
                     Toggle("移除扩展（PlugIns/Watch）", isOn: $options.removeExtensions)
+                }
+                Section("注入 dylib") {
+                    ForEach(options.injectionFiles, id: \.path) { file in
+                        Text(file.lastPathComponent)
+                    }
+                    .onDelete { options.injectionFiles.remove(atOffsets: $0) }
+                    Button("添加 dylib 文件") { showDylibPicker = true }
+                    Toggle("同时注入扩展", isOn: $options.injectIntoExtensions)
                 }
                 Section {
                     Button {
@@ -341,6 +350,12 @@ struct ImportSignView: View {
             .sheet(isPresented: $showInstall) {
                 if let url = installer.installURL {
                     SafariView(url: url).ignoresSafeArea()
+                }
+            }
+            .sheet(isPresented: $showDylibPicker) {
+                DocumentPicker { urls in
+                    options.injectionFiles.append(contentsOf:
+                        urls.filter { $0.pathExtension.lowercased() == "dylib" })
                 }
             }
             .onChange(of: installer.payloadStarted) { started in
