@@ -41,3 +41,5 @@ jobs:
           files: maas-sign/MaasSign-unsigned.ipa
 
 # rebuild v0.9.1 with icons
+
+# rebuild v0.9.1 fix signLogShow/searchShown
