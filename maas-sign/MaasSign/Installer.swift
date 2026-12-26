@@ -1,19 +1,41 @@
 import Foundation
 import SwiftUI
-import WebKit
+import SafariServices
+import UIKit
 
-/// Semi-local install: local HTTP server hosts the IPA, an HTTPS endpoint
-/// (user's own Cloudflare Worker) generates the manifest plist.
+/// Semi-local install (same route as Feather's semi-local mode):
+/// local HTTP server hosts the IPA, an HTTPS endpoint (user's own
+/// Cloudflare Worker) generates the manifest plist, and the local
+/// /install page is opened in SFSafariViewController so the
+/// itms-services redirect is handled by Safari's URL handler.
+/// WKWebView silently blocks the itms-services scheme — do not use it.
 final class Installer: ObservableObject {
-    // User's own Cloudflare Worker; filled in after deployment.
     static let plistEndpoint = "https://maas-plist.massjun818.workers.dev/genPlist"
 
     let server = LocalServer()
     @Published var installURL: URL?
+    @Published var installStatus = ""
+    @Published var payloadStarted = false
+    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     func prepare(_ signed: SignedApp) throws {
+        payloadStarted = false
+        installStatus = "已签名，正在唤起系统安装…"
         server.ipaURL = signed.ipaURL
+        server.onPayloadStart = { [weak self] in
+            DispatchQueue.main.async {
+                guard let self, !self.payloadStarted else { return }
+                self.payloadStarted = true
+                self.installStatus = "系统正在下载安装包，别切走 MaasSign…"
+            }
+        }
+        server.onPayloadFinish = { [weak self] in
+            DispatchQueue.main.async {
+                self?.installStatus = "安装包已交给系统，正在安装。装完回桌面看图标。"
+            }
+        }
         try server.start()
+        beginKeepAlive()
         let fetch = "\(server.baseURL)/app.ipa"
         var comps = URLComponents(string: Self.plistEndpoint)!
         comps.queryItems = [
@@ -37,15 +59,35 @@ final class Installer: ObservableObject {
         installURL = URL(string: "\(server.baseURL)/install")
     }
 
-    func stop() { server.stop() }
+    /// Keep the local server alive while installd downloads the IPA.
+    private func beginKeepAlive() {
+        endKeepAlive()
+        backgroundTask = UIApplication.shared.beginBackgroundTask(
+            withName: "MaasSignInstall") { [weak self] in
+            self?.endKeepAlive()
+        }
+    }
+
+    private func endKeepAlive() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
+    }
+
+    func stop() {
+        server.stop()
+        endKeepAlive()
+    }
 }
 
-struct InstallWebView: UIViewRepresentable {
+/// Safari view for the local install page. SFSafariViewController
+/// follows itms-services redirects; WKWebView does not.
+struct SafariView: UIViewControllerRepresentable {
     let url: URL
-    func makeUIView(context: Context) -> WKWebView {
-        let view = WKWebView()
-        view.load(URLRequest(url: url))
-        return view
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let vc = SFSafariViewController(url: url)
+        vc.dismissButtonStyle = .close
+        return vc
     }
-    func updateUIView(_ view: WKWebView, context: Context) {}
+    func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
 }
