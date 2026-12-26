@@ -197,23 +197,10 @@ final class SigningService {
             ? ((info["CFBundleShortVersionString"] as? String) ?? fallbackVersion)
             : options.customVersion
 
-        // Match the bundle ID to what the profile allows. Enterprise
-        // wildcard profiles keep the original ID; a specific-ID profile
-        // forces its own ID, otherwise the install is rejected.
-        var customIdentifier = bundleId != originalBundleId ? bundleId : ""
-        let scope = profile.bundleScope
-        if scope == "*" {
-            // wildcard, keep original
-        } else if scope.hasSuffix(".*") {
-            let prefix = String(scope.dropLast(1)) // keep trailing dot
-            if !bundleId.hasPrefix(prefix) {
-                customIdentifier = prefix + bundleId
-                bundleId = customIdentifier
-            }
-        } else if scope != bundleId {
-            customIdentifier = scope
-            bundleId = scope
-        }
+        // Keep the original bundle ID. Forcing every app to the
+        // profile's application-identifier makes different apps share
+        // one bundle ID, so iOS overwrites the previous install.
+        let customIdentifier = bundleId != originalBundleId ? bundleId : ""
 
         // Entitlements from the profile with wildcards resolved to the
         // final bundle ID (same approach as Feather's merge step).
