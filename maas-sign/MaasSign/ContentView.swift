@@ -221,6 +221,7 @@ private struct ScrollOffsetKey: PreferenceKey {
 }
 
 struct AppDetailView: View {
+    @State private var signLogShow = false
     let app: SourceApp
     @ObservedObject var cert: CertStore
     @State private var status = ""
