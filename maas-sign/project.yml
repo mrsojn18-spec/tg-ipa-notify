@@ -26,6 +26,44 @@ targets:
       path: MaasSign/Info.plist
       properties:
         CFBundleDisplayName: Msign
+        CFBundleIcons:
+          CFBundlePrimaryIcon:
+            CFBundleIconFiles:
+              - Icon-sky
+          CFBundleAlternateIcons:
+            AppIcon-mint:
+              CFBundleIconFiles:
+                - Icon-mint
+            AppIcon-peach:
+              CFBundleIconFiles:
+                - Icon-peach
+            AppIcon-lavender:
+              CFBundleIconFiles:
+                - Icon-lavender
+            AppIcon-pink:
+              CFBundleIconFiles:
+                - Icon-pink
+            AppIcon-lemon:
+              CFBundleIconFiles:
+                - Icon-lemon
+            AppIcon-teal:
+              CFBundleIconFiles:
+                - Icon-teal
+            AppIcon-gray:
+              CFBundleIconFiles:
+                - Icon-gray
+            AppIcon-coral:
+              CFBundleIconFiles:
+                - Icon-coral
+            AppIcon-lime:
+              CFBundleIconFiles:
+                - Icon-lime
+            AppIcon-violet:
+              CFBundleIconFiles:
+                - Icon-violet
+            AppIcon-sand:
+              CFBundleIconFiles:
+                - Icon-sand
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchStoryboardName: ""
@@ -48,8 +86,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.maas.sign
-        MARKETING_VERSION: "0.9.2"
-        CURRENT_PROJECT_VERSION: "21"
+        MARKETING_VERSION: "0.9.3"
+        CURRENT_PROJECT_VERSION: "22"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGNING_ALLOWED: "NO"
