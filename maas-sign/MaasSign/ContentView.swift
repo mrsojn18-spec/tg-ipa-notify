@@ -118,6 +118,7 @@ struct AppDetailView: View {
     @State private var showInstall = false
     @AppStorage("auto-install") private var autoInstall = true
     @State private var options = SignOptions()
+    @State private var showDylibPicker = false
 
     var body: some View {
         List {
@@ -149,6 +150,14 @@ struct AppDetailView: View {
                     .autocorrectionDisabled()
                 Toggle("移除扩展（PlugIns/Watch）", isOn: $options.removeExtensions)
             }
+            Section("注入 dylib") {
+                ForEach(options.injectionFiles, id: \.path) { file in
+                    Text(file.lastPathComponent)
+                }
+                .onDelete { options.injectionFiles.remove(atOffsets: $0) }
+                Button("添加 dylib 文件") { showDylibPicker = true }
+                Toggle("同时注入扩展", isOn: $options.injectIntoExtensions)
+            }
             Section {
                 Button {
                     Task { await downloadAndSign() }
@@ -177,6 +186,12 @@ struct AppDetailView: View {
             if let url = installer.installURL {
                 SafariView(url: url)
                     .ignoresSafeArea()
+            }
+        }
+        .sheet(isPresented: $showDylibPicker) {
+            DocumentPicker { urls in
+                options.injectionFiles.append(contentsOf:
+                    urls.filter { $0.pathExtension.lowercased() == "dylib" })
             }
         }
         .onChange(of: installer.payloadStarted) { started in
