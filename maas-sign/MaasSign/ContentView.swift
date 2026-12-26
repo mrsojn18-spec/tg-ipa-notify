@@ -35,16 +35,17 @@ struct ContentView: View {
     @StateObject private var cert = CertStore()
     @State private var query = ""
     @State private var tab = 0
+    @State private var appSegment = 0
 
     var body: some View {
         TabView(selection: $tab) {
             ProjectsView(cert: cert)
                 .tabItem { Label("项目", systemImage: "shippingbox") }
                 .tag(0)
-            sourceList
+            appsTab
                 .tabItem { Label("应用", systemImage: "square.grid.2x2") }
                 .tag(1)
-            FilesView()
+            FilesView(cert: cert)
                 .tabItem { Label("文件", systemImage: "folder") }
                 .tag(2)
             SettingsView(cert: cert)
@@ -53,13 +54,32 @@ struct ContentView: View {
         }
     }
 
+    private var appsTab: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Picker("", selection: $appSegment) {
+                    Text("源").tag(0)
+                    Text("已签名").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                if appSegment == 0 {
+                    sourceListContent
+                } else {
+                    SignedAppsView()
+                }
+            }
+            .navigationTitle("应用")
+        }
+    }
+
     private var filtered: [SourceApp] {
         query.isEmpty ? store.apps
             : store.apps.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
-    private var sourceList: some View {
-        NavigationStack {
+    private var sourceListContent: some View {
             List(filtered) { app in
                 NavigationLink {
                     AppDetailView(app: app, cert: cert)
@@ -83,7 +103,6 @@ struct ContentView: View {
                     }
                 }
             }
-            .navigationTitle("MaasSign")
             .searchable(text: $query, prompt: "搜索 App")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -105,7 +124,6 @@ struct ContentView: View {
                                            description: Text(error))
                 }
             }
-        }
     }
 }
 
