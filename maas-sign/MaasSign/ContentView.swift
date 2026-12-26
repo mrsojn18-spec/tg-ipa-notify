@@ -39,38 +39,21 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            ProjectsView(cert: cert)
-                .tabItem { Label("项目", systemImage: "shippingbox") }
+            NavigationStack { sourceListContent }
+                .tabItem { Label("应用源", systemImage: "bag") }
                 .tag(0)
-            appsTab
+            AppsTabView(cert: cert, tab: $tab)
                 .tabItem { Label("应用", systemImage: "square.grid.2x2") }
                 .tag(1)
             FilesView(cert: cert)
                 .tabItem { Label("文件", systemImage: "folder") }
                 .tag(2)
+            DownloadsView(cert: cert)
+                .tabItem { Label("下载", systemImage: "arrow.down.circle") }
+                .tag(3)
             SettingsView(cert: cert)
                 .tabItem { Label("设置", systemImage: "gearshape") }
-                .tag(3)
-        }
-    }
-
-    private var appsTab: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                Picker("", selection: $appSegment) {
-                    Text("源").tag(0)
-                    Text("已签名").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                if appSegment == 0 {
-                    sourceListContent
-                } else {
-                    SignedAppsView()
-                }
-            }
-            .navigationTitle("应用")
+                .tag(4)
         }
     }
 
@@ -107,7 +90,7 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        tab = 3
+                        tab = 4
                     } label: {
                         Image(systemName: cert.hasP12 && cert.hasProfile
                               ? "checkmark.seal.fill" : "seal")
@@ -215,6 +198,9 @@ struct AppDetailView: View {
         .onChange(of: installer.payloadStarted) { started in
             if started { showInstall = false }
         }
+        .onChange(of: installer.needsSafari) { needed in
+            if needed { showInstall = true }
+        }
         .onChange(of: installer.installStatus) { text in
             if !text.isEmpty { status = text }
         }
@@ -235,8 +221,7 @@ struct AppDetailView: View {
             if autoInstall {
                 try installer.prepare(signed)
                 status = installer.installStatus
-                showInstall = true
-            } else {
+                            } else {
                 status = "已签名，已存入「项目」，可在项目页安装或导出"
             }
         } catch {
