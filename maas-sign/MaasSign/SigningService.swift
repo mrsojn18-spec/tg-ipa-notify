@@ -63,9 +63,7 @@ final class SigningService {
         let password = cert.password() ?? ""
         let ok: Bool = await withCheckedContinuation { cont in
             DispatchQueue.global(qos: .userInitiated).async {
-                var result = false
-                let sem = DispatchSemaphore(value: 0)
-                _ = Zsign.sign(appPath: appPath.path,
+                let result = Zsign.sign(appPath: appPath.path,
                                provisionPath: cert.profileURL.path,
                                p12Path: cert.p12URL.path,
                                p12Password: password,
@@ -74,11 +72,7 @@ final class SigningService {
                                customName: "",
                                customVersion: "",
                                adhoc: false,
-                               removeProvision: false) { success in
-                    result = success
-                    sem.signal()
-                }
-                sem.wait()
+                               removeProvision: false) { _ in }
                 cont.resume(returning: result)
             }
         }
