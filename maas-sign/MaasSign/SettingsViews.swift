@@ -137,15 +137,64 @@ struct ThemeView: View {
         ("green", "绿色", .green), ("purple", "紫色", .purple),
         ("orange", "橙色", .orange),
     ]
+    @State private var currentIcon = UIApplication.shared.alternateIconName
+    private let icons: [(String?, String, Color)] = [
+        (nil, "浅天蓝", Color(red: 0.65, green: 0.85, blue: 1)),
+        ("AppIcon-mint", "薄荷绿", Color(red: 0.67, green: 0.92, blue: 0.80)),
+        ("AppIcon-peach", "蜜桃橙", Color(red: 1, green: 0.80, blue: 0.67)),
+        ("AppIcon-lavender", "薰衣草紫", Color(red: 0.80, green: 0.75, blue: 0.98)),
+        ("AppIcon-pink", "浅粉", Color(red: 1, green: 0.75, blue: 0.84)),
+        ("AppIcon-lemon", "柠檬黄", Color(red: 0.98, green: 0.90, blue: 0.59)),
+        ("AppIcon-teal", "青绿", Color(red: 0.55, green: 0.88, blue: 0.88)),
+        ("AppIcon-gray", "浅灰", Color(red: 0.75, green: 0.76, blue: 0.80)),
+        ("AppIcon-coral", "珊瑚红", Color(red: 1, green: 0.67, blue: 0.63)),
+        ("AppIcon-lime", "青柠绿", Color(red: 0.80, green: 0.94, blue: 0.63)),
+        ("AppIcon-violet", "紫罗兰", Color(red: 0.75, green: 0.67, blue: 1)),
+        ("AppIcon-sand", "沙色", Color(red: 0.92, green: 0.84, blue: 0.73)),
+    ]
     var body: some View {
-        List(choices, id: \.0) { choice in
-            Button { accent = choice.0 } label: {
-                HStack {
-                    Circle().fill(choice.2).frame(width: 24, height: 24)
-                    Text(choice.1).foregroundStyle(.primary)
-                    Spacer()
-                    if accent == choice.0 {
-                        Image(systemName: "checkmark").foregroundStyle(.blue)
+        List {
+            Section("图标颜色") {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 64))],
+                          spacing: 16) {
+                    ForEach(icons, id: \.1) { icon in
+                        Button {
+                            UIApplication.shared.setAlternateIconName(icon.0) { _ in
+                                currentIcon = icon.0
+                            }
+                        } label: {
+                            VStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 14)
+                                    .fill(icon.2)
+                                    .frame(width: 56, height: 56)
+                                    .overlay {
+                                        if currentIcon == icon.0 {
+                                            Image(systemName: "checkmark")
+                                                .foregroundStyle(.white)
+                                                .font(.headline)
+                                        }
+                                    }
+                                Text(icon.1).font(.caption2)
+                                    .foregroundStyle(.primary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            Section("图标主题色") {
+                ForEach(choices, id: \.0) { choice in
+                    Button { accent = choice.0 } label: {
+                        HStack {
+                            Circle().fill(choice.2).frame(width: 24, height: 24)
+                            Text(choice.1).foregroundStyle(.primary)
+                            Spacer()
+                            if accent == choice.0 {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.blue)
+                            }
+                        }
                     }
                 }
             }
