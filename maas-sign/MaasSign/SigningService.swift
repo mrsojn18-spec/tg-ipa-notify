@@ -19,12 +19,76 @@ struct SignedApp {
 
 enum SignError: LocalizedError {
     case noApp
-    case signFailed
+    case signFailed(String)
+    case bundleMismatch(String)
     var errorDescription: String? {
         switch self {
         case .noApp: return "IPA 里找不到 .app"
-        case .signFailed: return "签名失败，检查证书/描述文件是否匹配"
+        case .signFailed(let log):
+            return log.isEmpty
+                ? "签名失败（Zsign 没给出原因）"
+                : "签名失败：\(log)"
+        case .bundleMismatch(let why):
+            return why
         }
+    }
+}
+
+/// Zsign writes its real error to stdout. Capture it during signing so a
+/// failure can show the actual reason instead of a generic message.
+final class StdoutCapture {
+    private var savedFD: Int32 = -1
+    private var readFD: Int32 = -1
+    private var thread: Thread?
+    private let lock = NSLock()
+    private var buffer = Data()
+
+    func start() {
+        var fds: [Int32] = [0, 0]
+        guard pipe(&fds) == 0 else { return }
+        readFD = fds[0]
+        savedFD = dup(STDOUT_FILENO)
+        dup2(fds[1], STDOUT_FILENO)
+        close(fds[1])
+        let readFD = self.readFD
+        thread = Thread { [weak self] in
+            var chunk = [UInt8](repeating: 0, count: 8192)
+            while true {
+                let n = read(readFD, &chunk, chunk.count)
+                if n <= 0 { break }
+                self?.lock.lock()
+                self?.buffer.append(chunk, count: n)
+                self?.lock.unlock()
+            }
+        }
+        thread?.start()
+    }
+
+    func stop() -> String {
+        if savedFD >= 0 {
+            dup2(savedFD, STDOUT_FILENO)
+            close(savedFD)
+            savedFD = -1
+        }
+        // Closing our write side happens via dup2 restore; give the
+        // reader a moment to drain, then close the read end.
+        Thread.sleep(forTimeInterval: 0.2)
+        if readFD >= 0 {
+            close(readFD)
+            readFD = -1
+        }
+        lock.lock()
+        let data = buffer
+        lock.unlock()
+        let text = String(data: data, encoding: .utf8) ?? ""
+        // Keep only the lines that explain a failure.
+        let interesting = text.split(separator: "\n").map(String.init).filter {
+            $0.contains(">>>") && ($0.lowercased().contains("fail")
+                || $0.lowercased().contains("can't")
+                || $0.lowercased().contains("error")
+                || $0.lowercased().contains("invalid"))
+        }
+        return interesting.suffix(3).joined(separator: "；")
     }
 }
 
@@ -32,6 +96,10 @@ final class SigningService {
     func downloadSignPack(app: SourceApp, cert: CertStore,
                           progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
         guard let url = app.downloadURL else { throw SignError.noApp }
+
+        // Fail fast on certificate problems before downloading anything.
+        let profile = try cert.validate()
+
         progress(.downloading)
         let (tmp, _) = try await URLSession.shared.download(from: url)
 
@@ -54,29 +122,57 @@ final class SigningService {
 
         let infoURL = appPath.appendingPathComponent("Info.plist")
         let info = NSDictionary(contentsOf: infoURL) as? [String: Any] ?? [:]
-        let bundleId = info["CFBundleIdentifier"] as? String ?? "com.maas.signed"
+        var bundleId = info["CFBundleIdentifier"] as? String ?? "com.maas.signed"
         let name = (info["CFBundleDisplayName"] as? String)
             ?? (info["CFBundleName"] as? String) ?? app.name
         let version = (info["CFBundleShortVersionString"] as? String) ?? app.version
 
+        // Match the bundle ID to what the profile allows. Enterprise
+        // wildcard profiles keep the original ID; a specific-ID profile
+        // forces its own ID, otherwise the install is rejected.
+        var customIdentifier = ""
+        let scope = profile.bundleScope
+        if scope == "*" {
+            // wildcard, keep original
+        } else if scope.hasSuffix(".*") {
+            let prefix = String(scope.dropLast(1)) // keep trailing dot
+            if !bundleId.hasPrefix(prefix) {
+                customIdentifier = prefix + bundleId
+                bundleId = customIdentifier
+            }
+        } else if scope != bundleId {
+            customIdentifier = scope
+            bundleId = scope
+        }
+
+        // Entitlements from the profile with wildcards resolved to the
+        // final bundle ID (same approach as Feather's merge step).
+        let entitlementsPath = try Self.writeEntitlements(
+            profile: profile, bundleId: bundleId, in: work)
+
+        Self.prepareBundle(appPath)
+
         progress(.signing)
         let password = cert.password() ?? ""
-        let ok: Bool = await withCheckedContinuation { cont in
+        let (ok, log): (Bool, String) = await withCheckedContinuation { cont in
             DispatchQueue.global(qos: .userInitiated).async {
+                let capture = StdoutCapture()
+                capture.start()
                 let result = Zsign.sign(appPath: appPath.path,
                                provisionPath: cert.profileURL.path,
                                p12Path: cert.p12URL.path,
                                p12Password: password,
-                               entitlementsPath: "",
-                               customIdentifier: "",
+                               entitlementsPath: entitlementsPath,
+                               customIdentifier: customIdentifier,
                                customName: "",
                                customVersion: "",
                                adhoc: false,
-                               removeProvision: false) { _ in }
-                cont.resume(returning: result)
+                               removeProvision: true) { _ in }
+                let captured = capture.stop()
+                cont.resume(returning: (result, captured))
             }
         }
-        guard ok else { throw SignError.signFailed }
+        guard ok else { throw SignError.signFailed(log) }
 
         progress(.packing)
         let signedIPA = FileManager.default.temporaryDirectory
@@ -87,5 +183,59 @@ final class SigningService {
         progress(.ready)
         return SignedApp(ipaURL: signedIPA, bundleId: bundleId,
                          name: name, version: version)
+    }
+
+    private static func writeEntitlements(profile: ProfileInfo, bundleId: String,
+                                          in work: URL) throws -> String {
+        var entitlements = profile.entitlements
+        func resolve(_ value: Any) -> Any {
+            if let string = value as? String {
+                return string.replacingOccurrences(of: "*", with: bundleId)
+            }
+            if let array = value as? [Any] {
+                return array.map(resolve)
+            }
+            return value
+        }
+        for key in ["application-identifier", "keychain-access-groups",
+                    "com.apple.developer.team-identifier"] {
+            if let value = entitlements[key] {
+                entitlements[key] = resolve(value)
+            }
+        }
+        entitlements["application-identifier"] = "\(profile.teamID).\(bundleId)"
+        let data = try PropertyListSerialization.data(
+            fromPropertyList: entitlements, format: .xml, options: 0)
+        let url = work.appendingPathComponent("entitlements.plist")
+        try data.write(to: url, options: .atomic)
+        return url.path
+    }
+
+    /// Remove stale code signatures and make Mach-O files writable and
+    /// executable, mirroring Feather's preset cleanup. Some IPAs ship
+    /// framework binaries without the execute bit, which makes Zsign
+    /// fail to parse them.
+    private static func prepareBundle(_ appPath: URL) {
+        let fm = FileManager.default
+        guard let enumerator = fm.enumerator(atPath: appPath.path) else { return }
+        var signatureDirs: [String] = []
+        while let relative = enumerator.nextObject() as? String {
+            let full = appPath.appendingPathComponent(relative)
+            if relative.hasSuffix("_CodeSignature") {
+                signatureDirs.append(full.path)
+                continue
+            }
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: full.path, isDirectory: &isDir),
+                  !isDir.boolValue else { continue }
+            let ext = full.pathExtension.lowercased()
+            if ext.isEmpty || ext == "dylib" {
+                try? fm.setAttributes([.posixPermissions: 0o755],
+                                      ofItemAtPath: full.path)
+            }
+        }
+        for dir in signatureDirs {
+            try? fm.removeItem(atPath: dir)
+        }
     }
 }
