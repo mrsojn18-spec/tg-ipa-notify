@@ -169,7 +169,7 @@ struct AppDetailView: View {
                 Task { @MainActor in status = stage.rawValue + "…" }
             }
             try installer.prepare(signed)
-            status = "已签名，唤起安装；装完回桌面看图标"
+            status = "已签名，唤起安装。安装完成前别切走 MaasSign，装完回桌面看图标"
             showInstall = true
         } catch {
             status = "失败：\(error.localizedDescription)"
@@ -193,14 +193,15 @@ struct CertView: View {
                     if let name = cert.certName {
                         LabeledContent("证书名称", value: name)
                     }
+                    if let summary = cert.profileSummary {
+                        LabeledContent("描述文件信息", value: summary)
+                    }
                     Button("导入 p12 / 描述文件") { importing = true }
                 }
                 Section("p12 密码") {
-                    SecureField("密码（存钥匙串）", text: $password)
-                    Button("保存密码") {
-                        cert.savePassword(password)
-                        message = "已保存"
-                    }
+                    SecureField(cert.passwordSaved ? "已保存，重新输入可更换" : "密码（存钥匙串）",
+                                text: $password)
+                    Button("保存并校验") { saveAndValidate() }
                 }
                 if !message.isEmpty {
                     Text(message).font(.caption).foregroundStyle(.secondary)
@@ -209,20 +210,50 @@ struct CertView: View {
             .navigationTitle("签名证书")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
+                    Button("完成") {
+                        if !password.isEmpty { cert.savePassword(password) }
+                        dismiss()
+                    }
                 }
             }
             .sheet(isPresented: $importing) {
                 DocumentPicker { urls in
-                    var ok = 0
+                    var failures: [String] = []
                     for url in urls {
-                        do { try cert.importFile(url); ok += 1 }
-                        catch { message = "导入失败 \(url.lastPathComponent)：\(error.localizedDescription)" }
+                        do { try cert.importFile(url) }
+                        catch { failures.append(error.localizedDescription) }
                     }
-                    if ok > 0 { message = "已导入 \(ok) 个文件" }
                     cert.refresh()
+                    if !failures.isEmpty {
+                        message = failures.joined(separator: "；")
+                    } else {
+                        validateMessage(prefix: "已导入。")
+                    }
                 }
             }
+            .onAppear {
+                if cert.hasP12 && cert.hasProfile {
+                    validateMessage(prefix: "")
+                }
+            }
+        }
+    }
+
+    private func saveAndValidate() {
+        let inKeychain = cert.savePassword(password)
+        validateMessage(prefix: inKeychain ? "密码已保存。" : "密码没能存进钥匙串，本次运行内有效。")
+    }
+
+    private func validateMessage(prefix: String) {
+        guard cert.hasP12, cert.hasProfile else {
+            message = prefix + "p12 和描述文件都导入后会自动校验。"
+            return
+        }
+        do {
+            let info = try cert.validate()
+            message = prefix + "校验通过：\(info.name)，包名范围 \(info.bundleScope)，可以签名。"
+        } catch {
+            message = prefix + "校验没过：\(error.localizedDescription)"
         }
     }
 }
