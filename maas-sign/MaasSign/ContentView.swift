@@ -117,6 +117,7 @@ struct AppDetailView: View {
     @StateObject private var installer = Installer()
     @State private var showInstall = false
     @AppStorage("auto-install") private var autoInstall = true
+    @State private var options = SignOptions()
 
     var body: some View {
         List {
@@ -138,6 +139,15 @@ struct AppDetailView: View {
                 LabeledContent("大小", value: app.size)
                 LabeledContent("最低系统", value: "iOS \(app.min_os)+")
                 LabeledContent("更新", value: String(app.date.prefix(10)))
+            }
+            Section("签名选项（留空用原值）") {
+                TextField("自定义名称", text: $options.customName)
+                TextField("自定义包名 Bundle ID", text: $options.customBundleId)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                TextField("自定义版本号", text: $options.customVersion)
+                    .autocorrectionDisabled()
+                Toggle("移除扩展（PlugIns/Watch）", isOn: $options.removeExtensions)
             }
             Section {
                 Button {
@@ -186,7 +196,7 @@ struct AppDetailView: View {
         defer { busy = false }
         do {
             let signed = try await SigningService().downloadSignPack(
-                app: app, cert: cert) { stage in
+                app: app, cert: cert, options: options) { stage in
                 Task { @MainActor in status = stage.rawValue + "…" }
             }
             if autoInstall {
