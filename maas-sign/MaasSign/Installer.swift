@@ -16,6 +16,7 @@ final class Installer: ObservableObject {
     @Published var installURL: URL?
     @Published var installStatus = ""
     @Published var payloadStarted = false
+    @Published var needsSafari = false
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     func prepare(_ signed: SignedApp) throws {
@@ -57,6 +58,18 @@ final class Installer: ObservableObject {
         </body></html>
         """
         installURL = URL(string: "\(server.baseURL)/install")
+        // Trigger the system install prompt directly in-app, like
+        // other signing tools. Safari sheet is only a fallback.
+        needsSafari = false
+        if let itmsURL = URL(string: itms) {
+            UIApplication.shared.open(itmsURL, options: [:]) { [weak self] ok in
+                DispatchQueue.main.async {
+                    if !ok { self?.needsSafari = true }
+                }
+            }
+        } else {
+            needsSafari = true
+        }
     }
 
     /// Keep the local server alive while installd downloads the IPA.
