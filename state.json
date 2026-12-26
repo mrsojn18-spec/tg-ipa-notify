@@ -83,7 +83,7 @@
       "post_id": 6885,
       "date": "2026-12-26T02:10:58+00:00",
       "photo": "",
-      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/ed/d6/8bedd67e-7aa5-1b70-74ef-248d0a9d8e44/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+      "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c9/6b/eb/c96beb80-9c94-55ab-94ec-678d12929a43/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
       "official": "https://apps.apple.com/cn/app/%E5%B0%8F%E7%BA%A2%E4%B9%A6-%E4%BD%A0%E7%9A%84%E7%94%9F%E6%B4%BB%E5%85%B4%E8%B6%A3%E7%A4%BE%E5%8C%BA/id741292507?uo=4",
       "official_kind": "App Store"
     },
@@ -269,8 +269,8 @@
       "date": "2026-12-25T11:54:58+00:00",
       "photo": "",
       "icon": "",
-      "official": "https://github.com/ResistanceTo/MiniWatts/releases",
-      "official_kind": "GitHub"
+      "official": "",
+      "official_kind": ""
     },
     "快手": {
       "file": "快手_14.11.40_赛博版_秋名山.ipa",
@@ -494,101 +494,101 @@
       "date": "2026-11-24T18:50:07Z",
       "size": 88947089,
       "download": "https://github.com/aayush2622/Dartotsu/releases/download/v1.2.2/Dartotsu-iOS-v1.2.2.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "AhmedBafkir/DLiPA": {
       "version": "1.4",
       "date": "2026-08-03T08:46:29Z",
       "size": 534245,
       "download": "https://github.com/AhmedBafkir/DLiPA/releases/download/v1.4/DLiPA_v1.4.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "moliango/doer": {
       "version": "1.8.8.1",
       "date": "2026-11-17T09:01:54Z",
       "size": 28504713,
       "download": "https://github.com/moliango/doer/releases/download/v1.8.8.1/doer-unsigned.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "OatmealDome/dolphin-ios": {
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "81199000/DouDuo": {
       "version": "3.3.0",
       "date": "2026-12-25T12:07:02Z",
       "size": 25364557,
       "download": "https://github.com/81199000/DouDuo/releases/download/v3.3.0/DouDuo-3.3.0-unsigned.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "kuroyukihime0/DSMgr": {
       "version": "1.8.10",
       "date": "2026-12-25T11:03:50Z",
       "size": 16631154,
       "download": "https://github.com/kuroyukihime0/DSMgr/releases/download/v1.8.10/DSMgr-1.8.10.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "MaftyManicEMU/DukeX": {
       "version": "1.0.2",
       "date": "2026-06-30T12:21:27Z",
       "size": 20345841,
       "download": "https://github.com/MaftyManicEMU/DukeX/releases/download/v1.0.2/DukeX.v1.0.2.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "TwilitRealm/dusklight": {
       "version": "2.0.4",
       "date": "2026-12-18T00:11:13Z",
       "size": 37094188,
       "download": "https://github.com/TwilitRealm/dusklight/releases/download/v2.0.4/Dusklight-v2.0.4-ios-arm64.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "yangokok886/dylix": {
       "version": "1.1.4",
       "date": "2026-11-22T07:30:21Z",
       "size": 103764788,
       "download": "https://github.com/yangokok886/dylix/releases/download/v1.1.4/Dylix-1.1.4-build284-opensource-unsigned.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "EhPanda-Team/EhPanda": {
       "version": "3.1.0",
       "date": "2026-11-30T09:08:57Z",
       "size": 21045449,
       "download": "https://github.com/EhPanda-Team/EhPanda/releases/download/3.1.0/EhPanda-AltStore.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "yabdelsa2862-lab/EmuPC": {
       "version": "2.1.3",
       "date": "2026-12-21T22:14:05Z",
       "size": 184254322,
       "download": "https://github.com/yabdelsa2862-lab/EmuPC/releases/download/v2.1.3/EmuPC-2.1.3.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "Kianuni/Erosion-CN": {
       "version": "1.0.19",
       "date": "2026-12-24T08:36:10Z",
       "size": 7494917,
       "download": "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "pwnapplehat/EscapeOS": {
       "version": "0.3.2",
       "date": "2026-11-11T14:19:37Z",
       "size": 7683406,
       "download": "https://github.com/pwnapplehat/EscapeOS/releases/download/v0.3.2/EscapeOS-0.3.2.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "huami1314/Facet": {
       "version": "0.2.6",
       "date": "2026-12-20T17:15:54Z",
       "size": 2621336,
       "download": "https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_0.2.6.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "Leviidev/Fathom": {
       "version": "1.0.0",
       "date": "2026-09-14T23:13:23Z",
       "size": 1175175,
       "download": "https://github.com/Leviidev/Fathom/releases/download/v1.0.0/Fathom.ipa",
-      "checked": "2026-12-26T18:00:47.454382+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "claration/feather": {
       "version": "2.10.1",
@@ -773,171 +773,171 @@
       "date": "2026-12-16T09:35:29Z",
       "size": 40195621,
       "download": "https://github.com/liuliuya2333/LiLite/releases/download/v1.0.80/LiLite-1.0.80-unsigned.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "mxhm11cr/LinuxRunner": {
       "version": "1.1.3",
       "date": "2026-11-29T21:20:14Z",
       "size": 31815793,
       "download": "https://github.com/mxhm11cr/LinuxRunner/releases/download/v1.1.3/LinuxRunner-1.1.3-build915.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "zhosix/LiquidGlassHelper": {
       "version": "1.0.6",
       "date": "2026-12-22T03:49:57Z",
       "size": 1959221,
       "download": "https://github.com/zhosix/LiquidGlassHelper/releases/download/v1.0.6/LiquidGlassHelper-1.0.6.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "LiveContainer/LiveContainer": {
       "version": "3.8.0",
       "date": "2026-07-17T07:44:20Z",
       "size": 35403538,
       "download": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer%2BSideStore.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "ChrisMack32/Locus": {
       "version": "1.0.3",
       "date": "2026-11-22T04:17:20Z",
       "size": 7152965,
       "download": "https://github.com/ChrisMack32/Locus/releases/download/v1.0.3/Locus-1.0.3.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "lpfoj/lsx4": {
       "version": "ios-jit-128.9955",
       "date": "2026-12-10T00:24:34Z",
       "size": 77587720,
       "download": "https://github.com/lpfoj/lsx4/releases/download/ios-jit-128.9955/LSX4-JIT-128.9955.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "willfaust/Madeira": {
       "version": "0.3.13",
       "date": "2026-12-26T06:40:43Z",
       "size": 435385145,
       "download": "https://github.com/willfaust/Madeira/releases/download/v0.3.13/Madeira-0.3.13.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "Manic-EMU/ManicEMU": {
       "version": "2.1.0",
       "date": "2026-12-16T01:25:41Z",
       "size": 326348407,
       "download": "https://github.com/Manic-EMU/ManicEMU/releases/download/v2.1.0/ManicEMU.v2.1.0.SideloadJIT.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "EPXiaohua/MD3Music-iOS": {
       "version": "6.4.1+56",
       "date": "2026-12-25T08:27:27Z",
       "size": 59313371,
       "download": "https://github.com/EPXiaohua/MD3Music-iOS/releases/download/v6.4.1%2B56/MD3Music-3D-unsigned.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "999sian/melee-pc": {
       "version": "0.5.0",
       "date": "2026-12-21T22:39:21Z",
       "size": 10361784,
       "download": "https://github.com/999sian/melee-pc/releases/download/v0.5.0/Melee-iOS-arm64.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "youshen2/MeloX": {
       "version": "1.6.1",
       "date": "2026-12-12T07:52:42Z",
       "size": 34588870,
       "download": "https://github.com/youshen2/MeloX/releases/download/v1.6.1/MeloX-iOS-unsigned.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "abooodix0/SysMetricMeasurement": {
       "version": "0.1.0",
       "date": "2026-12-06T01:48:29Z",
       "size": 1333733,
       "download": "https://github.com/abooodix0/SysMetricMeasurement/releases/download/v0.1.0/MetricMeasurement-v0.1.0.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "ResistanceTo/MiniWatts": {
       "version": "1.8.0",
       "date": "2026-12-25T03:29:55Z",
       "size": 3533319,
       "download": "https://github.com/ResistanceTo/MiniWatts/releases/download/v1.8.0/MiniWatts-unsigned.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "coflyn/Mori": {
       "version": "4.10.0",
       "date": "2026-12-24T01:37:13Z",
       "size": 2337623,
       "download": "https://github.com/coflyn/Mori/releases/download/v4.10.0/Mori-v4.10.0-iOS-Unsigned.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "mornyeapp/Mornye": {
       "version": "5.6.0",
       "date": "2026-12-24T11:31:44Z",
       "size": 41835656,
       "download": "https://github.com/mornyeapp/Mornye/releases/download/v5.6.0/Mornye-v5.6.0-ios-unsigned.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "jxxghp/MoviePilot-App": {
       "version": "2.2.0",
       "date": "2026-12-26T08:22:48Z",
       "size": 31255484,
       "download": "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.2.0/MoviePilot-2.2.0-ios-legacy-unsigned.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "singleton-altman/MoviePilotLite": {
       "version": "release-v1.3.3-2026-12-04",
       "date": "2026-12-04T13:12:49Z",
       "size": 37758545,
       "download": "https://github.com/singleton-altman/MoviePilotLite/releases/download/release-v1.3.3-2026-12-04/ios-v1.3.3-2026-12-04.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "dddevid/Musly": {
       "version": "2.1.0",
       "date": "2026-12-08T16:59:41Z",
       "size": 14410784,
       "download": "https://github.com/dddevid/Musly/releases/download/v2.1.0/musly-ios.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "margbug01/MyDouyin": {
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "NeoFreeBird/app": {
       "version": "7.5.0",
       "date": "2026-12-17T18:53:24Z",
       "size": 307207635,
       "download": "https://github.com/NeoFreeBird/app/releases/download/v7.5.0/NeoFreeBird-sideloaded-Twitter_7.5.0_12.53.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "optimalabsistem/NusaNX": {
       "version": "NusaNX-0.5.1",
       "date": "2026-12-24T04:26:11Z",
       "size": 13815977,
       "download": "https://github.com/optimalabsistem/NusaNX/releases/download/NusaNX-0.5.1/NusaNX.0.5.1.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "NuvioMedia/NuvioMobile": {
       "version": "1.0.1",
       "date": "2026-11-21T14:50:47Z",
       "size": 69936384,
       "download": "https://github.com/NuvioMedia/NuvioMobile/releases/download/1.0.1/nuvio-1.0.1-full-release.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "verback2308/Opaline": {
       "version": "1.13.0",
       "date": "2026-12-17T15:44:58Z",
       "size": 6760457,
       "download": "https://github.com/verback2308/Opaline/releases/download/1.13.0/Opaline_1.13.0.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "nekohasekai/open-screen-sharing": {
       "version": "1.1.1",
       "date": "2026-12-26T03:46:00Z",
       "size": 12191235,
       "download": "https://github.com/nekohasekai/open-screen-sharing/releases/download/v1.1.1/OpenScreenSharing.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "NearFrame/OpenParsec": {
       "version": "2.0.0",
       "date": "2026-11-13T07:02:53Z",
       "size": 4445097,
       "download": "https://github.com/NearFrame/OpenParsec/releases/download/2.0.0/OpenParsec.ipa",
-      "checked": "2026-12-26T17:45:31.437563+00:00"
+      "checked": "2026-12-26T18:45:37.100185+00:00"
     },
     "huami1314/orca-ios": {
       "version": "0.2.1",
