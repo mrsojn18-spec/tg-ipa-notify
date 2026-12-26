@@ -40,7 +40,7 @@ struct ContentView: View {
     @State private var appSegment = 0
     @State private var sourceSegment = 0
     @State private var importMessage = ""
-    @State private var searchCollapsed = false
+    @State private var searchCollapsed = true
     @FocusState private var searchFocused: Bool
 
     var body: some View {
@@ -50,6 +50,7 @@ struct ContentView: View {
                 tabContent(id)
             }
         }
+        .tint(.primary)
         .onOpenURL { url in
             guard url.isFileURL else { return }
             let scoped = url.startAccessingSecurityScopedResource()
@@ -170,13 +171,14 @@ struct ContentView: View {
                             .padding(.vertical, 8)
                             .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                         Divider().padding(.leading, 76)
                     }
                 }
             }
             .coordinateSpace(name: "sourceScroll")
             .onPreferenceChange(ScrollOffsetKey.self) { offset in
-                let collapsed = offset < -60 && !searchFocused
+                let collapsed = searchCollapsed || (offset < -60 && !searchFocused)
                 if collapsed != searchCollapsed {
                     withAnimation(.easeInOut(duration: 0.2)) {
                         searchCollapsed = collapsed
@@ -188,8 +190,7 @@ struct ContentView: View {
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if searchCollapsed {
-                ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) {
                             searchCollapsed = false
@@ -198,7 +199,6 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "magnifyingglass")
                     }
-                }
             }
         }
         .task { if store.apps.isEmpty { await store.load() } }
@@ -312,7 +312,14 @@ struct AppDetailView: View {
             if needed { showInstall = true }
         }
         .onChange(of: installer.installStatus) { text in
-            if !text.isEmpty { status = text }
+            if !text.isEmpty {
+                status = text
+                SignLog.shared.log("Install", text)
+            }
+        }
+        .sheet(isPresented: $signLogShow) { SignLogView() }
+        .onChange(of: SignLog.shared.show) { show in
+            if show { signLogShow = true }
         }
     }
 
@@ -323,19 +330,32 @@ struct AppDetailView: View {
         }
         busy = true
         defer { busy = false }
+        SignLog.shared.begin(app.name)
+        SignLog.shared.log("System", "版本 \(app.version)")
         do {
             let signed = try await SigningService().downloadSignPack(
                 app: app, cert: cert, options: options) { stage in
-                Task { @MainActor in status = stage.rawValue + "…" }
+                Task { @MainActor in
+                    status = stage.rawValue + "…"
+                    SignLog.shared.log("Signer", stage.rawValue)
+                }
+            }
+            SignLog.shared.log("Signer", "签名完成 \(signed.name) \(signed.version)")
+            SignLog.shared.installAction = { [installer] in
+                try? installer.prepare(signed)
             }
             if autoInstall {
+                SignLog.shared.log("Install", "唤起系统安装…")
                 try installer.prepare(signed)
                 status = installer.installStatus
-                            } else {
-                status = "已签名，已存入「项目」，可在项目页安装或导出"
+            } else {
+                status = "已签名，已存入「应用-已签名」"
             }
+            SignLog.shared.finish(ok: true, file: signed.ipaURL)
         } catch {
             status = "失败：\(error.localizedDescription)"
+            SignLog.shared.log("System", "失败：\(error.localizedDescription)")
+            SignLog.shared.finish(ok: false)
             LogStore.append("签名失败 \(app.name)：\(error.localizedDescription)")
         }
     }
