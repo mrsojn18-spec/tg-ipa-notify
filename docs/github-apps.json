@@ -1,5 +1,29 @@
 [
   {
+    "name": "Antunes",
+    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
+    "version": "5.3",
+    "date": "2026-12-26T16:28:52Z",
+    "size": "13.4 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Anyu1014/Antunes/releases/download/5.3/Antunes-5.3.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Anyu1014/Antunes",
+        ""
+      ]
+    ],
+    "search": "antunes"
+  },
+  {
     "name": "HGhubX",
     "subtitle": "按需接入第三方插件与站点订阅的纯壳视频客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/HGhubX/icon.webp",
@@ -412,30 +436,6 @@
       ]
     ],
     "search": "spotube"
-  },
-  {
-    "name": "Antunes",
-    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
-    "version": "5.2",
-    "date": "2026-12-25T15:50:19Z",
-    "size": "12.5 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Anyu1014/Antunes/releases/download/5.2/Antunes-5.2.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Anyu1014/Antunes",
-        ""
-      ]
-    ],
-    "search": "antunes"
   },
   {
     "name": "BiliSail",
