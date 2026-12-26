@@ -36,10 +36,6 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: maas-sign-v0.9.1
+          tag_name: maas-sign-v0.9.2
           name: MaasSign v0.7.1
           files: maas-sign/MaasSign-unsigned.ipa
-
-# rebuild v0.9.1 with icons
-
-# rebuild v0.9.1 fix signLogShow/searchShown
