@@ -4,6 +4,8 @@ import SwiftUI
 struct ProjectsView: View {
     @ObservedObject var cert: CertStore
     @ObservedObject private var library = SignedLibrary.shared
+    @State private var importing = false
+    @State private var importFile: IdentifiableFile?
 
     var body: some View {
         NavigationStack {
@@ -37,6 +39,23 @@ struct ProjectsView: View {
                 }
             }
             .navigationTitle("项目")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        importing = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $importing) {
+                DocumentPicker { urls in
+                    importFile = urls.first.map(IdentifiableFile.init)
+                }
+            }
+            .sheet(item: $importFile) { file in
+                ImportSignView(file: file.url, cert: cert)
+            }
             .onAppear { library.load() }
         }
     }
@@ -258,6 +277,103 @@ struct SettingsView: View {
             }
         } catch {
             updateText = "检查失败：\(error.localizedDescription)"
+        }
+    }
+}
+
+
+struct IdentifiableFile: Identifiable {
+    let url: URL
+    var id: String { url.absoluteString }
+}
+
+/// Import a local IPA, sign it with options, install or store it.
+struct ImportSignView: View {
+    let file: URL
+    @ObservedObject var cert: CertStore
+    @State private var options = SignOptions()
+    @State private var status = ""
+    @State private var busy = false
+    @StateObject private var installer = Installer()
+    @State private var showInstall = false
+    @AppStorage("auto-install") private var autoInstall = true
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("文件") {
+                    Text(file.lastPathComponent)
+                }
+                Section("签名选项（留空用原值）") {
+                    TextField("自定义名称", text: $options.customName)
+                    TextField("自定义包名 Bundle ID", text: $options.customBundleId)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    TextField("自定义版本号", text: $options.customVersion)
+                        .autocorrectionDisabled()
+                    Toggle("移除扩展（PlugIns/Watch）", isOn: $options.removeExtensions)
+                }
+                Section {
+                    Button {
+                        Task { await sign() }
+                    } label: {
+                        HStack {
+                            Spacer()
+                            if busy { ProgressView() }
+                            Text(busy ? "处理中…" : "签名").bold()
+                            Spacer()
+                        }
+                    }
+                    .disabled(busy)
+                    if !status.isEmpty {
+                        Text(status).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .navigationTitle("导入 IPA")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showInstall) {
+                if let url = installer.installURL {
+                    SafariView(url: url).ignoresSafeArea()
+                }
+            }
+            .onChange(of: installer.payloadStarted) { started in
+                if started { showInstall = false }
+            }
+            .onChange(of: installer.installStatus) { text in
+                if !text.isEmpty { status = text }
+            }
+        }
+    }
+
+    private func sign() async {
+        guard cert.hasP12, cert.hasProfile else {
+            status = "先在「设置 → 签名证书」导入证书"
+            return
+        }
+        busy = true
+        defer { busy = false }
+        do {
+            let signed = try await SigningService().signLocalPack(
+                file: file, cert: cert, options: options) { stage in
+                Task { @MainActor in status = stage.rawValue + "…" }
+            }
+            if autoInstall {
+                try installer.prepare(signed)
+                status = installer.installStatus
+                showInstall = true
+            } else {
+                status = "已签名，已存入「项目」"
+            }
+        } catch {
+            status = "失败：\(error.localizedDescription)"
+            LogStore.append("导入签名失败 \(file.lastPathComponent)：\(error.localizedDescription)")
         }
     }
 }
