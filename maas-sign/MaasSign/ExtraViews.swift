@@ -231,6 +231,7 @@ struct SignedAppsView: View {
     @ObservedObject private var library = SignedLibrary.shared
     @State private var selection = Set<String>()
     @State private var editing = false
+    @State private var infoRecord: SignedRecord?
 
     var body: some View {
         List(selection: $selection) {
@@ -255,6 +256,14 @@ struct SignedAppsView: View {
                             Text("\(sizeText(record)) · \(record.date.formatted(date: .abbreviated, time: .shortened))")
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
+                        Spacer()
+                        Button {
+                            infoRecord = record
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .foregroundStyle(.red)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .tag(record.id)
@@ -280,6 +289,9 @@ struct SignedAppsView: View {
                     if !editing { selection = [] }
                 }
             }
+        }
+        .sheet(item: $infoRecord) { record in
+            SignedInfoView(record: record)
         }
         .onAppear { library.load() }
     }
@@ -629,212 +641,6 @@ struct RecordDetailView: View {
 }
 
 /// 设置: certificates, defaults, storage, update check, logs, about.
-struct SettingsView: View {
-    @ObservedObject var cert: CertStore
-    @AppStorage("auto-install") private var autoInstall = true
-    @State private var updateText = ""
-    @State private var checking = false
-
-    private var version: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    NavigationLink {
-                        CertView(cert: cert)
-                    } label: {
-                        HStack {
-                            Label("签名证书", systemImage: "key.fill")
-                            Spacer()
-                            Text(cert.hasP12 && cert.hasProfile
-                                 ? "已导入 \(cert.slots.count) 张" : "未就绪")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    if let summary = cert.profileSummary {
-                        Text(summary).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Section("应用配置") {
-                    Toggle("签名后自动安装", isOn: $autoInstall)
-                    Text("关掉后签名只存入「项目」，在项目页手动安装或导出。")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Section {
-                    NavigationLink {
-                        StorageView()
-                    } label: {
-                        Label("清理空间", systemImage: "internaldrive")
-                    }
-                }
-                Section("软件设置") {
-                    LabeledContent("版本", value: version)
-                    Button {
-                        Task { await checkUpdate() }
-                    } label: {
-                        HStack {
-                            Text("检查更新")
-                            if checking { Spacer(); ProgressView() }
-                        }
-                    }
-                    .disabled(checking)
-                    if !updateText.isEmpty {
-                        Text(updateText).font(.caption).foregroundStyle(.secondary)
-                    }
-                    ShareLink(item: LogStore.url) {
-                        Label("导出日志", systemImage: "doc.text")
-                    }
-                }
-                Section {
-                    Text("MaasSign 自用签名工具，搭配自己的 IPA 源。证书只存在本机。")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            .navigationTitle("设置")
-            .onAppear { cert.refresh() }
-        }
-    }
-
-    private func checkUpdate() async {
-        checking = true
-        defer { checking = false }
-        let url = URL(string: "https://api.github.com/repos/mrsojn18-spec/tg-ipa-notify/releases?per_page=10")!
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let list = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] ?? []
-            let tags = list.compactMap { $0["tag_name"] as? String }
-                .filter { $0.hasPrefix("maas-sign-v") }
-            let latest = tags.first?.replacingOccurrences(of: "maas-sign-v", with: "") ?? ""
-            if latest.isEmpty {
-                updateText = "没查到版本信息"
-            } else if latest == version {
-                updateText = "已是最新版 v\(version)"
-            } else {
-                updateText = "有新版 v\(latest)（当前 v\(version)），到 GitHub Release 下载"
-            }
-        } catch {
-            updateText = "检查失败：\(error.localizedDescription)"
-        }
-    }
-}
-
-
-struct IdentifiableFile: Identifiable {
-    let url: URL
-    var id: String { url.absoluteString }
-}
-
-/// Import a local IPA, sign it with options, install or store it.
-struct ImportSignView: View {
-    let file: URL
-    @ObservedObject var cert: CertStore
-    @State private var options = SignOptions()
-    @State private var showDylibPicker = false
-    @State private var status = ""
-    @State private var busy = false
-    @StateObject private var installer = Installer()
-    @State private var showInstall = false
-    @AppStorage("auto-install") private var autoInstall = true
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("文件") {
-                    Text(file.lastPathComponent)
-                }
-                Section("签名选项（留空用原值）") {
-                    TextField("自定义名称", text: $options.customName)
-                    TextField("自定义包名 Bundle ID", text: $options.customBundleId)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    TextField("自定义版本号", text: $options.customVersion)
-                        .autocorrectionDisabled()
-                    Toggle("移除扩展（PlugIns/Watch）", isOn: $options.removeExtensions)
-                }
-                Section("注入 dylib") {
-                    ForEach(options.injectionFiles, id: \.path) { file in
-                        Text(file.lastPathComponent)
-                    }
-                    .onDelete { options.injectionFiles.remove(atOffsets: $0) }
-                    Button("添加 dylib 文件") { showDylibPicker = true }
-                    Toggle("同时注入扩展", isOn: $options.injectIntoExtensions)
-                }
-                Section {
-                    Button {
-                        Task { await sign() }
-                    } label: {
-                        HStack {
-                            Spacer()
-                            if busy { ProgressView() }
-                            Text(busy ? "处理中…" : "签名").bold()
-                            Spacer()
-                        }
-                    }
-                    .disabled(busy)
-                    if !status.isEmpty {
-                        Text(status).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .navigationTitle("导入 IPA")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
-                }
-            }
-            .sheet(isPresented: $showInstall) {
-                if let url = installer.installURL {
-                    SafariView(url: url).ignoresSafeArea()
-                }
-            }
-            .sheet(isPresented: $showDylibPicker) {
-                DocumentPicker { urls in
-                    options.injectionFiles.append(contentsOf:
-                        urls.filter { $0.pathExtension.lowercased() == "dylib" })
-                }
-            }
-            .onChange(of: installer.payloadStarted) { started in
-                if started { showInstall = false }
-            }
-            .onChange(of: installer.needsSafari) { needed in
-                if needed { showInstall = true }
-            }
-            .onChange(of: installer.installStatus) { text in
-                if !text.isEmpty { status = text }
-            }
-        }
-    }
-
-    private func sign() async {
-        guard cert.hasP12, cert.hasProfile else {
-            status = "先在「设置 → 签名证书」导入证书"
-            return
-        }
-        busy = true
-        defer { busy = false }
-        do {
-            let signed = try await SigningService().signLocalPack(
-                file: file, cert: cert, options: options) { stage in
-                Task { @MainActor in status = stage.rawValue + "…" }
-            }
-            if autoInstall {
-                try installer.prepare(signed)
-                status = installer.installStatus
-                            } else {
-                status = "已签名，已存入「项目」"
-            }
-        } catch {
-            status = "失败：\(error.localizedDescription)"
-            LogStore.append("导入签名失败 \(file.lastPathComponent)：\(error.localizedDescription)")
-        }
-    }
-}
-
 /// 清理空间: device storage bar, category breakdown, cleanup.
 struct StorageView: View {
     @State private var sizes: [String: Int64] = [:]
