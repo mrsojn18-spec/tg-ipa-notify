@@ -1,5 +1,29 @@
 [
   {
+    "name": "HGhubX",
+    "subtitle": "按需接入第三方插件与站点订阅的纯壳视频客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/HGhubX/icon.webp",
+    "version": "3.10.0",
+    "date": "2026-12-26T16:25:26Z",
+    "size": "7.9 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/zxsos/HGhubX/releases/download/v3.10.0/HGhubX_3.10.0_ios.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/zxsos/HGhubX",
+        ""
+      ]
+    ],
+    "search": "hghubx"
+  },
+  {
     "name": "Recon Bolt Revived",
     "subtitle": "Open-source Valorant companion for iOS",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Recon-Bolt-Revived/icon.webp",
@@ -1139,30 +1163,6 @@
       ]
     ],
     "search": "i短剧"
-  },
-  {
-    "name": "HGhubX",
-    "subtitle": "按需接入第三方插件与站点订阅的纯壳视频客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/HGhubX/icon.webp",
-    "version": "3.9.3",
-    "date": "2026-12-23T01:06:10Z",
-    "size": "7.8 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/zxsos/HGhubX/releases/download/v3.9.3/HGhubX_3.9.3_ios.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/zxsos/HGhubX",
-        ""
-      ]
-    ],
-    "search": "hghubx"
   },
   {
     "name": "RewindBox",
