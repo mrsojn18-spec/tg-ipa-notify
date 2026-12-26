@@ -1,5 +1,29 @@
 [
   {
+    "name": "PiliPlus",
+    "subtitle": "使用Flutter开发的BiliBili第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PiliPlus/icon.webp",
+    "version": "2.2.2-pre",
+    "date": "2026-12-26T10:43:06Z",
+    "size": "24.0 MB",
+    "min_os": "14.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre/PiliPlus_ios_2.2.2%2B5717.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/bggRGjQaUbCoE/PiliPlus",
+        ""
+      ]
+    ],
+    "search": "piliplus"
+  },
+  {
     "name": "APP",
     "subtitle": "iOS 应用下载与签名工具",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
@@ -2837,30 +2861,6 @@
       ]
     ],
     "search": "doer"
-  },
-  {
-    "name": "PiliPlus",
-    "subtitle": "使用Flutter开发的BiliBili第三方客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PiliPlus/icon.webp",
-    "version": "2.2.1",
-    "date": "2026-11-14T08:11:53Z",
-    "size": "23.9 MB",
-    "min_os": "14.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/bggRGjQaUbCoE/PiliPlus",
-        ""
-      ]
-    ],
-    "search": "piliplus"
   },
   {
     "name": "Cloudn",
