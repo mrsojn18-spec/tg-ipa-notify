@@ -71,6 +71,8 @@ struct AppDetailView: View {
     @ObservedObject var cert: CertStore
     @State private var status = ""
     @State private var busy = false
+    @StateObject private var installer = Installer()
+    @State private var showInstall = false
 
     var body: some View {
         List {
@@ -117,6 +119,12 @@ struct AppDetailView: View {
         }
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showInstall) {
+            if let url = installer.installURL {
+                InstallWebView(url: url)
+                    .ignoresSafeArea()
+            }
+        }
     }
 
     private func downloadAndSign() async {
@@ -124,18 +132,16 @@ struct AppDetailView: View {
             status = "先在右上角导入证书（p12 + 描述文件）"
             return
         }
-        guard let url = app.downloadURL else { return }
         busy = true
         defer { busy = false }
         do {
-            status = "下载中…"
-            let (tmp, _) = try await URLSession.shared.download(from: url)
-            let dest = FileManager.default.temporaryDirectory
-                .appendingPathComponent("\(app.name)-\(app.version).ipa")
-            try? FileManager.default.removeItem(at: dest)
-            try FileManager.default.moveItem(at: tmp, to: dest)
-            status = "下载完成，签名引擎接入中（下一步）"
-            // TODO(step2): zsign sign dest with cert, serve OTA manifest, open itms-services link
+            let signed = try await SigningService().downloadSignPack(
+                app: app, cert: cert) { stage in
+                Task { @MainActor in status = stage.rawValue + "…" }
+            }
+            try installer.prepare(signed)
+            status = "已签名，唤起安装；装完回桌面看图标"
+            showInstall = true
         } catch {
             status = "失败：\(error.localizedDescription)"
         }
