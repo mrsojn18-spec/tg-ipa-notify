@@ -1,5 +1,29 @@
 [
   {
+    "name": "Madeira",
+    "subtitle": "Windows PC games on your iPhone",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
+    "version": "0.3.13",
+    "date": "2026-12-26T06:40:43Z",
+    "size": "415.2 MB",
+    "min_os": "17.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/willfaust/Madeira/releases/download/v0.3.13/Madeira-0.3.13.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/willfaust/Madeira",
+        ""
+      ]
+    ],
+    "search": "madeira"
+  },
+  {
     "name": "Open Screen Sharing",
     "subtitle": "Remote desktop client optimized for Mac screen sharing",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/OpenScreenSharing/icon.webp",
@@ -509,30 +533,6 @@
       ]
     ],
     "search": "miniwatts"
-  },
-  {
-    "name": "Madeira",
-    "subtitle": "Windows PC games on your iPhone",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
-    "version": "0.3.6",
-    "date": "2026-12-24T23:35:44Z",
-    "size": "406.9 MB",
-    "min_os": "17.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/willfaust/Madeira/releases/download/v0.3.6/Madeira-0.3.6.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/willfaust/Madeira",
-        ""
-      ]
-    ],
-    "search": "madeira"
   },
   {
     "name": "RyukSign",
