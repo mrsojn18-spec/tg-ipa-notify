@@ -272,38 +272,15 @@ struct CertDetailView: View {
         if let serialData = SecCertificateCopySerialNumberData(certificate, nil) as Data? {
             serial = serialData.map { String(format: "%02X", $0) }.joined()
         }
-        let keys = [
-            kSecOIDX509V1SubjectName, kSecOIDX509V1IssuerName,
-            kSecOIDX509V1ValidityNotBefore, kSecOIDX509V1ValidityNotAfter,
-        ] as CFArray
-        if let values = SecCertificateCopyValues(certificate, keys, nil)
-            as? [String: Any] {
-            subject = Self.nameFields(values[kSecOIDX509V1SubjectName as String])
-            issuer = Self.nameFields(values[kSecOIDX509V1IssuerName as String])["CN"] ?? ""
-            notBefore = Self.dateValue(values[kSecOIDX509V1ValidityNotBefore as String])
-            notAfter = Self.dateValue(values[kSecOIDX509V1ValidityNotAfter as String])
-        }
+        let parsed = CertDER.parse(certData)
+        subject = parsed.subject
+        issuer = parsed.issuer["CN"] ?? ""
+        notBefore = parsed.notBefore
+        notAfter = parsed.notAfter
         if subject["CN"] == nil {
             subject["CN"] = SecCertificateCopySubjectSummary(certificate) as String?
         }
         checkRevocation(certificate)
-    }
-    private static func nameFields(_ value: Any?) -> [String: String] {
-        guard let dict = value as? [String: Any],
-              let entries = dict[kSecPropertyKeyValue as String] as? [[String: Any]]
-        else { return [:] }
-        var result: [String: String] = [:]
-        for entry in entries {
-            if let label = entry[kSecPropertyKeyLabel as String] as? String,
-               let field = entry[kSecPropertyKeyValue as String] as? String {
-                result[label] = field
-            }
-        }
-        return result
-    }
-    private static func dateValue(_ value: Any?) -> Date? {
-        guard let dict = value as? [String: Any] else { return nil }
-        return dict[kSecPropertyKeyValue as String] as? Date
     }
     private func checkRevocation(_ certificate: SecCertificate) {
         DispatchQueue.global(qos: .utility).async {
@@ -614,5 +591,88 @@ struct SignedInfoView: View {
            let certificate = SecCertificateCreateWithData(nil, first as CFData) {
             certName = SecCertificateCopySubjectSummary(certificate) as String? ?? ""
         }
+    }
+}
+
+
+/// Minimal X.509 DER parser (SecCertificateCopyValues is macOS-only).
+enum CertDER {
+    struct Node { let tag: UInt8; let content: [UInt8]; let children: [Node] }
+    static func parse(_ data: Data) -> (subject: [String: String],
+        issuer: [String: String], notBefore: Date?, notAfter: Date?) {
+        let bytes = [UInt8](data)
+        guard let root = readNode(bytes, at: 0).node,
+              let tbs = root.children.first else { return ([:], [:], nil, nil) }
+        var fields = tbs.children
+        if fields.first?.tag == 0xA0 { fields.removeFirst() }
+        // serial, sigAlg, issuer, validity, subject
+        guard fields.count >= 5 else { return ([:], [:], nil, nil) }
+        let validity = fields[3].children
+        return (nameFields(fields[4]), nameFields(fields[2]),
+                validity.count > 0 ? date(validity[0]) : nil,
+                validity.count > 1 ? date(validity[1]) : nil)
+    }
+    private static func nameFields(_ name: Node) -> [String: String] {
+        let labels = ["2.5.4.3": "CN", "2.5.4.10": "O", "2.5.4.11": "OU",
+                      "2.5.4.6": "C", "0.9.2342.19200300.100.1.1": "UID"]
+        var result: [String: String] = [:]
+        for rdn in name.children {
+            for pair in rdn.children where pair.children.count == 2 {
+                let oid = oidString(pair.children[0].content)
+                if let label = labels[oid] {
+                    result[label] = String(bytes: pair.children[1].content,
+                                           encoding: .utf8) ?? ""
+                }
+            }
+        }
+        return result
+    }
+    private static func oidString(_ content: [UInt8]) -> String {
+        guard let first = content.first else { return "" }
+        var parts = [Int(first / 40), Int(first % 40)]
+        var value = 0
+        for byte in content.dropFirst() {
+            value = (value << 7) | Int(byte & 0x7F)
+            if byte & 0x80 == 0 { parts.append(value); value = 0 }
+        }
+        return parts.map(String.init).joined(separator: ".")
+    }
+    private static func date(_ node: Node) -> Date? {
+        let text = String(bytes: node.content, encoding: .ascii) ?? ""
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = node.tag == 0x17
+            ? "yyMMddHHmmss'Z'" : "yyyyMMddHHmmss'Z'"
+        return formatter.date(from: text)
+    }
+    private static func readNode(_ bytes: [UInt8], at start: Int)
+        -> (node: Node?, next: Int) {
+        guard start + 2 <= bytes.count else { return (nil, start) }
+        let tag = bytes[start]
+        var index = start + 1
+        var length = Int(bytes[index]); index += 1
+        if length & 0x80 != 0 {
+            let count = length & 0x7F
+            length = 0
+            for _ in 0..<count {
+                guard index < bytes.count else { return (nil, start) }
+                length = (length << 8) | Int(bytes[index]); index += 1
+            }
+        }
+        guard index + length <= bytes.count else { return (nil, start) }
+        let content = Array(bytes[index..<(index + length)])
+        var children: [Node] = []
+        if tag & 0x20 != 0 {
+            var offset = 0
+            while offset < content.count {
+                let (child, next) = readNode(content, at: offset)
+                guard let child, next > offset else { break }
+                children.append(child)
+                offset = next
+            }
+        }
+        return (Node(tag: tag, content: content, children: children),
+                index + length)
     }
 }
