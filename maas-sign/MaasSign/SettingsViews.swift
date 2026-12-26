@@ -1,0 +1,496 @@
+import SwiftUI
+import UIKit
+import ZIPFoundation
+
+enum AccentColor {
+    static func color(_ name: String) -> Color {
+        switch name {
+        case "blue": return .blue
+        case "green": return .green
+        case "purple": return .purple
+        case "orange": return .orange
+        default: return .red
+        }
+    }
+}
+
+/// 设置 main page, card rows like the reference.
+struct SettingsView: View {
+    @ObservedObject var cert: CertStore
+    @State private var copied = ""
+
+    private var version: String {
+        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+    private var deviceUDID: String {
+        guard let data = try? Data(contentsOf: cert.profileURL),
+              let text = String(data: data, encoding: .isoLatin1),
+              let start = text.range(of: "<?xml"),
+              let end = text.range(of: "</plist>"),
+              let plistData = String(text[start.lowerBound..<end.upperBound])
+                .data(using: .isoLatin1),
+              let plist = try? PropertyListSerialization.propertyList(
+                from: plistData, options: [], format: nil) as? [String: Any],
+              let devices = plist["ProvisionedDevices"] as? [String],
+              let first = devices.first else {
+            return "描述文件里没有设备（企业证书或未导入）"
+        }
+        return first
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) {
+                    card(icon: "iphone", title: "当前设备 UDID",
+                         subtitle: deviceUDID) {
+                        Button {
+                            UIPasteboard.general.string = deviceUDID
+                            copied = "已复制 UDID"
+                        } label: { Image(systemName: "doc.on.doc") }
+                    }
+                    NavigationLink { CertView(cert: cert) } label: {
+                        cardLabel(icon: "key.fill", title: "签名证书",
+                                  subtitle: cert.hasP12 && cert.hasProfile
+                                    ? "已导入 \(cert.slots.count) 张" : "未就绪",
+                                  trailing: "checkmark.circle.fill")
+                    }
+                    card(icon: "bolt.fill", title: "注入引擎",
+                         subtitle: "Zsign 签名 / 注入引擎") {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.red)
+                    }
+                    NavigationLink { ThemeView() } label: {
+                        cardLabel(icon: "paintpalette", title: "软件主题",
+                                  subtitle: "强调色", trailing: "chevron.right")
+                    }
+                    NavigationLink { AppConfigView() } label: {
+                        cardLabel(icon: "gearshape", title: "应用配置",
+                                  subtitle: "签名、安装与分享导入默认行为",
+                                  trailing: "chevron.right")
+                    }
+                    NavigationLink { FeedbackView() } label: {
+                        cardLabel(icon: "envelope.fill", title: "工单反馈",
+                                  subtitle: "导出日志，排查问题用",
+                                  trailing: "chevron.right")
+                    }
+                    NavigationLink { SoftwareSettingsView(cert: cert) } label: {
+                        cardLabel(icon: "exclamationmark.circle", title: "软件设置",
+                                  subtitle: "更新、导航栏、备份、存储、日志和关于",
+                                  trailing: "chevron.right")
+                    }
+                    if !copied.isEmpty {
+                        Text(copied).font(.caption).foregroundStyle(.secondary)
+                    }
+                    VStack(spacing: 4) {
+                        Text("Version: \(version)")
+                        Text("MaasSign 自用签名工具，搭配自己的 IPA 源")
+                        Text("证书和密码只存在本机")
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
+                    .padding(.top, 8)
+                }
+                .padding()
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("设置")
+            .onAppear { cert.refresh() }
+        }
+    }
+
+    private func card<Trailing: View>(
+        icon: String, title: String, subtitle: String,
+        @ViewBuilder trailing: () -> Trailing) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon).font(.title2).foregroundStyle(.red)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.headline).foregroundStyle(.primary)
+                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            Spacer()
+            trailing()
+        }
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+    }
+    private func cardLabel(icon: String, title: String, subtitle: String,
+                           trailing: String) -> some View {
+        card(icon: icon, title: title, subtitle: subtitle) {
+            Image(systemName: trailing)
+                .foregroundStyle(trailing.hasPrefix("checkmark") ? .red : .secondary)
+        }
+    }
+}
+
+struct ThemeView: View {
+    @AppStorage("accent") private var accent = "red"
+    private let choices: [(String, String, Color)] = [
+        ("red", "红色", .red), ("blue", "蓝色", .blue),
+        ("green", "绿色", .green), ("purple", "紫色", .purple),
+        ("orange", "橙色", .orange),
+    ]
+    var body: some View {
+        List(choices, id: \.0) { choice in
+            Button { accent = choice.0 } label: {
+                HStack {
+                    Circle().fill(choice.2).frame(width: 24, height: 24)
+                    Text(choice.1).foregroundStyle(.primary)
+                    Spacer()
+                    if accent == choice.0 {
+                        Image(systemName: "checkmark").foregroundStyle(.blue)
+                    }
+                }
+            }
+        }
+        .navigationTitle("软件主题")
+    }
+}
+
+struct AppConfigView: View {
+    @AppStorage("auto-install") private var autoInstall = true
+    @AppStorage("default-remove-extensions") private var removeExtensions = false
+    @AppStorage("default-inject-extensions") private var injectExtensions = false
+    var body: some View {
+        Form {
+            Toggle("签名后自动安装", isOn: $autoInstall)
+            Toggle("默认移除扩展", isOn: $removeExtensions)
+            Toggle("注入时默认同时注入扩展", isOn: $injectExtensions)
+            Text("关掉自动安装后签名只存入已签名列表，手动安装或导出。")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .navigationTitle("应用配置")
+    }
+}
+
+struct FeedbackView: View {
+    var body: some View {
+        Form {
+            Section {
+                Text("自用版没有工单系统。遇到问题导出日志发给 Muse 排查。")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                ShareLink(item: LogStore.url) {
+                    Label("导出日志", systemImage: "doc.text")
+                }
+            }
+        }
+        .navigationTitle("工单反馈")
+    }
+}
+
+/// 软件设置 subpage.
+struct SoftwareSettingsView: View {
+    @ObservedObject var cert: CertStore
+    @State private var updateText = ""
+    @State private var checking = false
+    @AppStorage("default-tab") private var defaultTab = 0
+
+    var body: some View {
+        List {
+            Section {
+                Button {
+                    Task { await checkUpdate() }
+                } label: {
+                    settingRow("arrow.triangle.2.circlepath", "检查更新",
+                               "手动检查 MaasSign 新版本")
+                }
+                .disabled(checking)
+                if checking { ProgressView() }
+                if !updateText.isEmpty {
+                    Text(updateText).font(.caption).foregroundStyle(.secondary)
+                }
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                } label: {
+                    settingRow("globe", "语言配置",
+                               "在系统设置里调整语言与地区")
+                }
+                Picker(selection: $defaultTab) {
+                    Text("应用源").tag(0)
+                    Text("应用").tag(1)
+                    Text("文件").tag(2)
+                    Text("下载").tag(3)
+                    Text("设置").tag(4)
+                } label: {
+                    settingRow("menubar.rectangle", "导航栏调整",
+                               "默认启动页")
+                }
+                NavigationLink { BackupView() } label: {
+                    settingRow("externaldrive", "备份与还原",
+                               "工作区与文件的本地备份（不含证书）")
+                }
+                NavigationLink { StorageView() } label: {
+                    settingRow("internaldrive", "存储空间",
+                               "分析本软件文件、缓存与占用")
+                }
+            }
+            Section {
+                Link(destination: URL(string: "https://ipa-latest.pages.dev")!) {
+                    settingRow("globe", "软件官网", "自己的 IPA 源网页")
+                }
+                NavigationLink { URLSchemeView() } label: {
+                    settingRow("link", "URL Scheme",
+                               "通过 maassign:// 调用 MaasSign 说明")
+                }
+                NavigationLink { LogView() } label: {
+                    settingRow("list.bullet", "日志", "查看实时操作记录")
+                }
+                NavigationLink { GitHubTokenView() } label: {
+                    settingRow("key", "GitHub 令牌",
+                               "提高 GitHub API 速率上限")
+                }
+                NavigationLink {
+                    TextPageView(title: "服务协议", text: Self.agreement)
+                } label: {
+                    settingRow("doc.text.fill", "服务协议", "使用本应用前请阅读")
+                }
+                NavigationLink {
+                    TextPageView(title: "隐私政策", text: Self.privacy)
+                } label: {
+                    settingRow("lock.shield.fill", "隐私政策",
+                               "我们如何收集与使用数据")
+                }
+                NavigationLink {
+                    TextPageView(title: "开源许可证", text: Self.licenses)
+                } label: {
+                    settingRow("doc.on.doc", "开源许可证",
+                               "第三方组件及其许可证")
+                }
+            }
+        }
+        .navigationTitle("软件设置")
+    }
+    private func settingRow(_ icon: String, _ title: String,
+                            _ subtitle: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).foregroundStyle(.red).frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(.primary)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+    private func checkUpdate() async {
+        checking = true
+        defer { checking = false }
+        let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"]
+            as? String ?? "0"
+        var request = URLRequest(url: URL(string:
+            "https://api.github.com/repos/mrsojn18-spec/tg-ipa-notify/releases?per_page=20")!)
+        if let token = GitHubToken.load(), !token.isEmpty {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        do {
+            let (data, _) = try await URLSession.shared.data(for: request)
+            let releases = try JSONSerialization.jsonObject(with: data)
+                as? [[String: Any]] ?? []
+            let tags = releases.compactMap { $0["tag_name"] as? String }
+                .filter { $0.hasPrefix("maas-sign-v") }
+                .map { String($0.dropFirst("maas-sign-v".count)) }
+            if let latest = tags.max(by: {
+                $0.compare($1, options: .numeric) == .orderedAscending
+            }) {
+                updateText = latest.compare(current, options: .numeric)
+                    == .orderedDescending
+                    ? "有新版本 v\(latest)（当前 v\(current)）"
+                    : "已是最新 v\(current)"
+            } else {
+                updateText = "没查到版本信息"
+            }
+        } catch {
+            updateText = "检查失败：\(error.localizedDescription)"
+        }
+    }
+    static let agreement = """
+    MaasSign 是自用签名工具，只用于给自己有权使用的 App 签名安装。
+    签名证书由使用者自行提供并保管，证书失效、被吊销或账号受限的后果由使用者承担。
+    本应用不提供任何 App 内容，源里的 App 来自各自作者的公开仓库。
+    """
+    static let privacy = """
+    MaasSign 不收集、不上传任何个人数据。
+    证书文件只存在本机沙盒，p12 密码只存在本机钥匙串。
+    网络请求只有：读取自己的 IPA 源、下载你选择的 IPA、检查更新、证书 OCSP 吊销检测。
+    """
+    static let licenses = """
+    Zsign (khcrysalis/Zsign-Package) — MIT License
+    ZIPFoundation (weichsel/ZIPFoundation) — MIT License
+
+    MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, subject to including the copyright notice and this permission notice in all copies.
+    """
+}
+
+struct TextPageView: View {
+    let title: String
+    let text: String
+    var body: some View {
+        ScrollView {
+            Text(text).frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .navigationTitle(title)
+    }
+}
+
+struct URLSchemeView: View {
+    @State private var copied = ""
+    var body: some View {
+        Form {
+            Section {
+                Text("其他 App 或快捷指令可用 maassign:// 打开 MaasSign。")
+                Button("复制 maassign://") {
+                    UIPasteboard.general.string = "maassign://"
+                    copied = "已复制"
+                }
+                if !copied.isEmpty {
+                    Text(copied).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .navigationTitle("URL Scheme")
+    }
+}
+
+struct LogView: View {
+    @State private var text = ""
+    var body: some View {
+        ScrollView {
+            Text(text.isEmpty ? "暂无日志" : text)
+                .font(.caption.monospaced())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .navigationTitle("日志")
+        .toolbar {
+            ShareLink(item: LogStore.url) {
+                Image(systemName: "square.and.arrow.up")
+            }
+        }
+        .onAppear {
+            text = (try? String(contentsOf: LogStore.url, encoding: .utf8)) ?? ""
+        }
+    }
+}
+
+enum GitHubToken {
+    static func save(_ token: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: "github-token",
+        ]
+        SecItemDelete(query as CFDictionary)
+        var add = query
+        add[kSecValueData as String] = Data(token.utf8)
+        SecItemAdd(add as CFDictionary, nil)
+    }
+    static func load() -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: "github-token",
+            kSecReturnData as String: true,
+        ]
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+              let data = item as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+}
+
+struct GitHubTokenView: View {
+    @State private var token = ""
+    @State private var saved = false
+    var body: some View {
+        Form {
+            Section {
+                SecureField("GitHub Token（存钥匙串）", text: $token)
+                Button("保存") {
+                    GitHubToken.save(token)
+                    saved = true
+                }
+                if saved {
+                    Text("已保存，检查更新时会带上。")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Text("不填也能用，只是 GitHub API 匿名限额低。令牌只存在本机钥匙串。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("GitHub 令牌")
+        .onAppear { saved = GitHubToken.load() != nil }
+    }
+}
+
+struct BackupView: View {
+    @State private var message = ""
+    @State private var importing = false
+    @State private var backupURL: URL?
+
+    var body: some View {
+        Form {
+            Section {
+                Button("导出备份") { exportBackup() }
+                if let backupURL {
+                    ShareLink(item: backupURL) {
+                        Label("分享备份文件", systemImage: "square.and.arrow.up")
+                    }
+                }
+                Button("导入备份还原") { importing = true }
+                if !message.isEmpty {
+                    Text(message).font(.caption).foregroundStyle(.secondary)
+                }
+                Text("备份包含工作区、导入文件、已签名包和下载文件，不含证书和密码。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("备份与还原")
+        .sheet(isPresented: $importing) {
+            DocumentPicker { urls in
+                if let url = urls.first { restore(url) }
+            }
+        }
+    }
+    private func exportBackup() {
+        let dest = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MaasSign-backup.zip")
+        try? FileManager.default.removeItem(at: dest)
+        do {
+            let archive = try Archive(url: dest, accessMode: .create)
+            for dir in [FileStore.input, FileStore.output,
+                        FileStore.projects, FileStore.downloads] {
+                let base = dir.deletingLastPathComponent()
+                if let enumerator = FileManager.default.enumerator(
+                    at: dir, includingPropertiesForKeys: [.isRegularFileKey]) {
+                    for case let file as URL in enumerator {
+                        let isFile = (try? file.resourceValues(
+                            forKeys: [.isRegularFileKey]))?.isRegularFile ?? false
+                        guard isFile else { continue }
+                        let relative = String(file.path.dropFirst(base.path.count + 1))
+                        try archive.addEntry(with: relative, fileURL: file)
+                    }
+                }
+            }
+            backupURL = dest
+            message = "备份已生成，点分享保存"
+        } catch {
+            message = "备份失败：\(error.localizedDescription)"
+        }
+    }
+    private func restore(_ url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let docs = FileManager.default.urls(
+                for: .documentDirectory, in: .userDomainMask)[0]
+            try FileManager.default.unzipItem(at: url, to: docs, skipCRC32: true)
+            SignedLibrary.shared.load()
+            message = "还原完成"
+        } catch {
+            message = "还原失败：\(error.localizedDescription)"
+        }
+    }
+}
