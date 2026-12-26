@@ -3,12 +3,23 @@ options:
   bundleIdPrefix: com.maas
   deploymentTarget:
     iOS: "17.0"
+packages:
+  Zsign:
+    url: https://github.com/khcrysalis/Zsign-Package
+    branch: package
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: 0.9.19
 targets:
   MaasSign:
     type: application
     platform: iOS
     sources:
       - MaasSign
+    dependencies:
+      - package: Zsign
+        product: Zsign
+      - package: ZIPFoundation
     info:
       path: MaasSign/Info.plist
       properties:
@@ -21,7 +32,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.maas.sign
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "0.2.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
