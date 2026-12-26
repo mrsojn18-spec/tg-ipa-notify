@@ -86,8 +86,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.maas.sign
-        MARKETING_VERSION: "0.9.3"
-        CURRENT_PROJECT_VERSION: "22"
+        MARKETING_VERSION: "0.9.4"
+        CURRENT_PROJECT_VERSION: "23"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGNING_ALLOWED: "NO"
