@@ -184,13 +184,19 @@ struct CertView: View {
                 }
             }
             .fileImporter(isPresented: $importing,
-                          allowedContentTypes: [.data],
+                          allowedContentTypes: [.data, .item],
                           allowsMultipleSelection: true) { result in
-                if case .success(let urls) = result {
+                switch result {
+                case .success(let urls):
+                    var ok = 0
                     for url in urls {
-                        do { try cert.importFile(url) }
-                        catch { message = "导入失败：\(error.localizedDescription)" }
+                        do { try cert.importFile(url); ok += 1 }
+                        catch { message = "导入失败 \(url.lastPathComponent)：\(error.localizedDescription)" }
                     }
+                    if ok > 0 { message = "已导入 \(ok) 个文件" }
+                    cert.refresh()
+                case .failure(let error):
+                    message = "选择失败：\(error.localizedDescription)"
                 }
             }
         }

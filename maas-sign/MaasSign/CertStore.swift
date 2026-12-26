@@ -30,10 +30,8 @@ final class CertStore: ObservableObject {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let ext = url.pathExtension.lowercased()
         let dest = ext == "p12" ? p12URL : profileURL
-        if FileManager.default.fileExists(atPath: dest.path) {
-            try FileManager.default.removeItem(at: dest)
-        }
-        try FileManager.default.copyItem(at: url, to: dest)
+        let data = try Data(contentsOf: url)
+        try data.write(to: dest, options: .atomic)
         refresh()
     }
 
