@@ -34,7 +34,8 @@ struct ContentView: View {
     @StateObject private var store = SourceStore()
     @StateObject private var cert = CertStore()
     @State private var query = ""
-    @State private var tab = 0
+    @AppStorage("default-tab") private var tab = 0
+    @AppStorage("accent") private var accent = "red"
     @State private var appSegment = 0
 
     var body: some View {
@@ -55,6 +56,7 @@ struct ContentView: View {
                 .tabItem { Label("设置", systemImage: "gearshape") }
                 .tag(4)
         }
+        .tint(AccentColor.color(accent))
     }
 
     private var filtered: [SourceApp] {
@@ -276,6 +278,9 @@ struct CertView: View {
                         LabeledContent("描述文件信息", value: summary)
                     }
                     Button("导入 p12 / 描述文件") { importing = true }
+                    if cert.hasProfile {
+                        NavigationLink("证书详情") { CertDetailView(cert: cert) }
+                    }
                 }
                 Section("p12 密码") {
                     SecureField(cert.passwordSaved ? "已保存，重新输入可更换" : "密码（存钥匙串）",
