@@ -1,5 +1,24 @@
 [
   {
+    "name": "IPCCWatch",
+    "subtitle": "IPCCWatch5.2.2.ipa",
+    "icon": "",
+    "version": "2.2",
+    "date": "2026-12-26T11:22:02+00:00",
+    "size": "4.4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6888",
+        ""
+      ]
+    ],
+    "search": "ipccwatch5.2.2.ipa"
+  },
+  {
     "name": "小红书",
     "subtitle": "小红书_9.61_红薯液态1.9_秋名山.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/ed/d6/8bedd67e-7aa5-1b70-74ef-248d0a9d8e44/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
@@ -189,25 +208,6 @@
       ]
     ],
     "search": "orca-ios-v0.2.0-unsigned.ipa"
-  },
-  {
-    "name": "IPCCWatch",
-    "subtitle": "IPCCWatch5.2.0.ipa",
-    "icon": "",
-    "version": "2.0",
-    "date": "2026-12-25T05:54:58+00:00",
-    "size": "4.4 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6869",
-        ""
-      ]
-    ],
-    "search": "ipccwatch5.2.0.ipa"
   },
   {
     "name": "X Twitter",
