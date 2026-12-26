@@ -18,6 +18,7 @@ enum AccentColor {
 /// 设置 main page, card rows like the reference.
 struct SettingsView: View {
     @ObservedObject var cert: CertStore
+    @AppStorage("accent") private var accent = "red"
     @State private var copied = ""
 
     private var version: String {
@@ -61,7 +62,7 @@ struct SettingsView: View {
                     card(icon: "bolt.fill", title: "注入引擎",
                          subtitle: "Zsign 签名 / 注入引擎") {
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(.red)
+                            .foregroundStyle(AccentColor.color(accent))
                     }
                     NavigationLink { ThemeView() } label: {
                         cardLabel(icon: "paintpalette", title: "软件主题",
@@ -97,6 +98,7 @@ struct SettingsView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("设置")
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear { cert.refresh() }
         }
     }
@@ -105,11 +107,11 @@ struct SettingsView: View {
         icon: String, title: String, subtitle: String,
         @ViewBuilder trailing: () -> Trailing) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: icon).font(.title2).foregroundStyle(.red)
+            Image(systemName: icon).font(.title2).foregroundStyle(AccentColor.color(accent))
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline).foregroundStyle(.primary)
-                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                Text(title).font(.title3.bold()).foregroundStyle(.primary)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             Spacer()
@@ -123,7 +125,7 @@ struct SettingsView: View {
                            trailing: String) -> some View {
         card(icon: icon, title: title, subtitle: subtitle) {
             Image(systemName: trailing)
-                .foregroundStyle(trailing.hasPrefix("checkmark") ? .red : .secondary)
+                .foregroundStyle(trailing.hasPrefix("checkmark") ? AccentColor.color(accent) : .secondary)
         }
     }
 }
@@ -149,6 +151,7 @@ struct ThemeView: View {
             }
         }
         .navigationTitle("软件主题")
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -165,6 +168,7 @@ struct AppConfigView: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         .navigationTitle("应用配置")
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -180,14 +184,21 @@ struct FeedbackView: View {
             }
         }
         .navigationTitle("工单反馈")
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 /// 软件设置 subpage.
 struct SoftwareSettingsView: View {
     @ObservedObject var cert: CertStore
+    @AppStorage("accent") private var accent = "red"
     @State private var updateText = ""
     @State private var checking = false
+    @State private var newVersion = ""
+    @State private var newAssetURL: URL?
+    @State private var showUpdateAlert = false
+    @State private var updating = false
+    @StateObject private var installer = Installer()
     @AppStorage("default-tab") private var defaultTab = 0
 
     var body: some View {
@@ -212,15 +223,9 @@ struct SoftwareSettingsView: View {
                     settingRow("globe", "语言配置",
                                "在系统设置里调整语言与地区")
                 }
-                Picker(selection: $defaultTab) {
-                    Text("应用源").tag(0)
-                    Text("应用").tag(1)
-                    Text("文件").tag(2)
-                    Text("下载").tag(3)
-                    Text("设置").tag(4)
-                } label: {
+                NavigationLink { TabOrderView() } label: {
                     settingRow("menubar.rectangle", "导航栏调整",
-                               "默认启动页")
+                               "拖动调整底部 5 个标签顺序")
                 }
                 NavigationLink { BackupView() } label: {
                     settingRow("externaldrive", "备份与还原",
@@ -266,14 +271,56 @@ struct SoftwareSettingsView: View {
             }
         }
         .navigationTitle("软件设置")
+            .navigationBarTitleDisplayMode(.inline)
+        .alert("发现新版本 v\(newVersion)", isPresented: $showUpdateAlert) {
+            Button("取消", role: .cancel) {}
+            Button("更新") { Task { await performUpdate() } }
+        } message: {
+            Text("下载后自动用当前证书签名安装，装完自动删除安装包。")
+        }
+        .sheet(isPresented: $installer.needsSafari) {
+            if let url = installer.installURL { SafariView(url: url) }
+        }
+    }
+    private func performUpdate() async {
+        guard let assetURL = newAssetURL, !updating else {
+            updateText = "没拿到更新包地址"
+            return
+        }
+        updating = true
+        defer { updating = false }
+        do {
+            updateText = "正在下载 v\(newVersion)…"
+            let (tmp, _) = try await URLSession.shared.download(from: assetURL)
+            let downloaded = FileManager.default.temporaryDirectory
+                .appendingPathComponent("MaasSign-update.ipa")
+            try? FileManager.default.removeItem(at: downloaded)
+            try FileManager.default.moveItem(at: tmp, to: downloaded)
+            updateText = "正在签名…"
+            let signed = try await SigningService().signLocalPack(
+                file: downloaded, cert: cert) { _ in }
+            installer.onFinish = {
+                try? FileManager.default.removeItem(at: downloaded)
+                try? FileManager.default.removeItem(at: signed.ipaURL)
+                if let record = SignedLibrary.shared.records.first(where: {
+                    $0.bundleId == signed.bundleId && $0.version == signed.version
+                }) {
+                    SignedLibrary.shared.delete(record)
+                }
+            }
+            try installer.prepare(signed)
+            updateText = "已唤起安装，装完自动删除安装包"
+        } catch {
+            updateText = "更新失败：\(error.localizedDescription)"
+        }
     }
     private func settingRow(_ icon: String, _ title: String,
                             _ subtitle: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).foregroundStyle(.red).frame(width: 28)
+            Image(systemName: icon).foregroundStyle(AccentColor.color(accent)).frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(.primary)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(title).font(.headline).foregroundStyle(.primary)
+                Text(subtitle).font(.caption2).foregroundStyle(.secondary)
             }
         }
     }
@@ -294,13 +341,27 @@ struct SoftwareSettingsView: View {
             let tags = releases.compactMap { $0["tag_name"] as? String }
                 .filter { $0.hasPrefix("maas-sign-v") }
                 .map { String($0.dropFirst("maas-sign-v".count)) }
+            if let latestTag = tags.max(by: {
+                $0.compare($1, options: .numeric) == .orderedAscending
+            }), let release = releases.first(where: {
+                ($0["tag_name"] as? String) == "maas-sign-v\(latestTag)"
+            }), let assets = release["assets"] as? [[String: Any]],
+               let asset = assets.first(where: {
+                   ($0["name"] as? String)?.hasSuffix(".ipa") == true
+               }), let urlText = asset["browser_download_url"] as? String {
+                newAssetURL = URL(string: urlText)
+            }
             if let latest = tags.max(by: {
                 $0.compare($1, options: .numeric) == .orderedAscending
             }) {
-                updateText = latest.compare(current, options: .numeric)
-                    == .orderedDescending
-                    ? "有新版本 v\(latest)（当前 v\(current)）"
-                    : "已是最新 v\(current)"
+                if latest.compare(current, options: .numeric)
+                    == .orderedDescending {
+                    newVersion = latest
+                    updateText = "有新版本 v\(latest)（当前 v\(current)）"
+                    showUpdateAlert = true
+                } else {
+                    updateText = "已是最新 v\(current)"
+                }
             } else {
                 updateText = "没查到版本信息"
             }
@@ -335,6 +396,7 @@ struct TextPageView: View {
                 .padding()
         }
         .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -354,6 +416,7 @@ struct URLSchemeView: View {
             }
         }
         .navigationTitle("URL Scheme")
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -367,6 +430,7 @@ struct LogView: View {
                 .padding()
         }
         .navigationTitle("日志")
+            .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ShareLink(item: LogStore.url) {
                 Image(systemName: "square.and.arrow.up")
@@ -422,6 +486,7 @@ struct GitHubTokenView: View {
             }
         }
         .navigationTitle("GitHub 令牌")
+            .navigationBarTitleDisplayMode(.inline)
         .onAppear { saved = GitHubToken.load() != nil }
     }
 }
@@ -449,6 +514,7 @@ struct BackupView: View {
             }
         }
         .navigationTitle("备份与还原")
+            .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $importing) {
             DocumentPicker { urls in
                 if let url = urls.first { restore(url) }
@@ -492,6 +558,34 @@ struct BackupView: View {
             message = "还原完成"
         } catch {
             message = "还原失败：\(error.localizedDescription)"
+        }
+    }
+}
+
+
+/// 导航栏调整: drag to reorder bottom tabs.
+struct TabOrderView: View {
+    @AppStorage("tab-order") private var tabOrder = "0,1,2,3,4"
+    @State private var order: [Int] = []
+    private let names = ["应用源", "应用", "文件", "下载", "设置"]
+    private let icons = ["bag", "square.grid.2x2", "folder",
+                         "arrow.down.circle", "gearshape"]
+    var body: some View {
+        List {
+            ForEach(order, id: \.self) { id in
+                Label(names[id], systemImage: icons[id])
+            }
+            .onMove { from, to in
+                order.move(fromOffsets: from, toOffset: to)
+                tabOrder = order.map(String.init).joined(separator: ",")
+            }
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("导航栏调整")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            order = tabOrder.split(separator: ",").compactMap { Int($0) }
+            if order.count != 5 { order = [0, 1, 2, 3, 4] }
         }
     }
 }
