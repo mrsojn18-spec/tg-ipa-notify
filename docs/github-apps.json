@@ -1,5 +1,29 @@
 [
   {
+    "name": "APP",
+    "subtitle": "iOS 应用下载与签名工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
+    "version": "3.3.3",
+    "date": "2026-12-26T07:32:44Z",
+    "size": "67.0 MB",
+    "min_os": "16.4",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/pxx917144686/APP/releases/download/3.3.3/APP_3.3.3.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/pxx917144686/APP",
+        ""
+      ]
+    ],
+    "search": "app"
+  },
+  {
     "name": "Madeira",
     "subtitle": "Windows PC games on your iPhone",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
@@ -128,30 +152,6 @@
       ]
     ],
     "search": "ghost remote"
-  },
-  {
-    "name": "APP",
-    "subtitle": "iOS 应用下载与签名工具",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
-    "version": "3.3.2",
-    "date": "2026-12-25T17:39:02Z",
-    "size": "67.0 MB",
-    "min_os": "16.4",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/pxx917144686/APP/releases/download/3.3.2/APP_3.3.2.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/pxx917144686/APP",
-        ""
-      ]
-    ],
-    "search": "app"
   },
   {
     "name": "PixAP",
