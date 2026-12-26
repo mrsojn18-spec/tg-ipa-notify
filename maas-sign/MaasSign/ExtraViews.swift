@@ -667,7 +667,7 @@ struct SettingsView: View {
                     NavigationLink {
                         StorageView()
                     } label: {
-                        Label("存储空间", systemImage: "internaldrive")
+                        Label("清理空间", systemImage: "internaldrive")
                     }
                 }
                 Section("软件设置") {
@@ -835,59 +835,105 @@ struct ImportSignView: View {
     }
 }
 
-/// 存储空间: sizes and cleanup for everything MaasSign stores.
+/// 清理空间: device storage bar, category breakdown, cleanup.
 struct StorageView: View {
     @State private var sizes: [String: Int64] = [:]
+    @State private var deviceTotal: Int64 = 0
+    @State private var deviceFree: Int64 = 0
     @State private var confirm: String?
     @State private var message = ""
 
-    private var categories: [(key: String, title: String, detail: String)] {
+    private var categories: [(key: String, title: String, detail: String, color: Color)] {
         [
-            ("cache", "下载缓存与临时文件", "签名下载、解包等临时文件，可放心清理"),
-            ("input", "InputFile 导入文件", "文件页导入的 IPA / dylib"),
-            ("output", "Output 已签名包", "签好的包，清理后「已签名」列表同步清空"),
-            ("projects", "Projects 项目工作区", "项目解包文件与插件，清理后项目列表清空"),
-            ("downloads", "Downloads 下载文件", "下载页下载的 IPA"),
-            ("log", "日志", "运行日志文件"),
+            ("projects", "应用库解压缓存", "工作区解包文件与插件", .yellow),
+            ("temp", "系统临时文件", "系统和签名任务产生的临时内容，可清理", .orange),
+            ("output", "已签名 IPA", "签好的包", .green),
+            ("unsigned", "未签名原始 IPA", "导入和下载的原始包", .yellow),
+            ("plugins", "文件页插件文件", "导入的 dylib / deb 插件", .purple),
+            ("other", "其他导入文件", "其他导入文件与日志", .blue),
+            ("cache", "网络与系统缓存", "网络图片、URL 缓存和其他运行缓存，可清理", .blue),
         ]
     }
+    private var appTotal: Int64 { sizes.values.reduce(0, +) }
+    private var deviceUsed: Int64 { max(0, deviceTotal - deviceFree) }
+    private var otherSystem: Int64 { max(0, deviceUsed - appTotal) }
 
     var body: some View {
         List {
+            Section("存储空间") {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color.gray.opacity(0.25))
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color.gray)
+                            .frame(width: geo.size.width * usedFraction)
+                    }
+                }
+                .frame(height: 14)
+                Text("已用 \(sizeText(deviceUsed)) / 共 \(sizeText(deviceTotal))")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                ForEach(categories, id: \.key) { cat in
+                    HStack {
+                        Circle().fill(cat.color).frame(width: 10, height: 10)
+                        Text(cat.title)
+                        Spacer()
+                        Text(sizeText(sizes[cat.key] ?? 0))
+                            .foregroundStyle(.secondary)
+                        Text(percentText(sizes[cat.key] ?? 0))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, alignment: .trailing)
+                    }
+                }
+                HStack {
+                    Circle().fill(Color.gray).frame(width: 10, height: 10)
+                    Text("其他应用与系统")
+                    Spacer()
+                    Text(sizeText(otherSystem)).foregroundStyle(.secondary)
+                }
+            }
             Section {
-                LabeledContent("总占用", value: sizeText(total))
+                HStack(spacing: 12) {
+                    statCard("手机总空间", sizeText(deviceTotal))
+                    statCard("本应用占用", sizeText(appTotal))
+                    statCard("剩余空间", sizeText(deviceFree))
+                }
             }
             Section {
                 ForEach(categories, id: \.key) { cat in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(cat.title)
+                            Text(cat.title).font(.headline)
                             Text(cat.detail).font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text(sizeText(sizes[cat.key] ?? 0))
-                            .foregroundStyle(.secondary)
-                        Button("清理", role: .destructive) {
-                            confirm = cat.key
+                        VStack(alignment: .trailing, spacing: 6) {
+                            Text(sizeText(sizes[cat.key] ?? 0)).bold()
+                            Button("清理") { confirm = cat.key }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .disabled((sizes[cat.key] ?? 0) == 0)
                         }
-                        .buttonStyle(.borderless)
-                        .disabled((sizes[cat.key] ?? 0) == 0)
                     }
                 }
             }
             Section {
-                Button("清理全部（保留证书）", role: .destructive) {
-                    confirm = "all"
+                Button {
+                    confirm = "suggested"
+                } label: {
+                    HStack { Spacer(); Text("清理建议项目").bold(); Spacer() }
                 }
+                .buttonStyle(.borderedProminent)
                 if !message.isEmpty {
                     Text(message).font(.caption).foregroundStyle(.secondary)
                 }
-                Text("证书和密码不在清理范围内，不会被删。")
+                Text("建议项目只清缓存和临时文件；证书和密码不会被删。")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("存储空间")
+        .navigationTitle("清理空间")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { reload() }
         .alert("确认清理？", isPresented: Binding(
@@ -903,7 +949,21 @@ struct StorageView: View {
         }
     }
 
-    private var total: Int64 { sizes.values.reduce(0, +) }
+    private var usedFraction: CGFloat {
+        deviceTotal > 0 ? CGFloat(deviceUsed) / CGFloat(deviceTotal) : 0
+    }
+    private func statCard(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(value).font(.headline).lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    private func percentText(_ bytes: Int64) -> String {
+        guard appTotal > 0 else { return "0%" }
+        return "\(Int((Double(bytes) / Double(appTotal) * 100).rounded()))%"
+    }
     private func sizeText(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
@@ -917,20 +977,35 @@ struct StorageView: View {
         }
         return total
     }
-    private var cacheDirs: [URL] {
-        [FileManager.default.temporaryDirectory,
-         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]]
+    private func filesSize(in dirs: [URL], matching: (String) -> Bool) -> Int64 {
+        var total: Int64 = 0
+        for dir in dirs {
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+            for name in names where matching(URL(fileURLWithPath: name).pathExtension.lowercased()) {
+                let url = dir.appendingPathComponent(name)
+                total += Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+            }
+        }
+        return total
     }
     private func reload() {
+        let values = try? FileStore.docs.resourceValues(forKeys: [
+            .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey])
+        deviceTotal = Int64(values?.volumeTotalCapacity ?? 0)
+        deviceFree = values?.volumeAvailableCapacityForImportantUsage ?? 0
+        let inputDirs = [FileStore.input, FileStore.downloads]
         sizes = [
-            "cache": cacheDirs.reduce(0) { $0 + dirSize($1) },
-            "input": dirSize(FileStore.input),
-            "output": dirSize(FileStore.output),
             "projects": dirSize(FileStore.projects),
-            "downloads": dirSize(FileStore.downloads),
-            "log": dirSize(LogStore.url.deletingLastPathComponent()) > 0
-                ? Int64((try? LogStore.url.resourceValues(
-                    forKeys: [.fileSizeKey]))?.fileSize ?? 0) : 0,
+            "temp": dirSize(FileManager.default.temporaryDirectory),
+            "output": dirSize(FileStore.output),
+            "unsigned": filesSize(in: inputDirs) { ["ipa", "tipa"].contains($0) },
+            "plugins": filesSize(in: inputDirs) { ["dylib", "deb"].contains($0) },
+            "other": filesSize(in: inputDirs) {
+                !["ipa", "tipa", "dylib", "deb"].contains($0)
+            } + Int64((try? LogStore.url.resourceValues(
+                forKeys: [.fileSizeKey]))?.fileSize ?? 0),
+            "cache": dirSize(FileManager.default.urls(
+                for: .cachesDirectory, in: .userDomainMask)[0]),
         ]
     }
     private func clearContents(_ url: URL) {
@@ -939,28 +1014,44 @@ struct StorageView: View {
             try? fm.removeItem(at: url.appendingPathComponent(name))
         }
     }
+    private func clearFiles(in dirs: [URL], matching: (String) -> Bool) {
+        for dir in dirs {
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+            for name in names
+            where matching(URL(fileURLWithPath: name).pathExtension.lowercased()) {
+                try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+            }
+        }
+    }
     private func clean(_ key: String) {
+        let inputDirs = [FileStore.input, FileStore.downloads]
         switch key {
-        case "cache":
-            cacheDirs.forEach(clearContents)
-        case "input":
-            clearContents(FileStore.input)
+        case "projects":
+            clearContents(FileStore.projects)
+        case "temp":
+            clearContents(FileManager.default.temporaryDirectory)
         case "output":
             for record in SignedLibrary.shared.records {
                 SignedLibrary.shared.delete(record)
             }
             clearContents(FileStore.output)
             SignedLibrary.shared.load()
-        case "projects":
-            clearContents(FileStore.projects)
-        case "downloads":
-            clearContents(FileStore.downloads)
-        case "log":
-            try? FileManager.default.removeItem(at: LogStore.url)
-        case "all":
-            for k in ["cache", "input", "output", "projects", "downloads", "log"] {
-                clean(k)
+        case "unsigned":
+            clearFiles(in: inputDirs) { ["ipa", "tipa"].contains($0) }
+        case "plugins":
+            clearFiles(in: inputDirs) { ["dylib", "deb"].contains($0) }
+        case "other":
+            clearFiles(in: inputDirs) {
+                !["ipa", "tipa", "dylib", "deb"].contains($0)
             }
+            try? FileManager.default.removeItem(at: LogStore.url)
+        case "cache":
+            clearContents(FileManager.default.urls(
+                for: .cachesDirectory, in: .userDomainMask)[0])
+            URLCache.shared.removeAllCachedResponses()
+        case "suggested":
+            clean("cache")
+            clean("temp")
         default:
             break
         }
