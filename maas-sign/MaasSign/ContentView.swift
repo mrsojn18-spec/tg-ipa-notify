@@ -290,12 +290,6 @@ struct CertView: View {
                     if let summary = cert.profileSummary {
                         LabeledContent("描述文件信息", value: summary)
                     }
-                    if let info = cert.profileInfo(),
-                       info.bundleScope != "*",
-                       !info.bundleScope.hasSuffix(".*") {
-                        Text("注意：这张描述文件只能签一个包名，签不同应用会互相覆盖。多应用共存需要包名范围为通配（*）的企业描述文件。")
-                            .font(.caption).foregroundStyle(.orange)
-                    }
                     Button("导入 p12 / 描述文件") { importing = true }
                 }
                 Section("p12 密码") {
