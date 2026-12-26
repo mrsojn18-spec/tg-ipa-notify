@@ -10,6 +10,13 @@ enum SignStage: String {
     case ready = "准备安装"
 }
 
+struct SignOptions {
+    var customName = ""
+    var customBundleId = ""
+    var customVersion = ""
+    var removeExtensions = false
+}
+
 struct SignedApp {
     let ipaURL: URL
     let bundleId: String
@@ -94,14 +101,37 @@ final class StdoutCapture {
 
 final class SigningService {
     func downloadSignPack(app: SourceApp, cert: CertStore,
+                          options: SignOptions = SignOptions(),
                           progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
         guard let url = app.downloadURL else { throw SignError.noApp }
-
-        // Fail fast on certificate problems before downloading anything.
-        let profile = try cert.validate()
-
+        _ = try cert.validate()
         progress(.downloading)
         let (tmp, _) = try await URLSession.shared.download(from: url)
+        return try await signIPA(at: tmp, fallbackName: app.name,
+                                 fallbackVersion: app.version, icon: app.icon,
+                                 cert: cert, options: options, progress: progress)
+    }
+
+    func signLocalPack(file: URL, cert: CertStore,
+                       options: SignOptions = SignOptions(),
+                       progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
+        _ = try cert.validate()
+        let scoped = file.startAccessingSecurityScopedResource()
+        defer { if scoped { file.stopAccessingSecurityScopedResource() } }
+        // Copy out of the security-scoped location before unzipping.
+        let copy = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".ipa")
+        try FileManager.default.copyItem(at: file, to: copy)
+        defer { try? FileManager.default.removeItem(at: copy) }
+        return try await signIPA(at: copy, fallbackName: file.deletingPathExtension().lastPathComponent,
+                                 fallbackVersion: "1.0", icon: nil,
+                                 cert: cert, options: options, progress: progress)
+    }
+
+    private func signIPA(at tmp: URL, fallbackName: String, fallbackVersion: String,
+                         icon: String?, cert: CertStore, options: SignOptions,
+                         progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
+        let profile = try cert.validate()
 
         let work = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -123,14 +153,20 @@ final class SigningService {
         let infoURL = appPath.appendingPathComponent("Info.plist")
         let info = NSDictionary(contentsOf: infoURL) as? [String: Any] ?? [:]
         var bundleId = info["CFBundleIdentifier"] as? String ?? "com.maas.signed"
-        let name = (info["CFBundleDisplayName"] as? String)
-            ?? (info["CFBundleName"] as? String) ?? app.name
-        let version = (info["CFBundleShortVersionString"] as? String) ?? app.version
+        let originalBundleId = bundleId
+        if !options.customBundleId.isEmpty { bundleId = options.customBundleId }
+        let name = options.customName.isEmpty
+            ? ((info["CFBundleDisplayName"] as? String)
+               ?? (info["CFBundleName"] as? String) ?? fallbackName)
+            : options.customName
+        let version = options.customVersion.isEmpty
+            ? ((info["CFBundleShortVersionString"] as? String) ?? fallbackVersion)
+            : options.customVersion
 
         // Match the bundle ID to what the profile allows. Enterprise
         // wildcard profiles keep the original ID; a specific-ID profile
         // forces its own ID, otherwise the install is rejected.
-        var customIdentifier = ""
+        var customIdentifier = bundleId != originalBundleId ? bundleId : ""
         let scope = profile.bundleScope
         if scope == "*" {
             // wildcard, keep original
@@ -150,6 +186,12 @@ final class SigningService {
         let entitlementsPath = try Self.writeEntitlements(
             profile: profile, bundleId: bundleId, in: work)
 
+        if options.removeExtensions {
+            for sub in ["PlugIns", "Extensions", "Watch"] {
+                try? FileManager.default.removeItem(
+                    at: appPath.appendingPathComponent(sub, isDirectory: true))
+            }
+        }
         Self.prepareBundle(appPath)
 
         progress(.signing)
@@ -164,8 +206,8 @@ final class SigningService {
                                p12Password: password,
                                entitlementsPath: entitlementsPath,
                                customIdentifier: customIdentifier,
-                               customName: "",
-                               customVersion: "",
+                               customName: options.customName,
+                               customVersion: options.customVersion,
                                adhoc: false,
                                removeProvision: true) { _ in }
                 let captured = capture.stop()
@@ -176,14 +218,14 @@ final class SigningService {
 
         progress(.packing)
         let signedIPA = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(app.name)-signed.ipa")
+            .appendingPathComponent("\(name)-signed.ipa")
         try? FileManager.default.removeItem(at: signedIPA)
         try FileManager.default.zipItem(at: payload, to: signedIPA,
                                         shouldKeepParent: true)
         progress(.ready)
         let signed = SignedApp(ipaURL: signedIPA, bundleId: bundleId,
                                name: name, version: version)
-        let stored = SignedLibrary.shared.add(signed: signed, iconURL: app.icon)
+        let stored = SignedLibrary.shared.add(signed: signed, iconURL: icon)
         LogStore.append("签名成功 \(name) \(version) (\(bundleId))")
         return SignedApp(ipaURL: stored, bundleId: bundleId,
                          name: name, version: version)
