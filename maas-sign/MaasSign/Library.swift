@@ -43,7 +43,7 @@ final class SignedLibrary: ObservableObject {
 
     /// Move a freshly signed IPA into the library and record it.
     func add(signed: SignedApp, iconURL: String?) -> URL {
-        let fileName = "\(signed.bundleId)-\(signed.version).ipa"
+        let fileName = signed.ipaURL.lastPathComponent
         let dest = dir.appendingPathComponent(fileName)
         try? FileManager.default.removeItem(at: dest)
         do {
