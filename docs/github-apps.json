@@ -48,6 +48,35 @@
     "search": "hghubx"
   },
   {
+    "name": "Orca",
+    "subtitle": "iPhone client for Orca, the agent development environment",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Orca/icon.webp",
+    "version": "0.2.1",
+    "date": "2026-12-26T16:23:01Z",
+    "size": "20.0 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huami1314/orca-ios/releases/download/v0.2.1/Orca-iOS-v0.2.1-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/huami1314/orca-ios",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6870",
+        ""
+      ]
+    ],
+    "search": "orca"
+  },
+  {
     "name": "Recon Bolt Revived",
     "subtitle": "Open-source Valorant companion for iOS",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Recon-Bolt-Revived/icon.webp",
@@ -624,35 +653,6 @@
       ]
     ],
     "search": "小浣熊阅读"
-  },
-  {
-    "name": "Orca",
-    "subtitle": "iPhone client for Orca, the agent development environment",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Orca/icon.webp",
-    "version": "0.2.0",
-    "date": "2026-12-25T04:51:23Z",
-    "size": "19.7 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/huami1314/orca-ios/releases/download/v0.2.0/Orca-iOS-v0.2.0-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/huami1314/orca-ios",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6870",
-        ""
-      ]
-    ],
-    "search": "orca"
   },
   {
     "name": "MiniWatts",
@@ -3262,7 +3262,7 @@
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Shirox/icon.webp",
     "version": "latest",
     "date": "2026-10-08T13:11:34Z",
-    "size": "26.1 MB",
+    "size": "26.8 MB",
     "min_os": "15.0",
     "source": "alt",
     "website": "",
