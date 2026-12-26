@@ -1,5 +1,53 @@
 [
   {
+    "name": "OpenParsec",
+    "subtitle": "Open Parsec client for iOS/iPadOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/OpenParsec/icon.webp",
+    "version": "2.1.0",
+    "date": "2026-12-26T23:17:12Z",
+    "size": "1.9 MB",
+    "min_os": "14.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/NearFrame/OpenParsec/releases/download/2.1.0/OpenParsec.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/NearFrame/OpenParsec",
+        ""
+      ]
+    ],
+    "search": "openparsec"
+  },
+  {
+    "name": "Madeira",
+    "subtitle": "Windows PC games on your iPhone",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
+    "version": "0.3.19",
+    "date": "2026-12-26T22:30:52Z",
+    "size": "417.5 MB",
+    "min_os": "17.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/willfaust/Madeira/releases/download/v0.3.19/Madeira-0.3.19.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/willfaust/Madeira",
+        ""
+      ]
+    ],
+    "search": "madeira"
+  },
+  {
     "name": "Antunes",
     "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
@@ -253,30 +301,6 @@
       ]
     ],
     "search": "moviepilot"
-  },
-  {
-    "name": "Madeira",
-    "subtitle": "Windows PC games on your iPhone",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
-    "version": "0.3.13",
-    "date": "2026-12-26T06:40:43Z",
-    "size": "415.2 MB",
-    "min_os": "17.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/willfaust/Madeira/releases/download/v0.3.13/Madeira-0.3.13.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/willfaust/Madeira",
-        ""
-      ]
-    ],
-    "search": "madeira"
   },
   {
     "name": "Open Screen Sharing",
@@ -2885,30 +2909,6 @@
       ]
     ],
     "search": "cloudn"
-  },
-  {
-    "name": "OpenParsec",
-    "subtitle": "Open Parsec client for iOS/iPadOS",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/OpenParsec/icon.webp",
-    "version": "2.0.0",
-    "date": "2026-11-13T07:02:53Z",
-    "size": "4.2 MB",
-    "min_os": "14.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/NearFrame/OpenParsec/releases/download/2.0.0/OpenParsec.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/NearFrame/OpenParsec",
-        ""
-      ]
-    ],
-    "search": "openparsec"
   },
   {
     "name": "WQToolkit",
