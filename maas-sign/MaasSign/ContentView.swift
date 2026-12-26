@@ -36,79 +36,187 @@ struct ContentView: View {
     @State private var query = ""
     @AppStorage("default-tab") private var tab = 0
     @AppStorage("accent") private var accent = "red"
+    @AppStorage("tab-order") private var tabOrder = "0,1,2,3,4"
     @State private var appSegment = 0
+    @State private var sourceSegment = 0
+    @State private var importMessage = ""
+    @State private var searchCollapsed = false
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         TabView(selection: $tab) {
-            NavigationStack { sourceListContent }
-                .tabItem { Label("应用源", systemImage: "bag") }
-                .tag(0)
+            ForEach(tabOrder.split(separator: ",").compactMap { Int($0) },
+                    id: \.self) { id in
+                tabContent(id)
+            }
+        }
+        .onOpenURL { url in
+            guard url.isFileURL else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let dest = FileStore.input.appendingPathComponent(url.lastPathComponent)
+            try? FileManager.default.removeItem(at: dest)
+            if (try? FileManager.default.copyItem(at: url, to: dest)) != nil {
+                importMessage = "已导入 \(url.lastPathComponent)，在「应用-未签名」里签名"
+                tab = 1
+            }
+        }
+        .alert("导入", isPresented: .constant(!importMessage.isEmpty)) {
+            Button("好") { importMessage = "" }
+        } message: { Text(importMessage) }
+    }
+
+    @ViewBuilder
+    private func tabContent(_ id: Int) -> some View {
+        switch id {
+        case 1:
             AppsTabView(cert: cert, tab: $tab)
                 .tabItem { Label("应用", systemImage: "square.grid.2x2") }
                 .tag(1)
+        case 2:
             FilesView(cert: cert)
                 .tabItem { Label("文件", systemImage: "folder") }
                 .tag(2)
+        case 3:
             DownloadsView(cert: cert)
                 .tabItem { Label("下载", systemImage: "arrow.down.circle") }
                 .tag(3)
+        case 4:
             SettingsView(cert: cert)
                 .tabItem { Label("设置", systemImage: "gearshape") }
                 .tag(4)
+        default:
+            NavigationStack { sourceListContent }
+                .tabItem { Label("应用源", systemImage: "bag") }
+                .tag(0)
         }
-        .tint(AccentColor.color(accent))
     }
 
     private var filtered: [SourceApp] {
-        query.isEmpty ? store.apps
-            : store.apps.filter { $0.name.localizedCaseInsensitiveContains(query) }
+        let list = sourceSegment == 0 ? store.apps : store.tgApps
+        return query.isEmpty ? list
+            : list.filter { $0.name.localizedCaseInsensitiveContains(query)
+                || $0.subtitle.localizedCaseInsensitiveContains(query) }
     }
 
     private var sourceListContent: some View {
-            List(filtered) { app in
-                NavigationLink {
-                    AppDetailView(app: app, cert: cert)
-                } label: {
-                    HStack(spacing: 12) {
-                        AsyncImage(url: app.iconURL) { img in
-                            img.resizable().scaledToFill()
-                        } placeholder: {
-                            Color.gray.opacity(0.3)
-                        }
-                        .frame(width: 48, height: 48)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(app.name).font(.headline).lineLimit(1)
-                            Text(app.subtitle)
-                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+")
-                                .font(.caption2).foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+            Picker("", selection: $sourceSegment) {
+                Text("开源源").tag(0)
+                Text("Telegram").tag(1)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            if !searchCollapsed {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField("搜索 App", text: $query)
+                        .focused($searchFocused)
+                        .autocorrectionDisabled()
+                    if !query.isEmpty {
+                        Button { query = "" } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
+                .padding(10)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal)
+                .padding(.bottom, 8)
+                .transition(.move(edge: .top).combined(with: .opacity))
             }
-            .searchable(text: $query, prompt: "搜索 App")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        tab = 4
-                    } label: {
-                        Image(systemName: cert.hasP12 && cert.hasProfile
-                              ? "checkmark.seal.fill" : "seal")
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    Color.clear.frame(height: 1)
+                        .background(GeometryReader { geo in
+                            Color.clear.preference(
+                                key: ScrollOffsetKey.self,
+                                value: geo.frame(in: .named("sourceScroll")).minY)
+                        })
+                    ForEach(filtered) { app in
+                        NavigationLink {
+                            if sourceSegment == 0 {
+                                AppDetailView(app: app, cert: cert)
+                            } else {
+                                TelegramAppDetailView(app: app)
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                AsyncImage(url: app.iconURL) { img in
+                                    img.resizable().scaledToFill()
+                                } placeholder: {
+                                    Color.gray.opacity(0.3)
+                                }
+                                .frame(width: 48, height: 48)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(app.name).font(.headline).lineLimit(1)
+                                        .foregroundStyle(.primary)
+                                    Text(app.subtitle)
+                                        .font(.caption).foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                    Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+")
+                                        .font(.caption2).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption).foregroundStyle(.tertiary)
+                            }
+                            .padding(.horizontal)
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
+                        }
+                        Divider().padding(.leading, 76)
+                    }
+                }
+            }
+            .coordinateSpace(name: "sourceScroll")
+            .onPreferenceChange(ScrollOffsetKey.self) { offset in
+                let collapsed = offset < -60 && !searchFocused
+                if collapsed != searchCollapsed {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        searchCollapsed = collapsed
                     }
                 }
             }
             .refreshable { await store.load() }
-            .task { if store.apps.isEmpty { await store.load() } }
-            .overlay {
-                if store.loading && store.apps.isEmpty {
-                    ProgressView("加载源…")
-                } else if let error = store.error, store.apps.isEmpty {
-                    ContentUnavailableView("加载失败", systemImage: "wifi.slash",
-                                           description: Text(error))
+        }
+        .navigationTitle("应用源")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if searchCollapsed {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            searchCollapsed = false
+                        }
+                        searchFocused = true
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
                 }
             }
+        }
+        .task { if store.apps.isEmpty { await store.load() } }
+        .overlay {
+            if store.loading && store.apps.isEmpty {
+                ProgressView("加载源…")
+            } else if let error = store.error, store.apps.isEmpty {
+                ContentUnavailableView("加载失败", systemImage: "wifi.slash",
+                                       description: Text(error))
+            }
+        }
+    }
+}
+
+private struct ScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
 
@@ -292,6 +400,7 @@ struct CertView: View {
                 }
             }
             .navigationTitle("签名证书")
+            .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $importing) {
                 DocumentPicker { urls in
                     var failures: [String] = []
@@ -334,5 +443,49 @@ struct CertView: View {
         } catch {
             message = prefix + "校验没过：\(error.localizedDescription)"
         }
+    }
+}
+
+
+/// Telegram channel app detail: file lives inside Telegram, no direct IPA link.
+struct TelegramAppDetailView: View {
+    let app: SourceApp
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 14) {
+                    AsyncImage(url: app.iconURL) { img in
+                        img.resizable().scaledToFill()
+                    } placeholder: { Color.gray.opacity(0.3) }
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(app.name).font(.headline)
+                        Text(app.subtitle).font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text("v\(app.version) · \(app.size)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Section {
+                if let url = app.telegramURL {
+                    Link(destination: url) {
+                        Label("去 Telegram 下载", systemImage: "paperplane.fill")
+                    }
+                }
+                if let url = app.officialURL {
+                    Link(destination: url) {
+                        Label("官方源", systemImage: "arrow.up.forward.app")
+                    }
+                }
+            }
+            Section {
+                Text("Telegram 里的 IPA 没有直链，没法在 MaasSign 里直接下载签名。在 Telegram 里下载完，点文件分享到 MaasSign，或存到「文件」后在 MaasSign「文件」页导入，就能签名安装。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle(app.name)
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
