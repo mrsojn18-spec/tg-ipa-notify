@@ -6,8 +6,6 @@ struct ProjectsView: View {
     @State private var projects: [ProjectMeta] = []
     @State private var importing = false
     @State private var message = ""
-    @State private var searchShown = false
-    @FocusState private var searchFocused: Bool
 
     var body: some View {
             List {
@@ -323,6 +321,8 @@ struct SignedAppsView: View {
 
 /// 文件: search + 应用/插件/下载/其他 segments.
 struct FilesView: View {
+    @State private var searchShown = false
+    @FocusState private var searchFocused: Bool
     @ObservedObject var cert: CertStore
     @State private var segment = 0
     @State private var query = ""
