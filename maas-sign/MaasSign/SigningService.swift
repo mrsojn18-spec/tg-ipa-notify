@@ -15,6 +15,8 @@ struct SignOptions {
     var customBundleId = ""
     var customVersion = ""
     var removeExtensions = false
+    var injectionFiles: [URL] = []
+    var injectIntoExtensions = false
 }
 
 struct SignedApp {
@@ -193,6 +195,10 @@ final class SigningService {
             }
         }
         Self.prepareBundle(appPath)
+        if !options.injectionFiles.isEmpty {
+            try Self.injectDylibs(options.injectionFiles, into: appPath,
+                                  extensions: options.injectIntoExtensions)
+        }
 
         progress(.signing)
         let password = cert.password() ?? ""
@@ -229,6 +235,54 @@ final class SigningService {
         LogStore.append("签名成功 \(name) \(version) (\(bundleId))")
         return SignedApp(ipaURL: stored, bundleId: bundleId,
                          name: name, version: version)
+    }
+
+    /// Copy dylibs into Frameworks/ and add load commands to the main
+    /// executable (and optionally extensions), mirroring Feather.
+    private static func injectDylibs(_ files: [URL], into appPath: URL,
+                                     extensions: Bool) throws {
+        let fm = FileManager.default
+        let frameworks = appPath.appendingPathComponent("Frameworks", isDirectory: true)
+        try fm.createDirectory(at: frameworks, withIntermediateDirectories: true)
+        guard let mainExe = Bundle(url: appPath)?.executableURL else {
+            throw SignError.noApp
+        }
+        var names: [String] = []
+        for file in files where file.pathExtension.lowercased() == "dylib" {
+            let scoped = file.startAccessingSecurityScopedResource()
+            let dest = frameworks.appendingPathComponent(file.lastPathComponent)
+            try? fm.removeItem(at: dest)
+            try fm.copyItem(at: file, to: dest)
+            if scoped { file.stopAccessingSecurityScopedResource() }
+            try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dest.path)
+            _ = Zsign.changeDylibPath(
+                appExecutable: dest.path,
+                for: "/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+                with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate")
+            let ok = Zsign.injectDyLib(
+                appExecutable: mainExe.path,
+                with: "@executable_path/Frameworks/\(file.lastPathComponent)")
+            if !ok {
+                throw SignError.signFailed("注入 \(file.lastPathComponent) 失败（主程序没有足够空间加加载命令）")
+            }
+            names.append(file.lastPathComponent)
+            LogStore.append("已注入 \(file.lastPathComponent)")
+        }
+        if extensions {
+            for sub in ["PlugIns", "Extensions"] {
+                let dir = appPath.appendingPathComponent(sub, isDirectory: true)
+                let contents = (try? fm.contentsOfDirectory(atPath: dir.path)) ?? []
+                for item in contents where item.hasSuffix(".appex") {
+                    let appex = dir.appendingPathComponent(item)
+                    guard let exe = Bundle(url: appex)?.executableURL else { continue }
+                    for name in names {
+                        _ = Zsign.injectDyLib(
+                            appExecutable: exe.path,
+                            with: "@executable_path/../../Frameworks/\(name)")
+                    }
+                }
+            }
+        }
     }
 
     private static func writeEntitlements(profile: ProfileInfo, bundleId: String,
