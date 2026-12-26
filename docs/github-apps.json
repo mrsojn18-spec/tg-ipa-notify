@@ -1,5 +1,34 @@
 [
   {
+    "name": "MoviePilot",
+    "subtitle": "MoviePilot 的 iOS 原生客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MoviePilot-App/icon.webp",
+    "version": "2.2.0",
+    "date": "2026-12-26T08:22:48Z",
+    "size": "29.8 MB",
+    "min_os": "17.0",
+    "source": "alt",
+    "website": "https://movie-pilot.org/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.2.0/MoviePilot-2.2.0-ios-legacy-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://movie-pilot.org/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/jxxghp/MoviePilot-App",
+        ""
+      ]
+    ],
+    "search": "moviepilot"
+  },
+  {
     "name": "APP",
     "subtitle": "iOS 应用下载与签名工具",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
@@ -369,35 +398,6 @@
       ]
     ],
     "search": "dsmgr"
-  },
-  {
-    "name": "MoviePilot",
-    "subtitle": "MoviePilot 的 iOS 原生客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MoviePilot-App/icon.webp",
-    "version": "2.1.6",
-    "date": "2026-12-25T09:51:54Z",
-    "size": "29.8 MB",
-    "min_os": "17.0",
-    "source": "alt",
-    "website": "https://movie-pilot.org/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.1.6/MoviePilot-2.1.6-ios-legacy-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://movie-pilot.org/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/jxxghp/MoviePilot-App",
-        ""
-      ]
-    ],
-    "search": "moviepilot"
   },
   {
     "name": "CarWithin",
