@@ -181,7 +181,11 @@ final class SigningService {
         try FileManager.default.zipItem(at: payload, to: signedIPA,
                                         shouldKeepParent: true)
         progress(.ready)
-        return SignedApp(ipaURL: signedIPA, bundleId: bundleId,
+        let signed = SignedApp(ipaURL: signedIPA, bundleId: bundleId,
+                               name: name, version: version)
+        let stored = SignedLibrary.shared.add(signed: signed, iconURL: app.icon)
+        LogStore.append("签名成功 \(name) \(version) (\(bundleId))")
+        return SignedApp(ipaURL: stored, bundleId: bundleId,
                          name: name, version: version)
     }
 
