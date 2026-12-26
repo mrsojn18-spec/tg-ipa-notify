@@ -37,6 +37,6 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: maas-sign-v0.6.1
-          name: MaasSign v0.6.1
+          tag_name: maas-sign-v0.6.2
+          name: MaasSign v0.6.2
           files: maas-sign/MaasSign-unsigned.ipa
