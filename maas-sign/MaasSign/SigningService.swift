@@ -197,24 +197,11 @@ final class SigningService {
             ? ((info["CFBundleShortVersionString"] as? String) ?? fallbackVersion)
             : options.customVersion
 
-        // Bundle ID must match the profile's application-identifier:
-        // wildcard keeps the original ID (apps coexist); an explicit
-        // profile only allows its one ID, so apps overwrite each
-        // other — keeping the original ID fails integrity instead.
-        var customIdentifier = bundleId != originalBundleId ? bundleId : ""
-        let scope = profile.bundleScope
-        if scope == "*" {
-            // wildcard, keep original
-        } else if scope.hasSuffix(".*") {
-            let prefix = String(scope.dropLast(1))
-            if !bundleId.hasPrefix(prefix) {
-                customIdentifier = prefix + bundleId
-                bundleId = customIdentifier
-            }
-        } else if scope != bundleId {
-            customIdentifier = scope
-            bundleId = scope
-        }
+        // Keep the original bundle ID so apps coexist. The profile's
+        // application-identifier stays in entitlements (see
+        // writeEntitlements); rewriting it to the bundle ID made iOS
+        // reject installs with an integrity error.
+        let customIdentifier = bundleId != originalBundleId ? bundleId : ""
 
         // Entitlements from the profile with wildcards resolved to the
         // final bundle ID (same approach as Feather's merge step).
@@ -338,7 +325,6 @@ final class SigningService {
                 entitlements[key] = resolve(value)
             }
         }
-        entitlements["application-identifier"] = "\(profile.teamID).\(bundleId)"
         let data = try PropertyListSerialization.data(
             fromPropertyList: entitlements, format: .xml, options: 0)
         let url = work.appendingPathComponent("entitlements.plist")
