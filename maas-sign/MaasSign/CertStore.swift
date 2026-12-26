@@ -48,27 +48,119 @@ enum CertError: LocalizedError {
     }
 }
 
-/// Stores the user's signing certificate (p12 + provisioning profile)
-/// in the app sandbox / keychain. The certificate never leaves the device.
+struct CertSlot: Codable, Identifiable {
+    let id: String
+    var name: String
+}
+
+/// Stores the user's signing certificates (p12 + provisioning profile
+/// pairs, e.g. enterprise + ID signing) in the app sandbox / keychain.
+/// Certificates never leave the device. One slot is active at a time.
 final class CertStore: ObservableObject {
     @Published var hasP12 = false
     @Published var hasProfile = false
     @Published var certName: String?
     @Published var profileSummary: String?
     @Published var passwordSaved = false
+    @Published var slots: [CertSlot] = []
+    @Published var activeId: String = "default"
 
-    private var memoryPassword: String?
+    private var memoryPasswords: [String: String] = [:]
 
-    private var dir: URL {
+    private var baseDir: URL {
         let d = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("cert", isDirectory: true)
+            .appendingPathComponent("certs", isDirectory: true)
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
     }
+    private func slotDir(_ id: String) -> URL {
+        let d = baseDir.appendingPathComponent(id, isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+    private var dir: URL { slotDir(activeId) }
     var p12URL: URL { dir.appendingPathComponent("cert.p12") }
     var profileURL: URL { dir.appendingPathComponent("cert.mobileprovision") }
+    private var indexURL: URL { baseDir.appendingPathComponent("index.json") }
 
-    init() { refresh() }
+    init() {
+        migrateLegacy()
+        loadSlots()
+        refresh()
+    }
+
+    /// v0.2.x stored a single cert in Documents/cert; move it to the
+    /// default slot so existing imports keep working.
+    private func migrateLegacy() {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let legacy = docs.appendingPathComponent("cert", isDirectory: true)
+        let dest = slotDir("default")
+        for file in ["cert.p12", "cert.mobileprovision"] {
+            let src = legacy.appendingPathComponent(file)
+            let dst = dest.appendingPathComponent(file)
+            if FileManager.default.fileExists(atPath: src.path),
+               !FileManager.default.fileExists(atPath: dst.path) {
+                try? FileManager.default.copyItem(at: src, to: dst)
+            }
+        }
+    }
+
+    private func loadSlots() {
+        if let data = try? Data(contentsOf: indexURL),
+           let list = try? JSONDecoder().decode([CertSlot].self, from: data),
+           !list.isEmpty {
+            slots = list
+        } else {
+            slots = [CertSlot(id: "default", name: "我的证书")]
+            saveSlots()
+        }
+        activeId = UserDefaults.standard.string(forKey: "active-cert") ?? slots[0].id
+        if !slots.contains(where: { $0.id == activeId }) { activeId = slots[0].id }
+    }
+
+    private func saveSlots() {
+        if let data = try? JSONEncoder().encode(slots) {
+            try? data.write(to: indexURL, options: .atomic)
+        }
+    }
+
+    func addSlot() {
+        let slot = CertSlot(id: UUID().uuidString, name: "新证书")
+        slots.append(slot)
+        saveSlots()
+        selectSlot(slot.id)
+    }
+
+    func selectSlot(_ id: String) {
+        activeId = id
+        UserDefaults.standard.set(id, forKey: "active-cert")
+        refresh()
+    }
+
+    func deleteSlot(_ slot: CertSlot) {
+        guard slots.count > 1 else { return }
+        try? FileManager.default.removeItem(at: slotDir(slot.id))
+        slots.removeAll { $0.id == slot.id }
+        saveSlots()
+        if activeId == slot.id { selectSlot(slots[0].id) } else { refresh() }
+    }
+
+    func slotSummary(_ slot: CertSlot) -> String {
+        let profile = slotDir(slot.id).appendingPathComponent("cert.mobileprovision")
+        let p12 = slotDir(slot.id).appendingPathComponent("cert.p12")
+        let hasP = FileManager.default.fileExists(atPath: p12.path)
+        guard let data = try? Data(contentsOf: profile),
+              let info = try? Self.parseProfile(data) else {
+            return hasP ? "缺描述文件" : "未导入"
+        }
+        var text = info.bundleScope
+        if let exp = info.expiration {
+            let f = DateFormatter()
+            f.dateFormat = "yyyy-MM-dd"
+            text += " · 到期 \(f.string(from: exp))"
+        }
+        return hasP ? text : text + " · 缺 p12"
+    }
 
     func refresh() {
         hasP12 = FileManager.default.fileExists(atPath: p12URL.path)
@@ -86,8 +178,14 @@ final class CertStore: ObservableObject {
         } else {
             profileSummary = nil
         }
-        passwordSaved = UserDefaults.standard.bool(forKey: "p12-password-saved")
-            || memoryPassword != nil
+        passwordSaved = UserDefaults.standard.bool(forKey: "p12-password-saved-\(activeId)")
+            || UserDefaults.standard.bool(forKey: "p12-password-saved")
+            || memoryPasswords[activeId] != nil
+        if let info, let idx = slots.firstIndex(where: { $0.id == activeId }),
+           slots[idx].name != info.name {
+            slots[idx].name = info.name
+            saveSlots()
+        }
     }
 
     func importFile(_ url: URL) throws {
@@ -113,32 +211,37 @@ final class CertStore: ObservableObject {
     /// this session so signing still works, and say so to the caller.
     @discardableResult
     func savePassword(_ password: String) -> Bool {
-        memoryPassword = password
+        memoryPasswords[activeId] = password
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrAccount as String: "p12-password",
+            kSecAttrAccount as String: "p12-password-\(activeId)",
         ]
         SecItemDelete(query as CFDictionary)
         var add = query
         add[kSecValueData as String] = Data(password.utf8)
         let status = SecItemAdd(add as CFDictionary, nil)
         let ok = status == errSecSuccess
-        UserDefaults.standard.set(ok, forKey: "p12-password-saved")
+        UserDefaults.standard.set(ok, forKey: "p12-password-saved-\(activeId)")
         refresh()
         return ok
     }
 
     func password() -> String? {
-        if let memoryPassword { return memoryPassword }
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrAccount as String: "p12-password",
-            kSecReturnData as String: true,
-        ]
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        if let memory = memoryPasswords[activeId] { return memory }
+        // Per-slot account first, legacy single-cert account as fallback.
+        for account in ["p12-password-\(activeId)", "p12-password"] {
+            let query: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrAccount as String: account,
+                kSecReturnData as String: true,
+            ]
+            var item: CFTypeRef?
+            if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+               let data = item as? Data {
+                return String(data: data, encoding: .utf8)
+            }
+        }
+        return nil
     }
 
     func profileInfo() -> ProfileInfo? {
