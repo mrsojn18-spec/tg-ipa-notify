@@ -38,13 +38,18 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            sourceList
-                .tabItem { Label("源", systemImage: "square.grid.2x2") }
+            ProjectsView(cert: cert)
+                .tabItem { Label("项目", systemImage: "shippingbox") }
                 .tag(0)
-            CertView(cert: cert)
-                .tabItem { Label("证书", systemImage: cert.hasP12 && cert.hasProfile
-                                 ? "checkmark.seal.fill" : "seal") }
+            sourceList
+                .tabItem { Label("应用", systemImage: "square.grid.2x2") }
                 .tag(1)
+            FilesView()
+                .tabItem { Label("文件", systemImage: "folder") }
+                .tag(2)
+            SettingsView(cert: cert)
+                .tabItem { Label("设置", systemImage: "gearshape") }
+                .tag(3)
         }
     }
 
@@ -83,7 +88,7 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        tab = 1
+                        tab = 3
                     } label: {
                         Image(systemName: cert.hasP12 && cert.hasProfile
                               ? "checkmark.seal.fill" : "seal")
@@ -111,6 +116,7 @@ struct AppDetailView: View {
     @State private var busy = false
     @StateObject private var installer = Installer()
     @State private var showInstall = false
+    @AppStorage("auto-install") private var autoInstall = true
 
     var body: some View {
         List {
@@ -173,7 +179,7 @@ struct AppDetailView: View {
 
     private func downloadAndSign() async {
         guard cert.hasP12, cert.hasProfile else {
-            status = "先在「证书」页导入证书（p12 + 描述文件）"
+            status = "先在「设置 → 签名证书」导入证书（p12 + 描述文件）"
             return
         }
         busy = true
@@ -183,11 +189,16 @@ struct AppDetailView: View {
                 app: app, cert: cert) { stage in
                 Task { @MainActor in status = stage.rawValue + "…" }
             }
-            try installer.prepare(signed)
-            status = installer.installStatus
-            showInstall = true
+            if autoInstall {
+                try installer.prepare(signed)
+                status = installer.installStatus
+                showInstall = true
+            } else {
+                status = "已签名，已存入「项目」，可在项目页安装或导出"
+            }
         } catch {
             status = "失败：\(error.localizedDescription)"
+            LogStore.append("签名失败 \(app.name)：\(error.localizedDescription)")
         }
     }
 }
@@ -202,7 +213,32 @@ struct CertView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("证书文件") {
+                Section("证书列表（点选当前使用）") {
+                    ForEach(cert.slots) { slot in
+                        Button {
+                            cert.selectSlot(slot.id)
+                            validateMessage(prefix: "")
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(slot.name).foregroundStyle(.primary)
+                                    Text(cert.slotSummary(slot))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if slot.id == cert.activeId {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(.green)
+                                }
+                            }
+                        }
+                    }
+                    .onDelete { offsets in
+                        for i in offsets { cert.deleteSlot(cert.slots[i]) }
+                    }
+                    Button("新增一张证书") { cert.addSlot() }
+                }
+                Section("当前证书文件") {
                     LabeledContent("p12 证书", value: cert.hasP12 ? "已导入" : "未导入")
                     LabeledContent("描述文件", value: cert.hasProfile ? "已导入" : "未导入")
                     if let name = cert.certName {
