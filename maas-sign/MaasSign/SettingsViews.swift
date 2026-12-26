@@ -110,8 +110,8 @@ struct SettingsView: View {
             Image(systemName: icon).font(.title2).foregroundStyle(AccentColor.color(accent))
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.title3.bold()).foregroundStyle(.primary)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(title).font(.headline).foregroundStyle(.primary)
+                Text(subtitle).font(.caption2).foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             Spacer()
