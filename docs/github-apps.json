@@ -3,8 +3,8 @@
     "name": "TwinDesk",
     "subtitle": "Use your iPhone and your computers as one desk",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
-    "version": "3.5.0",
-    "date": "2026-12-25T22:52:10Z",
+    "version": "3.5.1",
+    "date": "2026-12-26T00:15:36Z",
     "size": "6.0 MB",
     "min_os": "16.0",
     "source": "alt",
@@ -12,7 +12,7 @@
     "buttons": [
       [
         "下载 IPA",
-        "https://github.com/InukaAsith/TwinDesk/releases/download/v3.5.0/TwinDesk.ipa",
+        "https://github.com/InukaAsith/TwinDesk/releases/download/v3.5.1/TwinDesk.ipa",
         "official"
       ],
       [
