@@ -24,8 +24,8 @@ targets:
       path: MaasSign/Info.plist
       properties:
         CFBundleDisplayName: MaasSign
-        CFBundleShortVersionString: "0.2.4"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "0.2.5"
+        CFBundleVersion: "5"
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -35,8 +35,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.maas.sign
-        MARKETING_VERSION: "0.2.4"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "0.2.5"
+        CURRENT_PROJECT_VERSION: "5"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGNING_ALLOWED: "NO"
