@@ -1,5 +1,58 @@
 [
   {
+    "name": "Hackers",
+    "subtitle": "A native Hacker News reader for iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Hackers/icon.webp",
+    "version": "5.7.0+181",
+    "date": "2026-12-26T10:48:13Z",
+    "size": "11.8 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/weiran/Hackers/releases/download/v5.7.0%2B181/Hackers.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/weiran/Hackers",
+        ""
+      ]
+    ],
+    "search": "hackers"
+  },
+  {
+    "name": "Kazumi-Swift",
+    "subtitle": "基于自定义规则的番剧采集APP，支持流媒体在线观看、弹幕与实时超分辨率，使用 SwiftUI 实现。",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kazumi-Swift/icon.webp",
+    "version": "3.2.2",
+    "date": "2026-12-26T10:47:22Z",
+    "size": "20.1 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "https://kazumi.app/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/LinkPass888/Kazumi-Swift/releases/download/v3.2.2/Kazumi_ios_v3.2.2_no_sign.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://kazumi.app/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/LinkPass888/Kazumi-Swift",
+        ""
+      ]
+    ],
+    "search": "kazumi-swift"
+  },
+  {
     "name": "PiliPlus",
     "subtitle": "使用Flutter开发的BiliBili第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PiliPlus/icon.webp",
@@ -1352,35 +1405,6 @@
     "search": "youproextra"
   },
   {
-    "name": "Kazumi-Swift",
-    "subtitle": "基于自定义规则的番剧采集APP，支持流媒体在线观看、弹幕与实时超分辨率，使用 SwiftUI 实现。",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kazumi-Swift/icon.webp",
-    "version": "3.2.1",
-    "date": "2026-12-21T16:04:47Z",
-    "size": "20.1 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "https://kazumi.app/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/LinkPass888/Kazumi-Swift/releases/download/v3.2.1/Kazumi_ios_v3.2.1_no_sign.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://kazumi.app/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/LinkPass888/Kazumi-Swift",
-        ""
-      ]
-    ],
-    "search": "kazumi-swift"
-  },
-  {
     "name": "Kazumi",
     "subtitle": "基于自定义规则的番剧采集APP，支持流媒体在线观看、弹幕与实时超分辨率，使用 Flutter 实现。",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kazumi/icon.webp",
@@ -2269,30 +2293,6 @@
       ]
     ],
     "search": "moviepilotlite"
-  },
-  {
-    "name": "Hackers",
-    "subtitle": "A native Hacker News reader for iPhone and iPad",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Hackers/icon.webp",
-    "version": "5.6.4+175",
-    "date": "2026-12-02T12:19:12Z",
-    "size": "10.9 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/weiran/Hackers/releases/download/v5.6.4%2B175/Hackers.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/weiran/Hackers",
-        ""
-      ]
-    ],
-    "search": "hackers"
   },
   {
     "name": "RepoPocket",
