@@ -33,6 +33,7 @@ struct ProjectsView: View {
                 }
             }
             .navigationTitle("工作区")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { importing = true } label: { Image(systemName: "plus") }
@@ -357,6 +358,7 @@ struct FilesView: View {
                 }
             }
             .navigationTitle("文件")
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, prompt: "搜索")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -893,6 +895,7 @@ struct AppsTabView: View {
                 }
             }
             .navigationTitle("应用")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
@@ -1065,6 +1068,7 @@ struct DownloadsView: View {
                 }
             }
             .navigationTitle("下载")
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear { reload() }
         }
     }
