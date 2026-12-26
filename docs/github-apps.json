@@ -1,5 +1,29 @@
 [
   {
+    "name": "Open Screen Sharing",
+    "subtitle": "Remote desktop client optimized for Mac screen sharing",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/OpenScreenSharing/icon.webp",
+    "version": "1.1.1",
+    "date": "2026-12-26T03:46:00Z",
+    "size": "11.6 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/nekohasekai/open-screen-sharing/releases/download/v1.1.1/OpenScreenSharing.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/nekohasekai/open-screen-sharing",
+        ""
+      ]
+    ],
+    "search": "open screen sharing"
+  },
+  {
     "name": "TwinDesk",
     "subtitle": "Use your iPhone and your computers as one desk",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
@@ -1913,30 +1937,6 @@
       ]
     ],
     "search": "airbeep"
-  },
-  {
-    "name": "Open Screen Sharing",
-    "subtitle": "Remote desktop client optimized for Mac screen sharing",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/OpenScreenSharing/icon.webp",
-    "version": "1.1.0",
-    "date": "2026-12-13T16:22:29Z",
-    "size": "11.7 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/nekohasekai/open-screen-sharing/releases/download/v1.1.0/OpenScreenSharing.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/nekohasekai/open-screen-sharing",
-        ""
-      ]
-    ],
-    "search": "open screen sharing"
   },
   {
     "name": "Swipt",
