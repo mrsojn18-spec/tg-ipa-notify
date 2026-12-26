@@ -1,63 +1,451 @@
 import SwiftUI
 
-/// 项目: signed packages that can be reinstalled or exported.
+/// 项目: imported IPA workspaces, like LCSign project detail.
 struct ProjectsView: View {
     @ObservedObject var cert: CertStore
-    @ObservedObject private var library = SignedLibrary.shared
+    @State private var projects: [ProjectMeta] = []
     @State private var importing = false
-    @State private var importFile: IdentifiableFile?
+    @State private var message = ""
 
     var body: some View {
         NavigationStack {
             List {
-                if library.records.isEmpty {
+                if projects.isEmpty {
                     ContentUnavailableView("还没有项目", systemImage: "shippingbox",
-                        description: Text("在「应用」里签名安装后，签好的包会存在这里，可重新安装或导出。"))
+                        description: Text("点右上角 + 导入 IPA，解包成项目后可改名、加插件、选证书再签名。"))
                 }
-                ForEach(library.records) { record in
+                ForEach(projects) { meta in
                     NavigationLink {
-                        RecordDetailView(record: record)
+                        ProjectDetailView(meta: meta, cert: cert)
                     } label: {
-                        HStack(spacing: 12) {
-                            AsyncImage(url: record.iconURL.flatMap(URL.init)) { img in
-                                img.resizable().scaledToFill()
-                            } placeholder: { Color.gray.opacity(0.3) }
-                            .frame(width: 48, height: 48)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(record.name).font(.headline).lineLimit(1)
-                                Text("v\(record.version) · \(record.bundleId)")
-                                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                Text(record.date.formatted(date: .abbreviated, time: .shortened))
-                                    .font(.caption2).foregroundStyle(.secondary)
-                            }
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(meta.name).font(.headline).lineLimit(1)
+                            Text("v\(meta.version) · \(meta.bundleId) · 插件 \(meta.plugins.count)")
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
                 }
                 .onDelete { offsets in
-                    for i in offsets { library.delete(library.records[i]) }
+                    for i in offsets { ProjectStore.delete(projects[i]) }
+                    reload()
+                }
+                if !message.isEmpty {
+                    Text(message).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("项目")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        importing = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
+                    Button { importing = true } label: { Image(systemName: "plus") }
                 }
             }
             .sheet(isPresented: $importing) {
                 DocumentPicker { urls in
-                    importFile = urls.first.map(IdentifiableFile.init)
+                    guard let url = urls.first else { return }
+                    do {
+                        _ = try ProjectStore.create(from: url)
+                        message = ""
+                    } catch {
+                        message = "导入失败：\(error.localizedDescription)"
+                    }
+                    reload()
                 }
             }
-            .sheet(item: $importFile) { file in
-                ImportSignView(file: file.url, cert: cert)
-            }
-            .onAppear { library.load() }
+            .onAppear { reload() }
         }
+    }
+    private func reload() { projects = ProjectStore.list() }
+}
+
+struct ProjectDetailView: View {
+    @State var meta: ProjectMeta
+    @ObservedObject var cert: CertStore
+    @StateObject private var installer = Installer()
+    @State private var addingPlugin = false
+    @State private var showInstall = false
+    @State private var showDeps = false
+    @State private var busy = false
+    @State private var status = ""
+    @AppStorage("auto-install") private var autoInstall = true
+
+    var body: some View {
+        List {
+            Section("应用信息") {
+                TextField("名称", text: $meta.name)
+                TextField("包名", text: $meta.bundleId)
+                    .autocapitalization(.none)
+                TextField("版本号", text: $meta.version)
+            }
+            Section("输出") {
+                TextField("输出文件名", text: $meta.outputName)
+                Picker("导出格式", selection: $meta.outputFormat) {
+                    Text("IPA").tag("ipa")
+                    Text("TIPA").tag("tipa")
+                }.pickerStyle(.segmented)
+                Picker("压缩级别", selection: $meta.fastCompression) {
+                    Text("快速").tag(true)
+                    Text("标准").tag(false)
+                }.pickerStyle(.segmented)
+            }
+            Section("已注入插件") {
+                if meta.plugins.isEmpty {
+                    Text("还没有插件，点下面添加 dylib。")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(meta.plugins, id: \.self) { name in
+                    Text(name).lineLimit(1)
+                }
+                .onDelete { offsets in
+                    for i in offsets {
+                        try? FileManager.default.removeItem(
+                            at: ProjectStore.pluginsDir(meta.id)
+                                .appendingPathComponent(meta.plugins[i]))
+                    }
+                    meta.plugins.remove(atOffsets: offsets)
+                    save()
+                }
+                Button("添加插件") { addingPlugin = true }
+                Toggle("同时注入扩展", isOn: $meta.injectIntoExtensions)
+                Toggle("移除扩展", isOn: $meta.removeExtensions)
+            }
+            Section("签名证书") {
+                Picker("证书", selection: $meta.certSlotId) {
+                    Text("当前证书").tag("")
+                    ForEach(cert.slots) { slot in
+                        Text(slot.name).tag(slot.id)
+                    }
+                }
+            }
+            Section {
+                Button("主程序依赖（\(deps.count) 条）") { showDeps = true }
+                NavigationLink("浏览工作区文件夹") {
+                    FileBrowserView(root: ProjectStore.workDir(meta.id),
+                                    title: "工作区", cert: cert)
+                }
+            }
+            Section {
+                Button {
+                    sign()
+                } label: {
+                    HStack {
+                        Spacer()
+                        if busy { ProgressView() }
+                        Text(busy ? "处理中…" : "签名并安装").bold()
+                        Spacer()
+                    }
+                }
+                .disabled(busy)
+                if !status.isEmpty {
+                    Text(status).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .navigationTitle("项目详情")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: meta.name) { save() }
+        .onChange(of: meta.bundleId) { save() }
+        .onChange(of: meta.version) { save() }
+        .onChange(of: meta.outputName) { save() }
+        .onChange(of: meta.outputFormat) { save() }
+        .onChange(of: meta.fastCompression) { save() }
+        .onChange(of: meta.certSlotId) { save() }
+        .onChange(of: meta.injectIntoExtensions) { save() }
+        .onChange(of: meta.removeExtensions) { save() }
+        .sheet(isPresented: $addingPlugin) {
+            DocumentPicker { urls in
+                for url in urls where url.pathExtension.lowercased() == "dylib" {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    let dest = ProjectStore.pluginsDir(meta.id)
+                        .appendingPathComponent(url.lastPathComponent)
+                    try? FileManager.default.removeItem(at: dest)
+                    try? FileManager.default.copyItem(at: url, to: dest)
+                    if scoped { url.stopAccessingSecurityScopedResource() }
+                    if !meta.plugins.contains(url.lastPathComponent) {
+                        meta.plugins.append(url.lastPathComponent)
+                    }
+                }
+                save()
+            }
+        }
+        .sheet(isPresented: $showDeps) {
+            NavigationStack {
+                List(deps, id: \.self) { Text($0).font(.caption).lineLimit(2) }
+                    .navigationTitle("主程序依赖")
+                    .navigationBarTitleDisplayMode(.inline)
+            }
+        }
+        .sheet(isPresented: $showInstall) {
+            if let url = installer.installURL {
+                SafariView(url: url).ignoresSafeArea()
+            }
+        }
+        .onChange(of: installer.payloadStarted) { started in
+            if started { showInstall = false }
+        }
+        .onChange(of: installer.installStatus) { text in
+            if !text.isEmpty { status = text }
+        }
+    }
+
+    private var deps: [String] {
+        guard let app = ProjectStore.appURL(meta) else { return [] }
+        return MachODeps.list(appURL: app)
+    }
+    private func save() { ProjectStore.save(meta) }
+    private func sign() {
+        save()
+        busy = true
+        status = "准备中…"
+        Task {
+            do {
+                let signed = try await SigningService().signProject(
+                    meta: meta, cert: cert) { stage in
+                    Task { @MainActor in status = stage.rawValue }
+                }
+                await MainActor.run {
+                    busy = false
+                    if autoInstall {
+                        do {
+                            try installer.prepare(signed)
+                            status = installer.installStatus
+                            showInstall = true
+                        } catch {
+                            status = "已签名，安装准备失败：\(error.localizedDescription)"
+                        }
+                    } else {
+                        status = "签名完成，已存入「应用-已签名」"
+                    }
+                }
+            } catch {
+                await MainActor.run {
+                    busy = false
+                    status = "失败：\(error.localizedDescription)"
+                }
+            }
+        }
+    }
+}
+
+/// 应用-已签名: signed packages list with multi-select delete.
+struct SignedAppsView: View {
+    @ObservedObject private var library = SignedLibrary.shared
+    @State private var selection = Set<String>()
+    @State private var editing = false
+
+    var body: some View {
+        List(selection: $selection) {
+            if library.records.isEmpty {
+                Text("还没有签好的应用").foregroundStyle(.secondary)
+            }
+            ForEach(library.records) { record in
+                NavigationLink {
+                    RecordDetailView(record: record)
+                } label: {
+                    HStack(spacing: 12) {
+                        AsyncImage(url: record.iconURL.flatMap(URL.init)) { img in
+                            img.resizable().scaledToFill()
+                        } placeholder: { Color.gray.opacity(0.3) }
+                        .frame(width: 48, height: 48)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("\(record.name)  \(record.version)")
+                                .font(.headline).lineLimit(1)
+                            Text("\(record.bundleId)  已签名")
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            Text("\(sizeText(record)) · \(record.date.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .tag(record.id)
+            }
+            .onDelete { offsets in
+                for i in offsets { library.delete(library.records[i]) }
+            }
+        }
+        .environment(\.editMode, .constant(editing ? .active : .inactive))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if editing {
+                    Button("删除所选", role: .destructive) {
+                        for record in library.records where selection.contains(record.id) {
+                            library.delete(record)
+                        }
+                        selection = []
+                        editing = false
+                    }
+                }
+                Button(editing ? "完成" : "选择") {
+                    editing.toggle()
+                    if !editing { selection = [] }
+                }
+            }
+        }
+        .onAppear { library.load() }
+    }
+    private func sizeText(_ record: SignedRecord) -> String {
+        let size = (try? FileManager.default.attributesOfItem(
+            atPath: library.fileURL(record).path)[.size] as? Int) ?? 0
+        return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+    }
+}
+
+/// 文件: InputFile / Output / Projects folders.
+struct FilesView: View {
+    @ObservedObject var cert: CertStore
+    var body: some View {
+        NavigationStack {
+            List {
+                NavigationLink {
+                    FileBrowserView(root: FileStore.input, title: "InputFile", cert: cert)
+                } label: { folderRow("InputFile", "导入的 IPA / dylib") }
+                NavigationLink {
+                    FileBrowserView(root: FileStore.output, title: "Output", cert: cert)
+                } label: { folderRow("Output", "签好的包") }
+                NavigationLink {
+                    FileBrowserView(root: FileStore.projects, title: "Projects", cert: cert)
+                } label: { folderRow("Projects", "项目工作区") }
+            }
+            .navigationTitle("文件")
+        }
+    }
+    private func folderRow(_ name: String, _ sub: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "folder.fill").foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                Text(sub).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+struct FileBrowserView: View {
+    let root: URL
+    let title: String
+    @ObservedObject var cert: CertStore
+    @State private var items: [URL] = []
+    @State private var query = ""
+    @State private var importing = false
+    @State private var message = ""
+    @State private var renameTarget: URL?
+    @State private var renameText = ""
+
+    var body: some View {
+        List {
+            ForEach(filtered, id: \.path) { url in
+                row(url)
+                    .swipeActions {
+                        Button("删除", role: .destructive) {
+                            try? FileManager.default.removeItem(at: url)
+                            SignedLibrary.shared.load()
+                            reload()
+                        }
+                        Button("重命名") {
+                            renameTarget = url
+                            renameText = url.lastPathComponent
+                        }
+                    }
+            }
+            if !message.isEmpty {
+                Text(message).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, prompt: "搜索文件")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { importing = true } label: {
+                    Image(systemName: "square.and.arrow.down")
+                }
+            }
+        }
+        .sheet(isPresented: $importing) {
+            DocumentPicker { urls in
+                for url in urls {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    let dest = root.appendingPathComponent(url.lastPathComponent)
+                    try? FileManager.default.removeItem(at: dest)
+                    try? FileManager.default.copyItem(at: url, to: dest)
+                    if scoped { url.stopAccessingSecurityScopedResource() }
+                }
+                reload()
+            }
+        }
+        .alert("重命名", isPresented: Binding(
+            get: { renameTarget != nil },
+            set: { if !$0 { renameTarget = nil } })) {
+            TextField("新名称", text: $renameText)
+            Button("取消", role: .cancel) { renameTarget = nil }
+            Button("确定") {
+                if let target = renameTarget, !renameText.isEmpty {
+                    try? FileManager.default.moveItem(
+                        at: target,
+                        to: root.appendingPathComponent(renameText))
+                }
+                renameTarget = nil
+                reload()
+            }
+        }
+        .onAppear { reload() }
+    }
+
+    private var filtered: [URL] {
+        query.isEmpty ? items
+            : items.filter { $0.lastPathComponent.localizedCaseInsensitiveContains(query) }
+    }
+
+    @ViewBuilder
+    private func row(_ url: URL) -> some View {
+        var isDir: ObjCBool = false
+        let _ = FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir)
+        if isDir.boolValue {
+            NavigationLink {
+                FileBrowserView(root: url, title: url.lastPathComponent, cert: cert)
+            } label: { label(url, isDir: true) }
+        } else if url.pathExtension.lowercased() == "ipa"
+                    || url.pathExtension.lowercased() == "tipa" {
+            Button {
+                do {
+                    let meta = try ProjectStore.create(from: url)
+                    message = "已创建项目「\(meta.name)」，去「项目」页签名"
+                } catch {
+                    message = "创建项目失败：\(error.localizedDescription)"
+                }
+            } label: { label(url, isDir: false) }
+            .buttonStyle(.plain)
+        } else {
+            HStack {
+                label(url, isDir: false)
+                Spacer()
+                ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
+            }
+        }
+    }
+
+    private func label(_ url: URL, isDir: Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: isDir ? "folder.fill" : "doc.fill")
+                .foregroundStyle(isDir ? .orange : .secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(url.lastPathComponent).lineLimit(1)
+                Text(detail(url, isDir: isDir))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+    private func detail(_ url: URL, isDir: Bool) -> String {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        let date = (attrs?[.modificationDate] as? Date)?
+            .formatted(date: .abbreviated, time: .shortened) ?? ""
+        if isDir { return "\(date) · 文件夹" }
+        let size = (attrs?[.size] as? Int) ?? 0
+        return "\(date) · \(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))"
+    }
+    private func reload() {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
+        items = names.sorted().map { root.appendingPathComponent($0) }
     }
 }
 
@@ -123,75 +511,6 @@ struct RecordDetailView: View {
         } catch {
             status = "失败：\(error.localizedDescription)"
         }
-    }
-}
-
-/// 文件: local signed packages and storage cleanup.
-struct FilesView: View {
-    @State private var files: [(name: String, size: Int)] = []
-    @State private var message = ""
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section("已签名包（\(totalText)）") {
-                    if files.isEmpty {
-                        Text("暂无文件").foregroundStyle(.secondary)
-                    }
-                    ForEach(files, id: \.name) { file in
-                        HStack {
-                            Text(file.name).lineLimit(1)
-                            Spacer()
-                            Text(sizeText(file.size))
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    .onDelete { offsets in
-                        for i in offsets {
-                            try? FileManager.default.removeItem(
-                                at: SignedLibrary.shared.dir.appendingPathComponent(files[i].name))
-                        }
-                        SignedLibrary.shared.load()
-                        reload()
-                    }
-                }
-                Section {
-                    Button("清理临时文件") { cleanTemp() }
-                    if !message.isEmpty {
-                        Text(message).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .navigationTitle("文件")
-            .onAppear { reload() }
-        }
-    }
-
-    private var totalText: String {
-        sizeText(files.reduce(0) { $0 + $1.size })
-    }
-    private func sizeText(_ bytes: Int) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
-    }
-    private func reload() {
-        let dir = SignedLibrary.shared.dir
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-        files = names.filter { $0.hasSuffix(".ipa") }.sorted().map { name in
-            let size = (try? FileManager.default.attributesOfItem(
-                atPath: dir.appendingPathComponent(name).path)[.size] as? Int) ?? 0
-            return (name, size)
-        }
-    }
-    private func cleanTemp() {
-        let tmp = FileManager.default.temporaryDirectory
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: tmp.path)) ?? []
-        var removed = 0
-        for name in names {
-            if (try? FileManager.default.removeItem(
-                at: tmp.appendingPathComponent(name))) != nil { removed += 1 }
-        }
-        message = "已清理 \(removed) 项临时文件"
-        reload()
     }
 }
 
