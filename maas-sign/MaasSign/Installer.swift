@@ -17,6 +17,7 @@ final class Installer: ObservableObject {
     @Published var installStatus = ""
     @Published var payloadStarted = false
     @Published var needsSafari = false
+    var onFinish: (() -> Void)?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     func prepare(_ signed: SignedApp) throws {
@@ -33,6 +34,7 @@ final class Installer: ObservableObject {
         server.onPayloadFinish = { [weak self] in
             DispatchQueue.main.async {
                 self?.installStatus = "安装包已交给系统，正在安装。装完回桌面看图标。"
+                self?.onFinish?()
             }
         }
         try server.start()
