@@ -22,17 +22,16 @@ extension View {
     }
 }
 
-/// 顶部导航栏统一成毛玻璃：标题和按钮浮在内容上，内容从栏下穿过而不是被一条实底遮死。
+/// 顶部交给 iOS 26 系统自带的 Liquid Glass：内容从栏下滚过时由系统做
+/// 「滚动边缘效果」的模糊过渡，标题和工具按钮浮在上面。
+/// 注意：绝不能再用 UINavigationBarAppearance 铺材质，那会覆盖掉系统的玻璃，变成一条灰带。
 enum GlassChrome {
     static func applyNavigationBar() {
+        // 低版本没有 Liquid Glass，用超薄模糊顶栏；iOS 26 及以上保持系统默认外观。
+        guard #unavailable(iOS 26.0) else { return }
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
-        // iOS 26 交给系统：栏底完全透明，页面背景原样透上来，不再叠一层材质变成灰条。
-        if #available(iOS 26.0, *) {
-            appearance.backgroundEffect = nil
-        } else {
-            appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
-        }
+        appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
         appearance.backgroundColor = .clear
         appearance.shadowColor = .clear
         let bar = UINavigationBar.appearance()

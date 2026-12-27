@@ -1784,6 +1784,9 @@ struct UnsignedAppsView: View {
             ProjectDetailView(meta: meta, cert: cert)
         }
         .onAppear { reload() }
+        .onReceive(NotificationCenter.default.publisher(for: .filesChanged)) { _ in
+            reload()
+        }
     }
     private func ipaSize(_ url: URL) -> String {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
@@ -1821,8 +1824,10 @@ struct DownloadsView: View {
     @ObservedObject var cert: CertStore
     @State private var urlText = ""
     @State private var downloading = false
+    @State private var percent = -1
     @State private var message = ""
     @State private var files: [URL] = []
+    @State private var downloader = IPAFileDownloader()
 
     var body: some View {
         NavigationStack {
@@ -1835,11 +1840,23 @@ struct DownloadsView: View {
                         download()
                     } label: {
                         HStack {
-                            if downloading { ProgressView() }
-                            Text(downloading ? "下载中…" : "开始下载")
+                            Spacer()
+                            Text(downloading ? downloadLabel : "开始下载").bold()
+                            Spacer()
                         }
                     }
                     .disabled(downloading || urlText.isEmpty)
+                    if downloading {
+                        Button(role: .destructive) {
+                            downloader.cancel()
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Text("取消下载")
+                                Spacer()
+                            }
+                        }
+                    }
                     if !message.isEmpty {
                         Text(message).font(.caption).foregroundStyle(.secondary)
                     }
@@ -1880,6 +1897,9 @@ struct DownloadsView: View {
             .navigationTitle("下载")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { reload() }
+            .onReceive(NotificationCenter.default.publisher(for: .filesChanged)) { _ in
+                reload()
+            }
         }
     }
     private func metaText(_ url: URL) -> String {
@@ -1900,33 +1920,59 @@ struct DownloadsView: View {
         files = names.map { FileStore.downloads.appendingPathComponent($0) }
             .sorted { downloadDate($0) > downloadDate($1) }
     }
+    private var downloadLabel: String {
+        percent >= 0 ? "下载中 \(percent)%" : "下载中…"
+    }
+
+    /// 「12.4 MB / 28.9 MB · 3.2 MB/s」
+    private func downloadLine(received: Int64, total: Int64, speed: Double) -> String {
+        var line = ByteCountFormatter.string(fromByteCount: received, countStyle: .file)
+        if total > 0 {
+            line += " / " + ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
+        }
+        if speed > 0 {
+            line += " · " + ByteCountFormatter.string(fromByteCount: Int64(speed),
+                                                      countStyle: .file) + "/s"
+        }
+        return "正在下载 " + line
+    }
+
     private func download() {
         guard let url = URL(string: urlText.trimmingCharacters(in: .whitespaces)) else {
             message = "链接不对"
             return
         }
+        let guess = url.lastPathComponent.isEmpty ? "download.ipa" : url.lastPathComponent
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(guess)
+        let dest = FileStore.downloads.appendingPathComponent(guess)
         downloading = true
-        message = "下载中…"
+        percent = -1
+        message = "准备下载…"
         Task {
             do {
-                let (tmp, response) = try await URLSession.shared.download(from: url)
-                let name = response.suggestedFilename
-                    ?? url.lastPathComponent
-                let dest = FileStore.downloads.appendingPathComponent(
-                    name.isEmpty ? "download.ipa" : name)
+                _ = try await downloader.download(from: url, to: tmp) { received, total, speed in
+                    if total > 0 {
+                        percent = Int((Double(received) / Double(total) * 100).rounded())
+                    }
+                    message = downloadLine(received: received, total: total, speed: speed)
+                }
                 try? FileManager.default.removeItem(at: dest)
-                try FileManager.default.moveItem(at: tmp, to: dest)
-                await MainActor.run {
-                    downloading = false
+                try? FileManager.default.moveItem(at: tmp, to: dest)
+                downloading = false
+                percent = -1
+                if FileManager.default.fileExists(atPath: dest.path) {
                     message = "下载完成：\(dest.lastPathComponent)"
                     urlText = ""
                     reload()
+                    NotificationCenter.default.post(name: .filesChanged, object: nil)
+                } else {
+                    message = "下载失败：链接不是 IPA"
                 }
             } catch {
-                await MainActor.run {
-                    downloading = false
-                    message = "下载失败：\(error.localizedDescription)"
-                }
+                downloading = false
+                percent = -1
+                message = IPAFileDownloader.isCancelled(error)
+                    ? "已取消下载" : "下载失败：\(error.localizedDescription)"
             }
         }
     }

@@ -110,23 +110,6 @@ final class StdoutCapture {
 }
 
 final class SigningService {
-    /// 只下载应用源里的 IPA 到本地，不签名；落地成项目由调用方负责。
-    /// 回传（已收字节、总字节、瞬时速度 字节/秒），总字节未知时为 -1。
-    func download(app: SourceApp,
-                  progress: @escaping @MainActor (Int64, Int64, Double) -> Void)
-    async throws -> URL {
-        guard let url = app.downloadURL else { throw SignError.noApp }
-        let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(app.name)-\(app.version).ipa")
-        try? FileManager.default.removeItem(at: dest)
-        let delegate = DownloadDelegate(dest: dest, onProgress: progress)
-        let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
-        defer { session.invalidateAndCancel() }
-        return try await withCheckedThrowingContinuation { continuation in
-            delegate.continuation = continuation
-            session.downloadTask(with: url).resume()
-        }
-    }
 
     func signLocalPack(file: URL, cert: CertStore,
                        options: SignOptions = SignOptions(),
@@ -493,6 +476,39 @@ final class SigningService {
     }
 }
 
+
+/// 可取消的 IPA 下载：回传（已收字节、总字节、瞬时速度 字节/秒），中途可取消。
+final class IPAFileDownloader {
+    private var session: URLSession?
+
+    func download(from url: URL, to dest: URL,
+                  progress: @escaping @MainActor (Int64, Int64, Double) -> Void)
+    async throws -> URL {
+        try? FileManager.default.removeItem(at: dest)
+        let delegate = DownloadDelegate(dest: dest, onProgress: progress)
+        let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
+        self.session = session
+        defer {
+            session.invalidateAndCancel()
+            self.session = nil
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            delegate.continuation = continuation
+            session.downloadTask(with: url).resume()
+        }
+    }
+
+    /// 取消下载：中断会话，`download` 会抛取消错误。
+    func cancel() {
+        session?.invalidateAndCancel()
+    }
+
+    static func isCancelled(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        if let urlError = error as? URLError, urlError.code == .cancelled { return true }
+        return false
+    }
+}
 
 /// 下载进度代理：统计已收字节与瞬时速度，完成后把临时文件挪到目标路径。
 private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {

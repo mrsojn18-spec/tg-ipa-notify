@@ -1,6 +1,11 @@
 import Foundation
 import SwiftUI
 
+extension Notification.Name {
+    /// 文件目录（InputFile / Downloads / Output）发生变化，列表页据此重新扫描。
+    static let filesChanged = Notification.Name("maas.filesChanged")
+}
+
 /// 列表小字里的时间统一成「2026/12/27 15:54」这种写法。
 enum Stamp {
     private static let formatter: DateFormatter = {

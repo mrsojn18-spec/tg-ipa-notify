@@ -106,7 +106,10 @@ enum ProjectStore {
     }
 
     static func create(from file: URL) throws -> ProjectMeta {
-        if let reused = existing(source: file.lastPathComponent) { return reused }
+        if let reused = existing(source: file.lastPathComponent) {
+            NotificationCenter.default.post(name: .filesChanged, object: nil)
+            return reused
+        }
         let scoped = file.startAccessingSecurityScopedResource()
         defer { if scoped { file.stopAccessingSecurityScopedResource() } }
         let id = UUID().uuidString
@@ -139,10 +142,12 @@ enum ProjectStore {
         _ = pluginsDir(id)
         save(meta)
         LogStore.append("创建项目 \(name) \(version)")
+        NotificationCenter.default.post(name: .filesChanged, object: nil)
         return meta
     }
     static func delete(_ meta: ProjectMeta) {
         try? FileManager.default.removeItem(at: dir(meta.id))
+        NotificationCenter.default.post(name: .filesChanged, object: nil)
     }
 }
 

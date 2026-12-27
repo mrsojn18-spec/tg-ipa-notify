@@ -95,6 +95,8 @@ struct ContentView: View {
         } message: { Text(importMessage) }
         .onChange(of: tab) { _, _ in
             searchFocused = false
+            // 切 Tab 时让文件类页面重新扫目录：下载/导入可能发生在别的页。
+            NotificationCenter.default.post(name: .filesChanged, object: nil)
         }
     }
 
@@ -292,6 +294,7 @@ struct AppDetailView: View {
     @State private var busy = false
     @State private var percent = -1
     @State private var openedProject: ProjectMeta?
+    @State private var downloader = IPAFileDownloader()
 
     var body: some View {
         List {
@@ -328,6 +331,17 @@ struct AppDetailView: View {
                     }
                 }
                 .disabled(busy || app.downloadURL == nil)
+                if busy {
+                    Button(role: .destructive) {
+                        downloader.cancel()
+                    } label: {
+                        HStack(spacing: 8) {
+                            Spacer()
+                            Text("取消下载")
+                            Spacer()
+                        }
+                    }
+                }
             } footer: {
                 if !status.isEmpty {
                     Text(status)
@@ -360,15 +374,21 @@ struct AppDetailView: View {
         percent = -1
         status = "准备下载…"
         defer { busy = false }
+        guard let url = app.downloadURL else {
+            status = "这个应用没有可用的下载链接"
+            return
+        }
+        let tmp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(app.name)-\(app.version).ipa")
         do {
-            let tmp = try await SigningService().download(app: app) { received, total, speed in
+            _ = try await downloader.download(from: url, to: tmp) { received, total, speed in
                 if total > 0 {
                     percent = Int((Double(received) / Double(total) * 100).rounded())
                 }
                 status = downloadLine(received: received, total: total, speed: speed)
             }
-            percent = -1
             status = "解包中…"
+            percent = -1
             let name = "\(app.name)-\(app.version).ipa"
             let dest = FileStore.downloads.appendingPathComponent(name)
             try? FileManager.default.removeItem(at: dest)
@@ -379,8 +399,12 @@ struct AppDetailView: View {
             openedProject = meta
         } catch {
             percent = -1
-            status = "失败：\(error.localizedDescription)"
-            LogStore.append("下载创建项目失败 \(app.name)：\(error.localizedDescription)")
+            if IPAFileDownloader.isCancelled(error) {
+                status = "已取消下载"
+            } else {
+                status = "失败：\(error.localizedDescription)"
+                LogStore.append("下载创建项目失败 \(app.name)：\(error.localizedDescription)")
+            }
         }
     }
 
