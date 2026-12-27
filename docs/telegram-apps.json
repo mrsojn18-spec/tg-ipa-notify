@@ -1,5 +1,29 @@
 [
   {
+    "name": "lara f2",
+    "subtitle": "lara-f2_1.0.27_秋名山.ipa",
+    "icon": "",
+    "version": "1.0.27",
+    "date": "2026-12-27T14:14:59+00:00",
+    "size": "6.8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6911",
+        ""
+      ]
+    ],
+    "search": "lara-f2_1.0.27_秋名山.ipa"
+  },
+  {
     "name": "IPCCWatch",
     "subtitle": "IPCCWatch-5.3.ipa",
     "icon": "",
@@ -17,30 +41,6 @@
       ]
     ],
     "search": "ipccwatch-5.3.ipa"
-  },
-  {
-    "name": "lara f2",
-    "subtitle": "lara-f2_1.0.25_秋名山.ipa",
-    "icon": "",
-    "version": "1.0.25",
-    "date": "2026-12-27T10:42:03+00:00",
-    "size": "6.8 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/Ping-2o/lara-f2",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6904",
-        ""
-      ]
-    ],
-    "search": "lara-f2_1.0.25_秋名山.ipa"
   },
   {
     "name": "FPSync (6) i4授权",
