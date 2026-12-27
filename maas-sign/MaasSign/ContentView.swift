@@ -140,7 +140,15 @@ struct ContentView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
-        .background(headerPinned ? AnyShapeStyle(Material.bar) : AnyShapeStyle(Color.clear))
+        .background {
+            if headerPinned {
+                // 吸顶后这条分段的玻璃上沿比导航栏底边低约 7pt，
+                // 不补这一段就会露出一块没盖住的内容，看着像一道缝，所以向上多铺 8pt。
+                Rectangle()
+                    .fill(Material.bar)
+                    .padding(.top, -8)
+            }
+        }
     }
 
     private var sourceListContent: some View {
