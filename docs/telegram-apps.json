@@ -1,5 +1,29 @@
 [
   {
+    "name": "lara f2",
+    "subtitle": "lara-f2_1.0.16_秋名山.ipa",
+    "icon": "",
+    "version": "1.0.16",
+    "date": "2026-12-27T06:37:37+00:00",
+    "size": "5.9 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6896",
+        ""
+      ]
+    ],
+    "search": "lara-f2_1.0.16_秋名山.ipa"
+  },
+  {
     "name": "Cyanide",
     "subtitle": "Cyanide-2.0.0-beta1.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
@@ -22,25 +46,6 @@
       ]
     ],
     "search": "cyanide-2.0.0-beta1.ipa"
-  },
-  {
-    "name": "lara f2",
-    "subtitle": "lara-f2_1.0.14.ipa",
-    "icon": "",
-    "version": "1.0.14",
-    "date": "2026-12-27T05:52:37+00:00",
-    "size": "5.9 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6893",
-        ""
-      ]
-    ],
-    "search": "lara-f2_1.0.14.ipa"
   },
   {
     "name": "IPCCWatch",
@@ -115,6 +120,11 @@
     "source": "tg",
     "website": "",
     "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/ResistanceTo/MiniWatts",
+        ""
+      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6880",
