@@ -16,10 +16,7 @@ final class ProjectMetaStore: ObservableObject {
 struct ProjectDetailView: View {
     @StateObject private var metaStore: ProjectMetaStore
     @ObservedObject var cert: CertStore
-    private var meta: ProjectMeta {
-        get { metaStore.meta }
-        set { metaStore.meta = newValue }
-    }
+    private var meta: ProjectMeta { metaStore.meta }
 
     private var metaBinding: Binding<ProjectMeta> {
         Binding(
@@ -152,15 +149,15 @@ struct ProjectDetailView: View {
         }
         .navigationTitle("项目详情")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: meta.name) { _ in save() }
-        .onChange(of: meta.bundleId) { _ in save() }
-        .onChange(of: meta.version) { _ in save() }
-        .onChange(of: meta.outputName) { _ in save() }
-        .onChange(of: meta.outputFormat) { _ in save() }
-        .onChange(of: meta.fastCompression) { _ in save() }
-        .onChange(of: meta.certSlotId) { _ in save() }
-        .onChange(of: meta.plugins) { _ in save() }
-        .onChange(of: meta.useGlobalPlugins) { enabled in
+        .onChange(of: meta.name) { _, _ in save() }
+        .onChange(of: meta.bundleId) { _, _ in save() }
+        .onChange(of: meta.version) { _, _ in save() }
+        .onChange(of: meta.outputName) { _, _ in save() }
+        .onChange(of: meta.outputFormat) { _, _ in save() }
+        .onChange(of: meta.fastCompression) { _, _ in save() }
+        .onChange(of: meta.certSlotId) { _, _ in save() }
+        .onChange(of: meta.plugins) { _, _ in save() }
+        .onChange(of: meta.useGlobalPlugins) { _, enabled in
             save()
             TaskDiagnostics.shared.record(
                 taskID: meta.id,
@@ -171,8 +168,8 @@ struct ProjectDetailView: View {
                     : "签名将使用项目内 \(meta.plugins.count) 个插件"
             )
         }
-        .onChange(of: meta.injectIntoExtensions) { _ in save() }
-        .onChange(of: meta.removeExtensions) { _ in save() }
+        .onChange(of: meta.injectIntoExtensions) { _, _ in save() }
+        .onChange(of: meta.removeExtensions) { _, _ in save() }
         .sheet(isPresented: $addingPlugin) {
             DocumentPicker { urls in
                 for url in urls where url.pathExtension.lowercased() == "dylib" {
@@ -183,7 +180,9 @@ struct ProjectDetailView: View {
                     try? FileManager.default.copyItem(at: url, to: dest)
                     if scoped { url.stopAccessingSecurityScopedResource() }
                     if !meta.plugins.contains(url.lastPathComponent) {
-                        meta.plugins.append(url.lastPathComponent)
+                        var updated = meta
+                        updated.plugins.append(url.lastPathComponent)
+                        metaStore.meta = updated
                     }
                 }
                 save()
@@ -253,7 +252,9 @@ struct ProjectDetailView: View {
     private func removeProjectPlugin(_ name: String) {
         try? FileManager.default.removeItem(
             at: ProjectStore.pluginsDir(meta.id).appendingPathComponent(name))
-        meta.plugins.removeAll { $0 == name }
+        var updated = meta
+        updated.plugins.removeAll { $0 == name }
+        metaStore.meta = updated
         save()
         TaskDiagnostics.shared.record(
             taskID: meta.id,

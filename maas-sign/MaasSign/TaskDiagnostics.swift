@@ -25,13 +25,7 @@ final class TaskDiagnostics: ObservableObject {
     init() { load() }
 
     func record(taskID: String, taskName: String, stage: String, message: String = "", level: String = "info") {
-        if Thread.isMainThread {
-            append(taskID: taskID, taskName: taskName, stage: stage, message: message, level: level)
-        } else {
-            DispatchQueue.main.async { [weak self] in
-                self?.append(taskID: taskID, taskName: taskName, stage: stage, message: message, level: level)
-            }
-        }
+        append(taskID: taskID, taskName: taskName, stage: stage, message: message, level: level)
     }
 
     private func append(taskID: String, taskName: String, stage: String, message: String, level: String) {
@@ -171,18 +165,18 @@ final class CrashDiagnostics: ObservableObject {
             CrashDiagnostics.persist(report)
         }
 
-        installSignalHandler(SIGABRT, name: "SIGABRT")
-        installSignalHandler(SIGSEGV, name: "SIGSEGV")
-        installSignalHandler(SIGBUS, name: "SIGBUS")
-        installSignalHandler(SIGTRAP, name: "SIGTRAP")
+        Self.installSignalHandler(SIGABRT, name: "SIGABRT")
+        Self.installSignalHandler(SIGSEGV, name: "SIGSEGV")
+        Self.installSignalHandler(SIGBUS, name: "SIGBUS")
+        Self.installSignalHandler(SIGTRAP, name: "SIGTRAP")
     }
 
     private static func installSignalHandler(_ signal: Int32, name: String) {
         var action = sigaction()
-        action.__sigaction_u.__sa_handler = { _ in
+        action.__sigaction_u.__sa_handler = { receivedSignal in
             persistSignal(name)
-            signal(signal, SIG_DFL)
-            raise(signal)
+            signal(receivedSignal, SIG_DFL)
+            raise(receivedSignal)
         }
         sigemptyset(&action.sa_mask)
         action.sa_flags = 0

@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 struct BatchView: View {
     @ObservedObject var queue = BatchQueue.shared
-    @StateObject var sourceStore = SourceStore.shared
+    @ObservedObject var sourceStore = SourceStore.shared
     @State private var showSourcePicker = false
     @State private var showFilePicker = false
     @State private var showPluginPicker = false
