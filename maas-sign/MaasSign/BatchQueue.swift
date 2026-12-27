@@ -112,7 +112,6 @@ private extension String {
     }
 }
 
-@MainActor
 final class BatchQueue: ObservableObject {
     static let shared = BatchQueue()
 

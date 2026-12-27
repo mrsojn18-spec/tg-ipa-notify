@@ -37,7 +37,6 @@ struct SourceApp: Identifiable, Decodable {
     }
 }
 
-@MainActor
 final class SourceStore: ObservableObject {
     @Published var apps: [SourceApp] = []
     @Published var tgApps: [SourceApp] = []

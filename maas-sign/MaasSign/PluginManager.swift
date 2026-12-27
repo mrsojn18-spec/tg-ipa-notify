@@ -14,7 +14,6 @@ struct PluginItem: Identifiable, Codable, Equatable {
     var displayName: String { fileName }
 }
 
-@MainActor
 final class PluginManager: ObservableObject {
     static let shared = PluginManager()
 
