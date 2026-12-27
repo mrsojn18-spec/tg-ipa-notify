@@ -61,6 +61,10 @@ struct BatchTask: Identifiable, Codable {
         guard let signedFileName else { return nil }
         return SignedLibrary.shared.dir.appendingPathComponent(signedFileName)
     }
+    var signedRecord: SignedRecord? {
+        guard let signedFileName else { return nil }
+        return SignedLibrary.shared.records.first { $0.fileName == signedFileName }
+    }
 }
 
 struct BatchSettings: Codable, Equatable {
@@ -329,6 +333,22 @@ final class BatchQueue: ObservableObject {
         PluginManager.shared.enabledURLs
     }
 
+    private func markMissingSignedFile(_ task: BatchTask, message: String) {
+        installMessage = message
+        installNeedsSafari = false
+        installURL = nil
+        if installTaskID == task.id { installTaskID = nil }
+        update(task.id) { item in
+            item.status = .failed
+            item.stageText = "签名文件不可用"
+            item.error = message
+            item.finishedAt = Date()
+        }
+        save()
+        showInstallSheet = true
+        if isRunning { continueAfterInstall() }
+    }
+
     private func continueAfterInstall() {
         guard isRunning, !isPaused else { return }
         guard installTaskID == nil else { return }
@@ -342,23 +362,18 @@ final class BatchQueue: ObservableObject {
     }
 
     func install(_ task: BatchTask) {
-        guard let url = task.signedFileURL,
-              FileManager.default.fileExists(atPath: url.path),
-              let fileSize = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int,
-              fileSize > 0 else {
-            installMessage = "签名文件已丢失或不完整，请重新签名"
-            installNeedsSafari = false
-            installURL = nil
-            if installTaskID == task.id { installTaskID = nil }
-            update(task.id) { item in
-                item.status = .failed
-                item.stageText = "签名文件丢失"
-                item.error = "签名文件已丢失或不完整，请重新签名"
-                item.finishedAt = Date()
+        guard let url = task.signedFileURL else {
+            markMissingSignedFile(task, message: "没有记录签名文件名，请重新签名")
+            return
+        }
+        do {
+            if let record = task.signedRecord {
+                try SignedLibrary.shared.verify(record)
+            } else {
+                try SignedLibrary.shared.validateIPA(url)
             }
-            save()
-            showInstallSheet = true
-            if isRunning { continueAfterInstall() }
+        } catch {
+            markMissingSignedFile(task, message: error.localizedDescription)
             return
         }
         if let activeID = installTaskID, activeID != task.id {
@@ -554,7 +569,8 @@ final class BatchQueue: ObservableObject {
             let signed = try await SigningService().signLocalPack(
                 file: localURL,
                 cert: cert,
-                options: options
+                options: options,
+                persist: false
             ) { stage in
                 Task { @MainActor in
                     self.update(taskID) { item in
@@ -593,11 +609,13 @@ final class BatchQueue: ObservableObject {
                 signed: signed,
                 iconURL: task.iconURL?.absoluteString
             )
-            let fileAttributes = try FileManager.default.attributesOfItem(atPath: libraryURL.path)
-            guard let fileSize = fileAttributes[.size] as? Int, fileSize > 0 else {
-                throw SignError.signFailed("签名文件保存失败：文件为空")
+            guard let record = SignedLibrary.shared.records.first(where: {
+                $0.fileName == libraryURL.lastPathComponent
+            }) else {
+                throw SignError.signFailed("签名记录保存失败")
             }
-            let fileName = libraryURL.lastPathComponent
+            try SignedLibrary.shared.verify(record)
+            let fileName = record.fileName
 
             update(taskID) { item in
                 item.status = .succeeded
@@ -612,7 +630,12 @@ final class BatchQueue: ObservableObject {
             save()
 
             if settings.autoInstall {
-                install(task)
+                // 用最新状态（含刚写入的 signedFileName），不能用任务开始时的快照
+                if let latest = tasks.first(where: { $0.id == taskID }) {
+                    install(latest)
+                } else {
+                    isRunning = false
+                }
                 return
             }
             isRunning = false
@@ -708,13 +731,22 @@ final class BatchQueue: ObservableObject {
                 tasks[index].stageText = "上次中断"
                 tasks[index].error = "App 退出或任务被中断，可重试"
                 tasks[index].finishedAt = Date()
-            } else if tasks[index].status == .succeeded,
-                      let url = tasks[index].signedFileURL,
-                      !FileManager.default.fileExists(atPath: url.path) {
-                tasks[index].status = .failed
-                tasks[index].stageText = "签名文件丢失"
-                tasks[index].error = "签名文件已丢失或不完整，请重新签名"
-                tasks[index].finishedAt = Date()
+            } else if tasks[index].status == .succeeded {
+                do {
+                    guard let url = tasks[index].signedFileURL else {
+                        throw SignError.signFailed("没有签名文件记录")
+                    }
+                    if let record = tasks[index].signedRecord {
+                        try SignedLibrary.shared.verify(record)
+                    } else {
+                        try SignedLibrary.shared.validateIPA(url)
+                    }
+                } catch {
+                    tasks[index].status = .failed
+                    tasks[index].stageText = "签名文件不可用"
+                    tasks[index].error = error.localizedDescription
+                    tasks[index].finishedAt = Date()
+                }
             }
         }
         save()

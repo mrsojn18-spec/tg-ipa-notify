@@ -65,6 +65,9 @@ struct ContentView: View {
         .alert("导入", isPresented: .constant(!importMessage.isEmpty)) {
             Button("好") { importMessage = "" }
         } message: { Text(importMessage) }
+        .onChange(of: tab) { _, _ in
+            searchFocused = false
+        }
     }
 
     @ViewBuilder
@@ -172,6 +175,9 @@ struct ContentView: View {
                             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
                             .contentShape(Rectangle())
                         }
+                        .simultaneousGesture(TapGesture().onEnded {
+                            searchFocused = false
+                        })
                         .buttonStyle(.plain)
                     }
                 }
@@ -179,9 +185,10 @@ struct ContentView: View {
                 .padding(.bottom, 12)
             }
             .coordinateSpace(name: "sourceScroll")
-            .onTapGesture {
-                searchFocused = false
-            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 4)
+                    .onChanged { _ in searchFocused = false }
+            )
             .onPreferenceChange(ScrollOffsetKey.self) { offset in
                 if offset < -8 {
                     searchFocused = false
@@ -193,6 +200,7 @@ struct ContentView: View {
                     }
                 }
             }
+            .onDisappear { searchFocused = false }
             .refreshable { await store.load() }
         }
         .navigationTitle("应用源")

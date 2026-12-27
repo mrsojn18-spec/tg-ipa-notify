@@ -1,4 +1,6 @@
 import Foundation
+import CommonCrypto
+import ZIPFoundation
 
 struct SignedRecord: Codable, Identifiable {
     var id: String { fileName }
@@ -8,6 +10,9 @@ struct SignedRecord: Codable, Identifiable {
     let fileName: String
     let date: Date
     let iconURL: String?
+    let fileSize: Int64?
+    let modifiedAt: Date?
+    let sha256: String?
 }
 
 /// Signed IPA library ("项目"): signed packages persist in
@@ -30,9 +35,18 @@ final class SignedLibrary: ObservableObject {
         guard let data = try? Data(contentsOf: indexURL),
               let list = try? JSONDecoder().decode([SignedRecord].self, from: data)
         else { records = []; return }
-        records = list.filter {
-            FileManager.default.fileExists(atPath: dir.appendingPathComponent($0.fileName).path)
-        }.sorted { $0.date > $1.date }
+        var valid: [SignedRecord] = []
+        var changed = false
+        for record in list {
+            do {
+                try verify(record, deep: false)
+                valid.append(record)
+            } catch {
+                changed = true
+            }
+        }
+        records = valid.sorted { $0.date > $1.date }
+        if changed { save() }
     }
 
     private func save() {
@@ -43,23 +57,98 @@ final class SignedLibrary: ObservableObject {
 
     /// Move a freshly signed IPA into the library and record it.
     func add(signed: SignedApp, iconURL: String?) throws -> URL {
-        let fileName = signed.ipaURL.lastPathComponent
+        let baseName = signed.ipaURL.deletingPathExtension().lastPathComponent
+        let fileName = uniqueFileName(for: baseName)
         let dest = dir.appendingPathComponent(fileName)
-        try? FileManager.default.removeItem(at: dest)
-        try FileManager.default.copyItem(at: signed.ipaURL, to: dest)
+        let tempDest = dir.appendingPathComponent(".\(fileName).\(UUID().uuidString).tmp")
+        try? FileManager.default.removeItem(at: tempDest)
+        do {
+            try FileManager.default.copyItem(at: signed.ipaURL, to: tempDest)
+            try validateIPA(tempDest)
+            let attributes = try FileManager.default.attributesOfItem(atPath: tempDest.path)
+            guard let fileSize = attributes[.size] as? Int64, fileSize > 0 else {
+                throw SignError.signFailed("签名文件保存失败：文件为空")
+            }
+            let modifiedAt = attributes[.modificationDate] as? Date
+            let digest = try sha256(of: tempDest)
+            try FileManager.default.moveItem(at: tempDest, to: dest)
 
-        let attributes = try FileManager.default.attributesOfItem(atPath: dest.path)
-        guard let fileSize = attributes[.size] as? Int, fileSize > 0 else {
-            try? FileManager.default.removeItem(at: dest)
-            throw SignError.signFailed("签名文件保存失败：文件为空")
+            records.removeAll { $0.fileName == fileName }
+            records.insert(SignedRecord(name: signed.name, bundleId: signed.bundleId,
+                                        version: signed.version, fileName: fileName,
+                                        date: Date(), iconURL: iconURL,
+                                        fileSize: fileSize, modifiedAt: modifiedAt,
+                                        sha256: digest), at: 0)
+            save()
+            return dest
+        } catch {
+            try? FileManager.default.removeItem(at: tempDest)
+            throw error
         }
+    }
 
-        records.removeAll { $0.fileName == fileName }
-        records.insert(SignedRecord(name: signed.name, bundleId: signed.bundleId,
-                                    version: signed.version, fileName: fileName,
-                                    date: Date(), iconURL: iconURL), at: 0)
-        save()
-        return dest
+    private func uniqueFileName(for baseName: String) -> String {
+        let safe = baseName.isEmpty ? "signed" : baseName
+        var candidate = "\(safe).ipa"
+        var index = 2
+        while FileManager.default.fileExists(atPath: dir.appendingPathComponent(candidate).path)
+                || records.contains(where: { $0.fileName == candidate }) {
+            candidate = "\(safe)-\(index).ipa"
+            index += 1
+        }
+        return candidate
+    }
+
+    func validateIPA(_ url: URL) throws {
+        guard let archive = Archive(url: url, accessMode: .read) else {
+            throw SignError.signFailed("签名文件不是有效的 IPA：无法读取压缩包")
+        }
+        let hasPayloadApp = archive.contains { entry in
+            entry.path.hasPrefix("Payload/") && entry.path.contains(".app/")
+        }
+        let hasPayloadDir = archive.contains { $0.path == "Payload/" || $0.path == "Payload" }
+        guard hasPayloadApp || hasPayloadDir else {
+            throw SignError.signFailed("签名文件不是有效的 IPA：缺少 Payload 应用目录")
+        }
+    }
+
+    func verify(_ record: SignedRecord, deep: Bool = true) throws {
+        let url = fileURL(record)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            throw SignError.signFailed("签名文件不存在，请重新签名")
+        }
+        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        guard let size = attributes[.size] as? Int64, size > 0 else {
+            throw SignError.signFailed("签名文件为空，请重新签名")
+        }
+        if let expectedSize = record.fileSize, expectedSize != size {
+            throw SignError.signFailed("签名文件大小不一致，请重新签名")
+        }
+        if !deep { return }
+        try validateIPA(url)
+        if let expectedHash = record.sha256 {
+            let actual = try sha256(of: url)
+            guard actual == expectedHash else {
+                throw SignError.signFailed("签名文件校验值不一致，请重新签名")
+            }
+        }
+    }
+
+    private func sha256(of url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var context = CC_SHA256_CTX()
+        CC_SHA256_Init(&context)
+        while true {
+            let data = try handle.read(upToCount: 1024 * 1024) ?? Data()
+            if data.isEmpty { break }
+            data.withUnsafeBytes { bytes in
+                _ = CC_SHA256_Update(&context, bytes.baseAddress, CC_LONG(data.count))
+            }
+        }
+        var digest = [UInt8](repeating: 0, count: Int(CC_SHA256_DIGEST_LENGTH))
+        CC_SHA256_Final(&digest, &context)
+        return digest.map { String(format: "%02x", $0) }.joined()
     }
 
     func delete(_ record: SignedRecord) {

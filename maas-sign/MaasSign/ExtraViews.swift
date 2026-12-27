@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @MainActor
 final class ProjectMetaStore: ObservableObject {
@@ -348,17 +349,14 @@ struct SignedAppsView: View {
                     RecordDetailView(record: record)
                 } label: {
                     HStack(spacing: 12) {
-                        AsyncImage(url: record.iconURL.flatMap(URL.init)) { img in
-                            img.resizable().scaledToFill()
-                        } placeholder: { Color.gray.opacity(0.3) }
-                        .frame(width: 48, height: 48)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        SignedIconView(url: SignedLibrary.shared.fileURL(record),
+                                       remoteURL: record.iconURL.flatMap(URL.init))
                         VStack(alignment: .leading, spacing: 3) {
                             Text("\(record.name)  \(record.version)")
                                 .font(.headline).lineLimit(1)
                             Text("\(record.bundleId)  已签名")
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            Text("\(sizeText(record)) · \(record.date.formatted(date: .abbreviated, time: .shortened))")
+                            Text("\(sizeText(record)) · 签名时间 \(record.date.formatted(date: .abbreviated, time: .shortened))")
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -404,6 +402,53 @@ struct SignedAppsView: View {
         let size = (try? FileManager.default.attributesOfItem(
             atPath: library.fileURL(record).path)[.size] as? Int) ?? 0
         return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+    }
+}
+
+struct SignedIconView: View {
+    let url: URL
+    var remoteURL: URL?
+    @State private var localIcon: URL?
+    @State private var remoteIcon: URL?
+
+    var body: some View {
+        Group {
+            if let localIcon, let image = UIImage(contentsOfFile: localIcon.path) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else if let remoteIcon {
+                AsyncImage(url: remoteIcon) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.gray.opacity(0.3)
+                }
+            } else {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.gray.opacity(0.25))
+                    .overlay {
+                        Image(systemName: "doc.fill")
+                            .foregroundStyle(.secondary)
+                    }
+            }
+        }
+        .frame(width: 48, height: 48)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .task(id: url) {
+            localIcon = await AppIconExtractor.iconURL(for: url)
+        }
+        .task(id: remoteURL) {
+            guard let remoteURL else { return }
+            let (data, _) = try? await URLSession.shared.data(from: remoteURL)
+            remoteIcon = data.flatMap { UIImage(data: $0) }.flatMap {
+                let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+                    .appendingPathComponent("icon-cache", isDirectory: true)
+                try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                let file = dir.appendingPathComponent(StableHash.sha256Hex(remoteURL.absoluteString) + ".png")
+                try? data.write(to: file, options: .atomic)
+                return file
+            }
+        }
     }
 }
 
@@ -557,16 +602,27 @@ struct FilesView: View {
     }
     private func fileLabel(_ url: URL) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "doc.fill").foregroundStyle(.secondary)
+            if ["ipa", "tipa"].contains(url.pathExtension.lowercased()) {
+                SignedIconView(url: url)
+            } else {
+                Image(systemName: "doc.fill").foregroundStyle(.secondary)
+                    .frame(width: 48, height: 48)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(url.lastPathComponent).lineLimit(1)
-                Text(sizeText(url)).font(.caption).foregroundStyle(.secondary)
+                Text(metaText(url))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
         }
     }
-    private func sizeText(_ url: URL) -> String {
-        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
-        return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+    private func metaText(_ url: URL) -> String {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        let size = (attrs?[.size] as? Int) ?? 0
+        let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+        let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
+        guard let date else { return sizeText }
+        return "\(sizeText) · 导入时间 \(date.formatted(date: .abbreviated, time: .shortened))"
     }
     private func reload() {
         var all: [URL] = []
@@ -685,22 +741,29 @@ struct FileBrowserView: View {
 
     private func label(_ url: URL, isDir: Bool) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: isDir ? "folder.fill" : "doc.fill")
-                .foregroundStyle(isDir ? .orange : .secondary)
+            if !isDir, ["ipa", "tipa"].contains(url.pathExtension.lowercased()) {
+                SignedIconView(url: url)
+            } else {
+                Image(systemName: isDir ? "folder.fill" : "doc.fill")
+                    .foregroundStyle(isDir ? .orange : .secondary)
+                    .frame(width: 48, height: 48)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(url.lastPathComponent).lineLimit(1)
                 Text(detail(url, isDir: isDir))
                     .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
         }
     }
     private func detail(_ url: URL, isDir: Bool) -> String {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
-        let date = (attrs?[.modificationDate] as? Date)?
-            .formatted(date: .abbreviated, time: .shortened) ?? ""
-        if isDir { return "\(date) · 文件夹" }
+        let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
+        let dateText = date?.formatted(date: .abbreviated, time: .shortened) ?? ""
+        if isDir { return "\(dateText) · 文件夹" }
         let size = (attrs?[.size] as? Int) ?? 0
-        return "\(date) · \(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))"
+        let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+        return "\(sizeText) · 导入时间 \(dateText)"
     }
     private func reload() {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
@@ -1080,12 +1143,12 @@ struct UnsignedAppsView: View {
                             }
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "app.badge")
-                                    .foregroundStyle(.secondary)
+                                SignedIconView(url: url)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(url.lastPathComponent).lineLimit(1)
-                                    Text(sizeText(url)).font(.caption)
+                                    Text(metaText(url)).font(.caption)
                                         .foregroundStyle(.secondary)
+                                        .lineLimit(2)
                                 }
                                 Spacer()
                                 Text("去签名").font(.caption).foregroundStyle(.blue)
@@ -1126,9 +1189,17 @@ struct UnsignedAppsView: View {
         }
         .onAppear { reload() }
     }
-    private func sizeText(_ url: URL) -> String {
-        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
-        return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+    private func metaText(_ url: URL) -> String {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        let size = (attrs?[.size] as? Int) ?? 0
+        let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+        let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
+        guard let date else { return sizeText }
+        return "\(sizeText) · 导入时间 \(date.formatted(date: .abbreviated, time: .shortened))"
+    }
+    private func importDate(_ url: URL) -> Date {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        return (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date) ?? .distantPast
     }
     private func reload() {
         var all: [URL] = []
@@ -1138,7 +1209,11 @@ struct UnsignedAppsView: View {
                 ["ipa", "tipa"].contains(URL(fileURLWithPath: $0).pathExtension.lowercased())
             }.map { dir.appendingPathComponent($0) }
         }
-        files = all.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        files = all.sorted {
+            let l = importDate($0), r = importDate($1)
+            if l == r { return $0.lastPathComponent < $1.lastPathComponent }
+            return l > r
+        }
     }
 }
 
@@ -1184,12 +1259,12 @@ struct DownloadsView: View {
                             }
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "arrow.down.doc")
-                                    .foregroundStyle(.secondary)
+                                SignedIconView(url: url)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(url.lastPathComponent).lineLimit(1)
-                                    Text(sizeText(url)).font(.caption)
+                                    Text(metaText(url)).font(.caption)
                                         .foregroundStyle(.secondary)
+                                        .lineLimit(2)
                                 }
                             }
                         }
@@ -1208,14 +1283,23 @@ struct DownloadsView: View {
             .onAppear { reload() }
         }
     }
-    private func sizeText(_ url: URL) -> String {
-        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
-        return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+    private func metaText(_ url: URL) -> String {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        let size = (attrs?[.size] as? Int) ?? 0
+        let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+        let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
+        guard let date else { return sizeText }
+        return "\(sizeText) · 下载时间 \(date.formatted(date: .abbreviated, time: .shortened))"
+    }
+    private func downloadDate(_ url: URL) -> Date {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        return (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date) ?? .distantPast
     }
     private func reload() {
         let names = (try? FileManager.default.contentsOfDirectory(
             atPath: FileStore.downloads.path)) ?? []
-        files = names.sorted().map { FileStore.downloads.appendingPathComponent($0) }
+        files = names.map { FileStore.downloads.appendingPathComponent($0) }
+            .sorted { downloadDate($0) > downloadDate($1) }
     }
     private func download() {
         guard let url = URL(string: urlText.trimmingCharacters(in: .whitespaces)) else {

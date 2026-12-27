@@ -367,7 +367,7 @@ struct SoftwareSettingsView: View {
             try FileManager.default.moveItem(at: tmp, to: downloaded)
             updateText = "正在签名…"
             let signed = try await SigningService().signLocalPack(
-                file: downloaded, cert: cert) { _ in }
+                file: downloaded, cert: cert, persist: false) { _ in }
             installer.onFinish = {
                 try? FileManager.default.removeItem(at: downloaded)
                 try? FileManager.default.removeItem(at: signed.ipaURL)
@@ -398,45 +398,103 @@ struct SoftwareSettingsView: View {
         defer { checking = false }
         let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"]
             as? String ?? "0"
-        var request = URLRequest(url: URL(string:
-            "https://api.github.com/repos/mrsojn18-spec/tg-ipa-notify/releases?per_page=20")!)
-        if let token = GitHubToken.load(), !token.isEmpty {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        }
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        updateText = "正在检查更新，当前 v\(current)（\(build)）"
+
         do {
-            let (data, _) = try await URLSession.shared.data(for: request)
-            let releases = try JSONSerialization.jsonObject(with: data)
-                as? [[String: Any]] ?? []
-            let tags = releases.compactMap { $0["tag_name"] as? String }
-                .filter { $0.hasPrefix("maas-sign-v") }
-                .map { String($0.dropFirst("maas-sign-v".count)) }
-            if let latestTag = tags.max(by: {
-                $0.compare($1, options: .numeric) == .orderedAscending
-            }), let release = releases.first(where: {
-                ($0["tag_name"] as? String) == "maas-sign-v\(latestTag)"
-            }), let assets = release["assets"] as? [[String: Any]],
-               let asset = assets.first(where: {
-                   ($0["name"] as? String)?.hasSuffix(".ipa") == true
-               }), let urlText = asset["browser_download_url"] as? String {
-                newAssetURL = URL(string: urlText)
+            let release = try await fetchLatestRelease()
+            guard let tag = release["tag_name"] as? String,
+                  let latest = normalizedVersion(tag) else {
+                updateText = "已连接更新源，但未识别版本标签（当前 v\(current)）"
+                return
             }
-            if let latest = tags.max(by: {
-                $0.compare($1, options: .numeric) == .orderedAscending
-            }) {
-                if latest.compare(current, options: .numeric)
-                    == .orderedDescending {
-                    newVersion = latest
-                    updateText = "有新版本 v\(latest)（当前 v\(current)）"
-                    showUpdateAlert = true
-                } else {
-                    updateText = "已是最新 v\(current)"
-                }
+            let assets = release["assets"] as? [[String: Any]] ?? []
+            let asset = assets.first { item in
+                let name = item["name"] as? String ?? ""
+                return name.lowercased().hasSuffix(".ipa")
+            }
+            if let urlText = asset?["browser_download_url"] as? String,
+               let url = URL(string: urlText) {
+                newAssetURL = url
             } else {
-                updateText = "没查到版本信息"
+                newAssetURL = nil
+            }
+
+            if compareVersion(latest, current) == .orderedDescending {
+                newVersion = latest
+                updateText = "发现新版本 v\(latest)（当前 v\(current)）"
+                showUpdateAlert = true
+            } else {
+                updateText = "已是最新 v\(current)（远端 v\(latest)）"
             }
         } catch {
             updateText = "检查失败：\(error.localizedDescription)"
         }
+    }
+
+    private func fetchLatestRelease() async throws -> [String: Any] {
+        let apiURL = URL(string:
+            "https://api.github.com/repos/mrsojn18-spec/tg-ipa-notify/releases/latest")!
+        var request = URLRequest(url: apiURL)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        if let token = GitHubToken.load(), !token.isEmpty {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            if http.statusCode == 403 || http.statusCode == 429 {
+                return try await fetchLatestReleaseFromWeb()
+            }
+            throw NSError(domain: "MaasSignUpdate", code: http.statusCode,
+                          userInfo: [NSLocalizedDescriptionKey: "GitHub API HTTP \(http.statusCode)"])
+        }
+        if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            return json
+        }
+        return try await fetchLatestReleaseFromWeb()
+    }
+
+    private func fetchLatestReleaseFromWeb() async throws -> [String: Any] {
+        let url = URL(string:
+            "https://github.com/mrsojn18-spec/tg-ipa-notify/releases/latest")!
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
+              let html = String(data: data, encoding: .utf8) else {
+            throw NSError(domain: "MaasSignUpdate", code: 0,
+                          userInfo: [NSLocalizedDescriptionKey: "无法读取 Release 页面"])
+        }
+        let pattern = #"(?:tag_name|/releases/tag/)([^"\\\s<>]+)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.firstMatch(in: html, range: NSRange(location: 0, length: html.utf16.count)),
+              let range = Range(match.range(at: 1), in: html),
+              let tag = normalizedVersion(String(html[range])) else {
+            throw NSError(domain: "MaasSignUpdate", code: 0,
+                          userInfo: [NSLocalizedDescriptionKey: "Release 页面未找到版本标签"])
+        }
+        return ["tag_name": tag, "assets": []]
+    }
+
+    private func normalizedVersion(_ raw: String) -> String? {
+        var value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let prefixes = ["maas-sign-v", "release-v", "v"]
+        for prefix in prefixes where value.lowercased().hasPrefix(prefix) {
+            value = String(value.dropFirst(prefix.count))
+            break
+        }
+        guard !value.isEmpty else { return nil }
+        return value.split(separator: "-").first.map(String.init)
+    }
+
+    private func compareVersion(_ lhs: String, _ rhs: String) -> ComparisonResult {
+        let left = lhs.split(separator: ".").compactMap { Int($0) }
+        let right = rhs.split(separator: ".").compactMap { Int($0) }
+        let count = max(left.count, right.count)
+        for index in 0..<count {
+            let a = index < left.count ? left[index] : 0
+            let b = index < right.count ? right[index] : 0
+            if a != b { return a < b ? .orderedAscending : .orderedDescending }
+        }
+        return .orderedSame
     }
     static let agreement = """
     MaasSign 是自用签名工具，只用于给自己有权使用的 App 签名安装。

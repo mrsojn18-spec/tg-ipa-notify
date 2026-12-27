@@ -120,6 +120,14 @@ final class SigningService {
     func signLocalPack(file: URL, cert: CertStore,
                        options: SignOptions = SignOptions(),
                        progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
+        try await signLocalPack(file: file, cert: cert, options: options,
+                                persist: true, progress: progress)
+    }
+
+    func signLocalPack(file: URL, cert: CertStore,
+                       options: SignOptions = SignOptions(),
+                       persist: Bool,
+                       progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
         _ = try cert.validate()
         let scoped = file.startAccessingSecurityScopedResource()
         defer { if scoped { file.stopAccessingSecurityScopedResource() } }
@@ -130,7 +138,8 @@ final class SigningService {
         defer { try? FileManager.default.removeItem(at: copy) }
         return try await signIPA(at: copy, fallbackName: file.deletingPathExtension().lastPathComponent,
                                  fallbackVersion: "1.0", icon: nil,
-                                 cert: cert, options: options, progress: progress)
+                                 cert: cert, options: options, persist: persist,
+                                 progress: progress)
     }
 
     func signProject(meta: ProjectMeta, cert: CertStore,
@@ -201,6 +210,7 @@ final class SigningService {
 
     private func signIPA(at tmp: URL, fallbackName: String, fallbackVersion: String,
                          icon: String?, cert: CertStore, options: SignOptions,
+                         persist: Bool = true,
                          progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
         let profile = try cert.validate()
 
@@ -335,7 +345,18 @@ final class SigningService {
         progress(.ready)
         let signed = SignedApp(ipaURL: signedIPA, bundleId: bundleId,
                                name: name, version: version)
-        let stored = try SignedLibrary.shared.add(signed: signed, iconURL: icon)
+        let stored: URL
+        if persist {
+            stored = try SignedLibrary.shared.add(signed: signed, iconURL: icon)
+            guard let record = SignedLibrary.shared.records.first(where: {
+                $0.fileName == stored.lastPathComponent
+            }) else {
+                throw SignError.signFailed("签名记录保存失败")
+            }
+            try SignedLibrary.shared.verify(record)
+        } else {
+            stored = signedIPA
+        }
         LogStore.append("签名成功 \(name) \(version) (\(bundleId))")
         TaskDiagnostics.shared.record(
             taskID: fallbackName,

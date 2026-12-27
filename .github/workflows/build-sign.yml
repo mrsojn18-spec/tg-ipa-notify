@@ -19,23 +19,49 @@ jobs:
         run: brew install xcodegen
       - name: Generate project
         run: xcodegen generate
+      - name: Resolve release version
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION="$(grep -m1 'MARKETING_VERSION:' project.yml | sed -E 's/.*MARKETING_VERSION:[[:space:]]*"?([0-9A-Za-z._-]+)"?.*/\1/')"
+          BUILD="$(grep -m1 'CURRENT_PROJECT_VERSION:' project.yml | sed -E 's/.*CURRENT_PROJECT_VERSION:[[:space:]]*"?([0-9A-Za-z._-]+)"?.*/\1/')"
+          if [ -z "${VERSION}" ]; then VERSION="0.9.5"; fi
+          if [ -z "${BUILD}" ]; then BUILD="24"; fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build=${BUILD}" >> "$GITHUB_OUTPUT"
+          echo "tag=maas-sign-v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Resolved version ${VERSION} (${BUILD})"
       - name: Build unsigned
         run: |
+          set -euo pipefail
           xcodebuild -project MaasSign.xcodeproj -scheme MaasSign \
             -configuration Release -sdk iphoneos \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="${{ steps.version.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build }}" build
       - name: Package IPA
         run: |
+          set -euo pipefail
+          rm -rf Payload MaasSign-unsigned.ipa
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/MaasSign.app Payload/
-          zip -r MaasSign-unsigned.ipa Payload
+          zip -qry MaasSign-unsigned.ipa Payload
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/MaasSign.app/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Payload/MaasSign.app/Info.plist
       - uses: actions/upload-artifact@v4
         with:
           name: MaasSign-unsigned
           path: maas-sign/MaasSign-unsigned.ipa
       - name: Publish release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: maas-sign-v0.9.5
-          name: MaasSign v0.9.5
-          files: maas-sign/MaasSign-unsigned.ipa
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create "$TAG" MaasSign-unsigned.ipa \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "MaasSign v${VERSION}" \
+            --notes "MaasSign v${VERSION}（${{ steps.version.outputs.build }}）" \
+            --latest
