@@ -1,5 +1,67 @@
 [
   {
+    "name": "FilzaJailed",
+    "subtitle": "FilzaJailed27_3.6_秋名山.ipa",
+    "icon": "",
+    "version": "3.6",
+    "date": "2026-12-27T17:51:09+00:00",
+    "size": "20.3 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6918",
+        ""
+      ]
+    ],
+    "search": "filzajailed27_3.6_秋名山.ipa"
+  },
+  {
+    "name": "lara f2",
+    "subtitle": "lara-f2_1.0.29_秋名山.ipa",
+    "icon": "",
+    "version": "1.0.29",
+    "date": "2026-12-27T17:49:48+00:00",
+    "size": "11.1 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6917",
+        ""
+      ]
+    ],
+    "search": "lara-f2_1.0.29_秋名山.ipa"
+  },
+  {
+    "name": "Cyanide",
+    "subtitle": "Cyanide-2.0.1-beta2.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "version": "2.0.1-beta2.ipa",
+    "date": "2026-12-27T17:45:10+00:00",
+    "size": "7.4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/cyanide-happiness/id372649148?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6916",
+        ""
+      ]
+    ],
+    "search": "cyanide-2.0.1-beta2.ipa"
+  },
+  {
     "name": "WQFiles",
     "subtitle": "WQFiles-0.9.94_秋名山.ipa",
     "icon": "",
@@ -10,11 +72,6 @@
     "source": "tg",
     "website": "",
     "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/kolbicz/WQFiles",
-        ""
-      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6914",
@@ -46,30 +103,6 @@
       ]
     ],
     "search": "语音计算器-1.4.ipa"
-  },
-  {
-    "name": "lara f2",
-    "subtitle": "lara-f2_1.0.28_秋名山.ipa",
-    "icon": "",
-    "version": "1.0.28",
-    "date": "2026-12-27T14:14:59+00:00",
-    "size": "9.9 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/Ping-2o/lara-f2",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6911",
-        ""
-      ]
-    ],
-    "search": "lara-f2_1.0.28_秋名山.ipa"
   },
   {
     "name": "IPCCWatch",
@@ -108,49 +141,6 @@
       ]
     ],
     "search": "fpsync_1.0.7(6)_i4授权.ipa"
-  },
-  {
-    "name": "FilzaJailed",
-    "subtitle": "FilzaJailed27_3.4_秋名山.ipa",
-    "icon": "",
-    "version": "3.4",
-    "date": "2026-12-27T08:32:01+00:00",
-    "size": "20.3 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6897",
-        ""
-      ]
-    ],
-    "search": "filzajailed27_3.4_秋名山.ipa"
-  },
-  {
-    "name": "Cyanide",
-    "subtitle": "Cyanide-2.0.0-beta1.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
-    "version": "2.0.0-beta1.ipa",
-    "date": "2026-12-27T06:07:29+00:00",
-    "size": "8 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "App Store",
-        "https://apps.apple.com/cn/app/cyanide-happiness/id372649148?uo=4",
-        "official"
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6894",
-        ""
-      ]
-    ],
-    "search": "cyanide-2.0.0-beta1.ipa"
   },
   {
     "name": "小红书",
