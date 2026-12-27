@@ -6,6 +6,10 @@ struct MaasSignApp: App {
     @StateObject private var taskDiagnostics = TaskDiagnostics.shared
     @StateObject private var crashDiagnostics = CrashDiagnostics.shared
 
+    init() {
+        GlassChrome.applyNavigationBar()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

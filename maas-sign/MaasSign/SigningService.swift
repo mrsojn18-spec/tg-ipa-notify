@@ -111,14 +111,21 @@ final class StdoutCapture {
 
 final class SigningService {
     /// 只下载应用源里的 IPA 到本地，不签名；落地成项目由调用方负责。
-    func download(app: SourceApp) async throws -> URL {
+    /// 回传（已收字节、总字节、瞬时速度 字节/秒），总字节未知时为 -1。
+    func download(app: SourceApp,
+                  progress: @escaping @MainActor (Int64, Int64, Double) -> Void)
+    async throws -> URL {
         guard let url = app.downloadURL else { throw SignError.noApp }
-        let (tmp, _) = try await URLSession.shared.download(from: url)
         let dest = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(app.name)-\(app.version).ipa")
         try? FileManager.default.removeItem(at: dest)
-        try FileManager.default.moveItem(at: tmp, to: dest)
-        return dest
+        let delegate = DownloadDelegate(dest: dest, onProgress: progress)
+        let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
+        defer { session.invalidateAndCancel() }
+        return try await withCheckedThrowingContinuation { continuation in
+            delegate.continuation = continuation
+            session.downloadTask(with: url).resume()
+        }
     }
 
     func signLocalPack(file: URL, cert: CertStore,
@@ -483,5 +490,60 @@ final class SigningService {
         for dir in signatureDirs {
             try? fm.removeItem(atPath: dir)
         }
+    }
+}
+
+
+/// 下载进度代理：统计已收字节与瞬时速度，完成后把临时文件挪到目标路径。
+private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
+    private let dest: URL
+    private let onProgress: @MainActor (Int64, Int64, Double) -> Void
+    private var lastBytes: Int64 = 0
+    private var lastTime = Date()
+    private var finished = false
+    var continuation: CheckedContinuation<URL, Error>?
+
+    init(dest: URL, onProgress: @escaping @MainActor (Int64, Int64, Double) -> Void) {
+        self.dest = dest
+        self.onProgress = onProgress
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
+                    totalBytesExpectedToWrite: Int64) {
+        let now = Date()
+        let dt = now.timeIntervalSince(lastTime)
+        var speed = 0.0
+        // 每 0.3 秒算一次速度，避免刷新过密。
+        if dt >= 0.3 {
+            speed = Double(totalBytesWritten - lastBytes) / dt
+            lastBytes = totalBytesWritten
+            lastTime = now
+        }
+        let total = totalBytesExpectedToWrite
+        let cb = onProgress
+        Task { @MainActor in cb(totalBytesWritten, total, speed) }
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didFinishDownloadingTo location: URL) {
+        guard !finished else { return }
+        finished = true
+        try? FileManager.default.removeItem(at: dest)
+        do {
+            try FileManager.default.moveItem(at: location, to: dest)
+            continuation?.resume(returning: dest)
+        } catch {
+            continuation?.resume(throwing: error)
+        }
+        continuation = nil
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    didCompleteWithError error: Error?) {
+        guard !finished else { return }
+        finished = true
+        continuation?.resume(throwing: error ?? SignError.noApp)
+        continuation = nil
     }
 }

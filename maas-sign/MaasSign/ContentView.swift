@@ -44,6 +44,7 @@ struct ContentView: View {
     @FocusState private var searchFocused: Bool
 
     init() {
+        GlassChrome.applyNavigationBar()
         Self.applyTabBarTint(UserDefaults.standard.string(forKey: "accent") ?? "red")
     }
 
@@ -289,6 +290,7 @@ struct AppDetailView: View {
     @ObservedObject var cert: CertStore
     @State private var status = ""
     @State private var busy = false
+    @State private var percent = -1
     @State private var openedProject: ProjectMeta?
 
     var body: some View {
@@ -318,19 +320,22 @@ struct AppDetailView: View {
                 Button {
                     Task { await openProject() }
                 } label: {
-                    HStack {
+                    HStack(spacing: 8) {
                         Spacer()
                         if busy { ProgressView() }
-                        Text(busy ? "下载中…" : "下载并打开项目").bold()
+                        Text(busy ? busyLabel : "下载并打开项目").bold()
                         Spacer()
                     }
                 }
                 .disabled(busy || app.downloadURL == nil)
-                if !status.isEmpty {
-                    Text(status).font(.caption).foregroundStyle(.secondary)
-                }
             } footer: {
-                Text("下载后自动解包成项目，在项目详情里改名称/包名/版本、注入插件，再点签名安装。")
+                if !status.isEmpty {
+                    Text(status)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("下载后自动解包成项目，在项目详情里改名称/包名/版本、注入插件，再点签名安装。")
+                }
             }
             if let repo = app.repoURL {
                 Section {
@@ -345,26 +350,51 @@ struct AppDetailView: View {
         }
     }
 
+    private var busyLabel: String {
+        percent >= 0 ? "下载中 \(percent)%" : "下载中…"
+    }
+
     /// 下载源里的 IPA、落地到 Downloads、解包成项目，然后直接进项目详情。
     private func openProject() async {
         busy = true
-        status = "下载中…"
+        percent = -1
+        status = "准备下载…"
         defer { busy = false }
         do {
-            let tmp = try await SigningService().download(app: app)
+            let tmp = try await SigningService().download(app: app) { received, total, speed in
+                if total > 0 {
+                    percent = Int((Double(received) / Double(total) * 100).rounded())
+                }
+                status = downloadLine(received: received, total: total, speed: speed)
+            }
+            percent = -1
+            status = "解包中…"
             let name = "\(app.name)-\(app.version).ipa"
             let dest = FileStore.downloads.appendingPathComponent(name)
             try? FileManager.default.removeItem(at: dest)
             try FileManager.default.copyItem(at: tmp, to: dest)
             try? FileManager.default.removeItem(at: tmp)
-            status = "解包中…"
             let meta = try ProjectStore.create(from: dest)
             status = ""
             openedProject = meta
         } catch {
+            percent = -1
             status = "失败：\(error.localizedDescription)"
             LogStore.append("下载创建项目失败 \(app.name)：\(error.localizedDescription)")
         }
+    }
+
+    /// 「12.4 MB / 28.9 MB · 3.2 MB/s」
+    private func downloadLine(received: Int64, total: Int64, speed: Double) -> String {
+        let got = ByteCountFormatter.string(fromByteCount: received, countStyle: .file)
+        var line = got
+        if total > 0 {
+            line += " / " + ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
+        }
+        if speed > 0 {
+            line += " · " + ByteCountFormatter.string(fromByteCount: Int64(speed), countStyle: .file) + "/s"
+        }
+        return "正在下载 \(line)"
     }
 }
 

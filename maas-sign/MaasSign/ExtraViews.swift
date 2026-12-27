@@ -57,6 +57,9 @@ struct ProjectDetailView: View {
     @State private var showSort = false
     @State private var depsExpanded = false
     @State private var confirmDelete = false
+    @State private var selectingPlugins = false
+    @State private var selectedPlugins = Set<String>()
+    @State private var confirmDeletePlugins = false
     @Environment(\.dismiss) private var dismiss
 
     private enum EditField: String, Identifiable {
@@ -108,6 +111,14 @@ struct ProjectDetailView: View {
         .navigationTitle("项目详情")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if !meta.plugins.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(selectingPlugins ? "完成" : "选择") {
+                        selectingPlugins.toggle()
+                        if !selectingPlugins { selectedPlugins = [] }
+                    }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button("删除工作区", role: .destructive) { confirmDelete = true }
@@ -124,6 +135,15 @@ struct ProjectDetailView: View {
             Button("取消", role: .cancel) {}
         } message: {
             Text("会删除解包目录、项目插件与项目元数据，不影响已签名 IPA。")
+        }
+        .confirmationDialog("删除插件？", isPresented: $confirmDeletePlugins, titleVisibility: .visible) {
+            Button(selectedPlugins.isEmpty ? "删除全部插件" : "删除选中的 \(selectedPlugins.count) 个",
+                   role: .destructive) {
+                deleteSelectedPlugins()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("只删除项目里的插件文件，不影响主程序。")
         }
         .safeAreaInset(edge: .bottom) { actionBar }
         .onChange(of: meta.name) { _, _ in save() }
@@ -313,8 +333,20 @@ struct ProjectDetailView: View {
                     Image(systemName: "arrow.up.arrow.down")
                 }
                 .disabled(meta.plugins.count < 2)
+                ShareLink(items: exportingPlugins) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .disabled(exportingPlugins.isEmpty)
+                Button {
+                    confirmDeletePlugins = true
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .disabled(meta.plugins.isEmpty)
                 Button { addingPlugin = true } label: {
-                    Image(systemName: "plus")
+                    Label("添加", systemImage: "plus")
+                        .labelStyle(.titleAndIcon)
+                        .font(.body)
                 }
             }
             Toggle("使用全局插件", isOn: metaBinding.useGlobalPlugins)
@@ -342,7 +374,7 @@ struct ProjectDetailView: View {
                     .font(.callout)
                 }
             } else if meta.plugins.isEmpty {
-                Text("还没有插件，点右上角加号添加 dylib。")
+                Text("还没有插件，点右上角「添加」导入 dylib。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -377,15 +409,27 @@ struct ProjectDetailView: View {
                 }
             }
             Spacer()
-            Button {
-                removeProjectPlugin(name)
-            } label: {
-                Image(systemName: "minus.circle.fill")
-                    .foregroundStyle(.red)
+            if selectingPlugins {
+                Image(systemName: selectedPlugins.contains(name)
+                      ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(selectedPlugins.contains(name) ? .blue : .secondary)
+            } else {
+                Button {
+                    removeProjectPlugin(name)
+                } label: {
+                    Image(systemName: "minus.circle.fill")
+                        .foregroundStyle(.red)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard selectingPlugins else { return }
+            if selectedPlugins.contains(name) { selectedPlugins.remove(name) }
+            else { selectedPlugins.insert(name) }
+        }
     }
 
     private var certCard: some View {
@@ -452,33 +496,40 @@ struct ProjectDetailView: View {
         }
     }
 
+    /// 底部两个悬浮胶囊按钮：左边玻璃「浏览工作区」，右边主题色「签名并安装」，
+    /// 不做通栏底板，内容能从按钮之间和身后透出来。
     private var actionBar: some View {
-        VStack(spacing: 8) {
+        HStack(spacing: 12) {
             NavigationLink {
                 FileBrowserView(root: ProjectStore.workDir(meta.id),
                                 title: "工作区", cert: cert)
             } label: {
-                Label("浏览工作区文件夹", systemImage: "folder")
+                Label("浏览工作区", systemImage: "folder")
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 14)
             }
             .glassButtonStyle()
+
             Button {
                 sign()
             } label: {
-                HStack(spacing: 8) {
-                    if busy { ProgressView() }
+                HStack(spacing: 6) {
+                    if busy {
+                        ProgressView().tint(.white)
+                    } else {
+                        Image(systemName: "wrench.and.screwdriver.fill")
+                    }
                     Text(busy ? "处理中…" : "签名并安装").bold()
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+                .padding(.vertical, 14)
             }
             .glassButtonStyle(prominent: true)
+            .tint(AccentColor.color(accent))
             .disabled(busy)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .glassBar()
+        .padding(.bottom, 8)
     }
 
     // MARK: - 编辑与排序
@@ -592,6 +643,25 @@ struct ProjectDetailView: View {
 
     private func save() {
         metaStore.save()
+    }
+
+    /// 导出插件：多选时导出选中的，否则导出全部。
+    private var exportingPlugins: [URL] {
+        let names = (selectingPlugins && !selectedPlugins.isEmpty)
+            ? meta.plugins.filter { selectedPlugins.contains($0) }
+            : meta.plugins
+        return names
+            .map { ProjectStore.pluginsDir(meta.id).appendingPathComponent($0) }
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+    }
+
+    private func deleteSelectedPlugins() {
+        let names = selectedPlugins.isEmpty
+            ? meta.plugins
+            : meta.plugins.filter { selectedPlugins.contains($0) }
+        for name in names { removeProjectPlugin(name) }
+        selectedPlugins = []
+        selectingPlugins = false
     }
 
     private func removeProjectPlugin(_ name: String) {
