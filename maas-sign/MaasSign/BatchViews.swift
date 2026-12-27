@@ -8,6 +8,7 @@ struct BatchView: View {
     @State private var showFilePicker = false
     @State private var showPluginPicker = false
     @State private var selectedSourceApps: Set<String> = []
+    @State private var onlyNewVersions = false
     @State private var showClearConfirm = false
     @State private var showStopConfirm = false
 
@@ -49,22 +50,29 @@ struct BatchView: View {
         .sheet(isPresented: $showSourcePicker) {
             BatchSourcePicker(
                 sourceStore: sourceStore,
-                selection: $selectedSourceApps
+                selection: $selectedSourceApps,
+                onlyNewVersions: $onlyNewVersions,
+                existingTasks: queue.tasks
             ) { apps in
                 queue.addSourceApps(apps)
                 selectedSourceApps.removeAll()
             }
         }
         .sheet(isPresented: $showFilePicker) {
-            DocumentPicker(types: [.item]) { urls in
+            DocumentPicker { urls in
                 queue.addLocalFiles(urls)
             }
         }
         .sheet(isPresented: $queue.showSettings) {
             BatchSettingsView(showPluginPicker: $showPluginPicker)
         }
+        .sheet(isPresented: $queue.showTaskSettings) {
+            if let task = queue.tasks.first(where: { $0.id == queue.selectedTaskID }) {
+                BatchTaskSettingsView(task: task)
+            }
+        }
         .sheet(isPresented: $showPluginPicker) {
-            DocumentPicker(types: [.item]) { urls in
+            DocumentPicker { urls in
                 queue.importPlugins(urls)
             }
         }
@@ -93,8 +101,13 @@ struct BatchView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                     if queue.installNeedsSafari, let url = queue.installURL {
-                        Link("在 Safari 中打开安装页", destination: url)
-                            .buttonStyle(.bordered)
+                        SafariView(url: url)
+                            .frame(height: 360)
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(.secondary.opacity(0.2), lineWidth: 1)
+                            )
                     }
                     Spacer()
                     Button("关闭") {
@@ -198,7 +211,13 @@ private struct BatchTaskRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                AppIconView(url: task.iconURL, size: 44)
+                AsyncImage(url: task.iconURL) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.gray.opacity(0.25)
+                }
+                .frame(width: 44, height: 44)
+                .clipShape(RoundedRectangle(cornerRadius: 11))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(task.name)
                         .font(.subheadline.weight(.semibold))
@@ -206,6 +225,17 @@ private struct BatchTaskRow: View {
                     Text(task.version.isEmpty ? "未填写版本" : "v\(task.version)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if let original = task.originalBundleId, let current = task.bundleId, original != current {
+                        Text("\(original) → \(current)")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                    } else if let bundleId = task.bundleId {
+                        Text(bundleId)
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                    }
                 }
                 Spacer()
                 StatusBadge(status: task.status)
@@ -228,6 +258,15 @@ private struct BatchTaskRow: View {
             }
 
             HStack {
+                if queue.override(for: task).hasChanges {
+                    Text("单任务覆盖")
+                        .font(.caption2)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(Color.orange.opacity(0.12), in: Capsule())
+                        .foregroundStyle(.orange)
+                }
+                Spacer()
                 if task.status.canRetry {
                     Button("重试") { queue.retry(task) }
                         .buttonStyle(.bordered)
@@ -239,6 +278,13 @@ private struct BatchTaskRow: View {
                         .controlSize(.small)
                         .disabled(task.cancelRequested)
                 }
+                Button("设置") {
+                    queue.selectedTaskID = task.id
+                    queue.showTaskSettings = true
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+
                 if task.status == .succeeded, task.signedFileURL != nil {
                     Button("安装") { queue.install(task) }
                         .buttonStyle(.borderedProminent)
@@ -247,7 +293,6 @@ private struct BatchTaskRow: View {
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                 }
-                Spacer()
                 if !task.status.isActive {
                     Button("删除") { queue.remove(task) }
                         .buttonStyle(.bordered)
@@ -297,17 +342,39 @@ private struct BatchSourcePicker: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var sourceStore: SourceStore
     @Binding var selection: Set<String>
+    @Binding var onlyNewVersions: Bool
+    let existingTasks: [BatchTask]
     let onAdd: ([SourceApp]) -> Void
     @State private var query = ""
     @State private var sourceSegment = 0
 
     var filtered: [SourceApp] {
         let apps = sourceSegment == 0 ? sourceStore.apps : sourceStore.tgApps
-        guard !query.isEmpty else { return apps }
-        return apps.filter {
-            $0.name.localizedCaseInsensitiveContains(query) ||
-            $0.subtitle.localizedCaseInsensitiveContains(query)
+        var result = apps
+        if !query.isEmpty {
+            result = result.filter {
+                $0.name.localizedCaseInsensitiveContains(query) ||
+                $0.subtitle.localizedCaseInsensitiveContains(query)
+            }
         }
+        if onlyNewVersions {
+            result = result.filter { isNewVersion($0) }
+        }
+        return result
+    }
+
+    private func isNewVersion(_ app: SourceApp) -> Bool {
+        let current = existingTasks
+            .filter { $0.name == app.name }
+            .compactMap { versionNumber($0.version) }
+            .max()
+        guard let current else { return true }
+        return versionNumber(app.version) > current
+    }
+
+    private func versionNumber(_ value: String) -> [Int] {
+        value.split(whereSeparator: { !$0.isNumber })
+            .compactMap { Int($0) }
     }
 
     var body: some View {
@@ -319,7 +386,12 @@ private struct BatchSourcePicker: View {
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
-                .padding(.vertical, 8)
+                .padding(.top, 8)
+
+                Toggle("只显示比队列新的版本", isOn: $onlyNewVersions)
+                    .font(.caption)
+                    .padding(.horizontal)
+                    .padding(.bottom, 8)
 
                 List(filtered) { app in
                     HStack(spacing: 12) {
@@ -354,7 +426,13 @@ private struct BatchSourcePicker: View {
 
                         Spacer()
 
-                        if app.downloadURL == nil {
+                        if let existing = existingTasks
+                            .filter({ $0.name == app.name })
+                            .max(by: { versionNumber($0.version) < versionNumber($1.version) }) {
+                            Text("队列已有 \(existing.version)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        } else if app.downloadURL == nil {
                             Text("无直链")
                                 .font(.caption2)
                                 .foregroundStyle(.orange)
@@ -380,6 +458,10 @@ private struct BatchSourcePicker: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
+                    Button("全选当前") {
+                        selection.formUnion(filtered.filter { $0.downloadURL != nil }.map(\.id))
+                    }
+                    .disabled(filtered.allSatisfy { $0.downloadURL == nil })
                     Button("清空选择") { selection.removeAll() }
                         .disabled(selection.isEmpty)
                 }
@@ -402,11 +484,81 @@ private struct BatchSourcePicker: View {
                 }
             }
             .task {
-                if sourceStore.apps.isEmpty {
-                    await sourceStore.load()
+                await sourceStore.load()
+            }
+            .refreshable {
+                await sourceStore.load()
+            }
+        }
+    }
+}
+
+struct BatchTaskSettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var queue = BatchQueue.shared
+    let task: BatchTask
+    @State private var override: BatchTaskOverride
+
+    init(task: BatchTask) {
+        self.task = task
+        _override = State(initialValue: BatchQueue.shared.override(for: task))
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("应用") {
+                    LabeledContent("名称", value: task.name)
+                    LabeledContent("版本", value: task.version)
+                    if let original = task.originalBundleId {
+                        LabeledContent("原 Bundle ID", value: original)
+                    }
+                    LabeledContent("当前 Bundle ID", value: task.bundleId ?? "签名后显示")
+                }
+
+                Section("仅覆盖此任务") {
+                    TextField("应用名称（留空跟随批量设置）", text: $override.customName)
+                        .textInputAutocapitalization(.never)
+                    TextField("Bundle ID（留空跟随批量设置）", text: $override.customBundleId)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    TextField("版本号（留空跟随批量设置）", text: $override.customVersion)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    Toggle("移除扩展", isOn: binding(for: \.removeExtensions, defaultValue: queue.settings.removeExtensions))
+                    Toggle("同时注入扩展", isOn: binding(for: \.injectIntoExtensions, defaultValue: queue.settings.injectIntoExtensions))
+                } footer: {
+                    Text("留空的文本项会使用批量设置；开关关闭表示沿用批量设置，打开或关闭表示单独覆盖。")
+                }
+
+                Section {
+                    Button("恢复跟随批量设置", role: .destructive) {
+                        queue.clearOverride(for: task)
+                        override = BatchTaskOverride()
+                    }
+                }
+            }
+            .navigationTitle("单任务设置")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        queue.saveOverride(override, for: task)
+                        dismiss()
+                    }
                 }
             }
         }
+    }
+
+    private func binding(for keyPath: WritableKeyPath<BatchTaskOverride, Bool?>, defaultValue: Bool) -> Binding<Bool> {
+        Binding(
+            get: { override[keyPath: keyPath] ?? defaultValue },
+            set: { override[keyPath: keyPath] = $0 }
+        )
     }
 }
 
@@ -430,10 +582,23 @@ struct BatchSettingsView: View {
 
                 Section("统一修改") {
                     TextField("应用名称（留空保留原名称）", text: $queue.settings.customName)
+                        .textInputAutocapitalization(.never)
                     TextField("Bundle ID（留空保留原 ID）", text: $queue.settings.customBundleId)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
                     TextField("版本号（留空保留原版本）", text: $queue.settings.customVersion)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
                     Toggle("移除扩展", isOn: $queue.settings.removeExtensions)
                     Toggle("同时注入扩展", isOn: $queue.settings.injectIntoExtensions)
+                } footer: {
+                    Text("这里是所有任务的默认值。单个任务可在任务行的“设置”中单独覆盖。")
+                }
+
+                Section("插件") {
+                    Text("插件会应用到队列中的全部任务；单个任务的扩展注入规则可在任务设置中调整。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
                 Section("注入插件") {

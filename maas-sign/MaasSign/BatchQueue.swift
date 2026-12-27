@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Combine
 
 enum BatchTaskStatus: String, Codable, CaseIterable {
     case queued
@@ -49,6 +50,7 @@ struct BatchTask: Identifiable, Codable {
     var error: String?
     var signedFileName: String?
     var bundleId: String?
+    var originalBundleId: String?
     var createdAt: Date
     var updatedAt: Date
     var finishedAt: Date?
@@ -73,18 +75,41 @@ struct BatchSettings: Codable, Equatable {
     var fastCompression: Bool = false
     var autoInstall: Bool = false
     var maxConcurrent: Int = 1
+    var perTaskOverrides: [String: BatchTaskOverride] = [:]
 
-    func signOptions(pluginURLs: [URL]) -> SignOptions {
+    func signOptions(for task: BatchTask, pluginURLs: [URL]) -> SignOptions {
+        let override = perTaskOverrides[task.id]
         var options = SignOptions()
-        options.customName = customName
-        options.customBundleId = customBundleId
-        options.customVersion = customVersion
-        options.removeExtensions = removeExtensions
+        options.customName = override?.customName.nilIfEmpty ?? customName.nilIfEmpty ?? ""
+        options.customBundleId = override?.customBundleId.nilIfEmpty ?? customBundleId.nilIfEmpty ?? ""
+        options.customVersion = override?.customVersion.nilIfEmpty ?? customVersion.nilIfEmpty ?? ""
+        options.removeExtensions = override?.removeExtensions ?? removeExtensions
         options.injectionFiles = pluginURLs
-        options.injectIntoExtensions = injectIntoExtensions
+        options.injectIntoExtensions = override?.injectIntoExtensions ?? injectIntoExtensions
         options.outputFormat = outputFormat
         options.fastCompression = fastCompression
         return options
+    }
+}
+
+struct BatchTaskOverride: Codable, Equatable {
+    var customName: String = ""
+    var customBundleId: String = ""
+    var customVersion: String = ""
+    var removeExtensions: Bool?
+    var injectIntoExtensions: Bool?
+
+    var hasChanges: Bool {
+        customName.nilIfEmpty != nil || customBundleId.nilIfEmpty != nil ||
+        customVersion.nilIfEmpty != nil ||
+        removeExtensions != nil || injectIntoExtensions != nil
+    }
+}
+
+private extension String {
+    var nilIfEmpty: String? {
+        let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 }
 
@@ -98,10 +123,12 @@ final class BatchQueue: ObservableObject {
     @Published var isPaused = false
     @Published var selectedTaskID: String?
     @Published var showSettings = false
+    @Published var showTaskSettings = false
     @Published var showInstallSheet = false
     @Published var installMessage = ""
     @Published var installNeedsSafari = false
     @Published var installURL: URL?
+    @Published var installTaskID: String?
 
     private let storeURL: URL = {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -115,6 +142,7 @@ final class BatchQueue: ObservableObject {
     }()
     private var runTask: Task<Void, Never>?
     private var currentInstaller: Installer?
+    private var installerCancellables = Set<AnyCancellable>()
 
     init() {
         load()
@@ -194,6 +222,7 @@ final class BatchQueue: ObservableObject {
             item.error = nil
             item.signedFileName = nil
             item.bundleId = nil
+            item.originalBundleId = nil
             item.finishedAt = nil
             item.cancelRequested = false
         }
@@ -207,12 +236,7 @@ final class BatchQueue: ObservableObject {
     func cancel(_ task: BatchTask) {
         guard task.status.isActive else { return }
         if task.status == .queued {
-            update(task.id) { item in
-                item.status = .cancelled
-                item.stageText = "已取消"
-                item.finishedAt = Date()
-            }
-            save()
+            markCancelled(task.id)
             return
         }
         update(task.id) { item in
@@ -224,11 +248,16 @@ final class BatchQueue: ObservableObject {
     func remove(_ task: BatchTask) {
         guard !task.status.isActive else { return }
         tasks.removeAll { $0.id == task.id }
+        settings.perTaskOverrides.removeValue(forKey: task.id)
         save()
     }
 
     func clearFinished() {
+        let removed = tasks.filter { !$0.status.isActive }
         tasks.removeAll { !$0.status.isActive }
+        for task in removed {
+            settings.perTaskOverrides.removeValue(forKey: task.id)
+        }
         save()
     }
 
@@ -246,6 +275,7 @@ final class BatchQueue: ObservableObject {
         guard !isRunning, !isPaused else { return }
         guard tasks.contains(where: { $0.status == .queued }) else { return }
         isRunning = true
+        runTask?.cancel()
         runTask = Task { [weak self] in
             await self?.processQueue()
         }
@@ -256,12 +286,25 @@ final class BatchQueue: ObservableObject {
         runTask?.cancel()
         runTask = nil
         isRunning = false
+        let activeInstallID = installTaskID
+        currentInstaller?.stop()
+        currentInstaller = nil
+        installerCancellables.removeAll()
+        installTaskID = nil
         for task in tasks where task.status.isActive {
             update(task.id) { item in
                 item.status = .cancelled
                 item.stageText = "已停止"
+                item.error = nil
                 item.finishedAt = Date()
             }
+        }
+        if let activeInstallID,
+           tasks.first(where: { $0.id == activeInstallID })?.status == .cancelled {
+            installMessage = "已停止当前安装"
+            installNeedsSafari = false
+            installURL = nil
+            showInstallSheet = true
         }
         save()
     }
@@ -290,15 +333,53 @@ final class BatchQueue: ObservableObject {
         settings.injectionFileNames.map { pluginDir.appendingPathComponent($0) }
     }
 
+    private func continueAfterInstall() {
+        guard isRunning, !isPaused else { return }
+        guard installTaskID == nil else { return }
+        guard tasks.contains(where: { $0.status == .queued }) else {
+            isRunning = false
+            return
+        }
+        runTask = Task { [weak self] in
+            await self?.processQueue()
+        }
+    }
+
     func install(_ task: BatchTask) {
         guard let url = task.signedFileURL, FileManager.default.fileExists(atPath: url.path) else {
             installMessage = "签名文件不存在，请重新签名"
             installNeedsSafari = false
             installURL = nil
+            if installTaskID == task.id { installTaskID = nil }
             showInstallSheet = true
+            if isRunning { continueAfterInstall() }
+            return
+        }
+        if let activeID = installTaskID, activeID != task.id {
+            installMessage = "正在安装另一个应用，请等当前安装完成"
+            installNeedsSafari = false
+            installURL = nil
+            showInstallSheet = true
+            update(task.id) { item in
+                item.status = .queued
+                item.progress = 0
+                item.stageText = "等待当前安装完成"
+                item.error = nil
+                item.finishedAt = nil
+            }
+            save()
             return
         }
         currentInstaller?.stop()
+        currentInstaller = nil
+        installerCancellables.removeAll()
+        installTaskID = task.id
+        update(task.id) { item in
+            item.status = .installing
+            item.progress = 0.98
+            item.stageText = "准备安装"
+        }
+        save()
         let installer = Installer()
         currentInstaller = installer
         let signed = SignedApp(
@@ -315,11 +396,13 @@ final class BatchQueue: ObservableObject {
             showInstallSheet = true
             update(task.id) { item in
                 item.status = .installing
-                item.stageText = "等待系统安装"
+                item.stageText = installer.needsSafari ? "等待在 Safari 中确认安装" : "等待系统安装"
             }
+            save()
             installer.onFinish = { [weak self] in
                 Task { @MainActor in
                     guard let self else { return }
+                    guard self.installTaskID == task.id else { return }
                     self.installMessage = installer.installStatus
                     self.installNeedsSafari = installer.needsSafari
                     self.update(task.id) { item in
@@ -329,8 +412,22 @@ final class BatchQueue: ObservableObject {
                         item.finishedAt = Date()
                     }
                     self.save()
+                    if self.installTaskID == task.id {
+                        self.installTaskID = nil
+                    }
+                    if self.isRunning {
+                        self.continueAfterInstall()
+                    }
                 }
             }
+            installer.$needsSafari.sink { [weak self] needed in
+                guard let self, self.installTaskID == task.id else { return }
+                self.installNeedsSafari = needed
+                if needed, let url = installer.installURL {
+                    self.installURL = url
+                }
+            }
+            .store(in: &installerCancellables)
         } catch {
             installMessage = "安装准备失败：\(error.localizedDescription)"
             installNeedsSafari = false
@@ -342,6 +439,11 @@ final class BatchQueue: ObservableObject {
                 item.error = error.localizedDescription
                 item.finishedAt = Date()
             }
+            if installTaskID == task.id {
+                installTaskID = nil
+            }
+            save()
+            if isRunning { continueAfterInstall() }
         }
     }
 
@@ -349,7 +451,9 @@ final class BatchQueue: ObservableObject {
 
     private func processQueue() async {
         defer {
-            isRunning = false
+            if !tasks.contains(where: { $0.status == .queued }) {
+                isRunning = false
+            }
             save()
         }
         while !Task.isCancelled {
@@ -368,11 +472,7 @@ final class BatchQueue: ObservableObject {
         guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return }
         let task = tasks[index]
         guard !task.cancelRequested else {
-            update(taskID) { item in
-                item.status = .cancelled
-                item.stageText = "已取消"
-                item.finishedAt = Date()
-            }
+            markCancelled(taskID)
             return
         }
 
@@ -420,7 +520,10 @@ final class BatchQueue: ObservableObject {
             if task.cancelRequested {
                 throw CancellationError()
             }
-            let options = settings.signOptions(pluginURLs: pluginURLs())
+            if task.originalBundleId == nil {
+                task.originalBundleId = try? Self.readBundleId(from: localURL)
+            }
+            let options = settings.signOptions(for: task, pluginURLs: pluginURLs())
             let signed = try await SigningService().signLocalPack(
                 file: localURL,
                 cert: cert,
@@ -432,18 +535,23 @@ final class BatchQueue: ObservableObject {
                         case .downloading:
                             item.status = .downloading
                             item.progress = 0.2
+                            item.stageText = "下载中"
                         case .unzipping:
                             item.status = .signing
                             item.progress = 0.45
+                            item.stageText = "解包中"
                         case .signing:
                             item.status = .signing
                             item.progress = 0.65
+                            item.stageText = "签名中"
                         case .packing:
                             item.status = .packing
                             item.progress = 0.85
+                            item.stageText = "打包中"
                         case .ready:
                             item.status = .packing
                             item.progress = 0.95
+                            item.stageText = "准备安装"
                         }
                         item.stageText = stage.rawValue
                     }
@@ -469,19 +577,18 @@ final class BatchQueue: ObservableObject {
                 item.stageText = settings.autoInstall ? "签名完成，等待安装" : "签名完成"
                 item.signedFileName = fileName
                 item.bundleId = signed.bundleId
+                item.originalBundleId = task.originalBundleId
                 item.finishedAt = Date()
             }
             save()
 
             if settings.autoInstall {
-                install(taskID)
+                install(task)
+                return
             }
+            isRunning = false
         } catch is CancellationError {
-            update(taskID) { item in
-                item.status = .cancelled
-                item.stageText = "已取消"
-                item.finishedAt = Date()
-            }
+            markCancelled(taskID)
         } catch {
             update(taskID) { item in
                 item.status = .failed
@@ -498,6 +605,67 @@ final class BatchQueue: ObservableObject {
         guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
         mutate(&tasks[index])
         tasks[index].updatedAt = Date()
+    }
+
+    private func markCancelled(_ id: String) {
+        update(id) { item in
+            item.status = .cancelled
+            item.stageText = "已取消"
+            item.error = nil
+            item.finishedAt = Date()
+        }
+        if installTaskID == id {
+            installTaskID = nil
+        }
+        save()
+    }
+
+    func override(for task: BatchTask) -> BatchTaskOverride {
+        settings.perTaskOverrides[task.id] ?? BatchTaskOverride()
+    }
+
+    func saveOverride(_ override: BatchTaskOverride, for task: BatchTask) {
+        var normalized = override
+        normalized.customName = override.customName.trimmingCharacters(in: .whitespacesAndNewlines)
+        normalized.customBundleId = override.customBundleId.trimmingCharacters(in: .whitespacesAndNewlines)
+        normalized.customVersion = override.customVersion.trimmingCharacters(in: .whitespacesAndNewlines)
+        if normalized.hasChanges {
+            settings.perTaskOverrides[task.id] = normalized
+        } else {
+            settings.perTaskOverrides.removeValue(forKey: task.id)
+        }
+        save()
+    }
+
+    func clearOverride(for task: BatchTask) {
+        settings.perTaskOverrides.removeValue(forKey: task.id)
+        save()
+    }
+
+    private static func readBundleId(from ipaURL: URL) throws -> String? {
+        let coordinator = NSFileCoordinator()
+        var readError: NSError?
+        var bundleId: String?
+        coordinator.coordinate(readingItemAt: ipaURL, options: [], error: &readError) { url in
+            let work = FileManager.default.temporaryDirectory
+                .appendingPathComponent("bundle-id-\(UUID().uuidString)", isDirectory: true)
+            do {
+                try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+                try FileManager.default.unzipItem(at: url, to: work)
+                let payload = work.appendingPathComponent("Payload", isDirectory: true)
+                let app = try FileManager.default.contentsOfDirectory(atPath: payload.path)
+                    .first { $0.hasSuffix(".app") }
+                guard let app else { return }
+                let infoURL = payload.appendingPathComponent(app).appendingPathComponent("Info.plist")
+                let plist = NSDictionary(contentsOf: infoURL) as? [String: Any]
+                bundleId = plist?["CFBundleIdentifier"] as? String
+            } catch {
+                readError = error as NSError
+            }
+            try? FileManager.default.removeItem(at: work)
+        }
+        if let readError { throw readError }
+        return bundleId
     }
 
     private func recoverInterruptedTasks() {
