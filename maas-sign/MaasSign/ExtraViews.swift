@@ -110,23 +110,7 @@ struct ProjectDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("项目详情")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !meta.plugins.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(selectingPlugins ? "完成" : "选择") {
-                        selectingPlugins.toggle()
-                        if !selectingPlugins { selectedPlugins = [] }
-                    }
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("删除工作区", role: .destructive) { confirmDelete = true }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-            }
-        }
+        .toolbar { detailToolbar }
         .confirmationDialog("删除这个工作区？", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("删除", role: .destructive) {
                 ProjectStore.delete(metaStore.meta)
@@ -430,6 +414,28 @@ struct ProjectDetailView: View {
             if selectedPlugins.contains(name) { selectedPlugins.remove(name) }
             else { selectedPlugins.insert(name) }
         }
+    }
+
+    /// 导航栏：有插件时多一个「选择」，右侧固定「⋯」菜单。
+    @ToolbarContentBuilder
+    private var detailToolbar: some ToolbarContent {
+        if meta.plugins.isEmpty == false {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(selectingPlugins ? "完成" : "选择") { togglePluginSelection() }
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Button("删除工作区", role: .destructive) { confirmDelete = true }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+        }
+    }
+
+    private func togglePluginSelection() {
+        selectingPlugins.toggle()
+        if selectingPlugins == false { selectedPlugins = [] }
     }
 
     private var certCard: some View {
