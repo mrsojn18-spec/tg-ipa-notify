@@ -38,6 +38,7 @@ struct ContentView: View {
     @AppStorage("accent") private var accent = "red"
     @AppStorage("tab-order") private var tabOrder = "0,1,2,3,4"
     @State private var sourceSegment = 0
+    @State private var headerPinned = false
     @State private var importMessage = ""
 
     init() {
@@ -129,76 +130,99 @@ struct ContentView: View {
                 || $0.subtitle.localizedCaseInsensitiveContains(query) }
     }
 
+    /// 分段条跟着内容一起滚；滑到导航栏下沿就吸附停住，并换成系统栏材质。
+    private var sourceSegmentHeader: some View {
+        Picker("", selection: $sourceSegment) {
+            Text("开源源").tag(0)
+            Text("Telegram").tag(1)
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
+        .background(headerPinned ? AnyShapeStyle(Material.bar) : AnyShapeStyle(Color.clear))
+    }
+
     private var sourceListContent: some View {
         ScrollView {
-            LazyVStack(spacing: 12) {
-                if filtered.isEmpty && !query.isEmpty {
-                    VStack(spacing: 10) {
-                        Text("没有匹配的 App")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Button("清除搜索") { query = "" }
-                            .buttonStyle(.bordered)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 30)
+            LazyVStack(spacing: 12, pinnedViews: [.sectionHeaders]) {
+                // 顶部哨兵：滚动前 minY = 0，往下滚变负，用来判断分段条是否已吸顶。
+                GeometryReader { geo in
+                    Color.clear.preference(
+                        key: SourceHeaderYKey.self,
+                        value: geo.frame(in: .named("sourceScroll")).minY)
                 }
+                .frame(height: 0)
 
-                ForEach(filtered) { app in
-                    NavigationLink {
-                        if sourceSegment == 0 {
-                            AppDetailView(app: app, cert: cert)
-                        } else {
-                            TelegramAppDetailView(app: app)
+                Section {
+                    if filtered.isEmpty && !query.isEmpty {
+                        VStack(spacing: 10) {
+                            Text("没有匹配的 App")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Button("清除搜索") { query = "" }
+                                .buttonStyle(.bordered)
                         }
-                    } label: {
-                        HStack(spacing: 12) {
-                            AsyncImage(url: app.iconURL) { img in
-                                img.resizable().scaledToFill()
-                            } placeholder: {
-                                Color.gray.opacity(0.3)
-                            }
-                            .frame(width: 48, height: 48)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(app.name).textPrimary().lineLimit(1)
-                                Text(app.subtitle).textSecondary()
-                                    .lineLimit(2)
-                                Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+").textMeta()
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemGroupedBackground),
-                                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(Color.primary.opacity(0.05), lineWidth: 1)
-                        }
-                        .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
-                        .contentShape(Rectangle())
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 30)
+                        .padding(.horizontal, 16)
                     }
-                    .buttonStyle(.plain)
+
+                    ForEach(filtered) { app in
+                        NavigationLink {
+                            if sourceSegment == 0 {
+                                AppDetailView(app: app, cert: cert)
+                            } else {
+                                TelegramAppDetailView(app: app)
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                AsyncImage(url: app.iconURL) { img in
+                                    img.resizable().scaledToFill()
+                                } placeholder: {
+                                    Color.gray.opacity(0.3)
+                                }
+                                .frame(width: 48, height: 48)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(app.name).textPrimary().lineLimit(1)
+                                    Text(app.subtitle).textSecondary()
+                                        .lineLimit(2)
+                                    Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+").textMeta()
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(.secondarySystemGroupedBackground),
+                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .strokeBorder(Color.primary.opacity(0.05), lineWidth: 1)
+                            }
+                            .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, 16)
+                    }
+                } header: {
+                    sourceSegmentHeader
                 }
             }
-            .padding(.horizontal)
             .padding(.bottom, 12)
         }
+        .coordinateSpace(name: "sourceScroll")
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load() }
         .background(Color(.systemGroupedBackground))
+        .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "搜索 App")
-        // 分段控件放进导航栏（同系统「照片」的切换），页面顶部只剩导航栏这一层玻璃。
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Picker("", selection: $sourceSegment) {
-                    Text("开源源").tag(0)
-                    Text("Telegram").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 200)
+        .onPreferenceChange(SourceHeaderYKey.self) { y in
+            let pinned = y < -0.5
+            if pinned != headerPinned {
+                withAnimation(.easeOut(duration: 0.12)) { headerPinned = pinned }
             }
         }
         .task { if store.apps.isEmpty { await store.load() } }
@@ -210,6 +234,14 @@ struct ContentView: View {
                                        description: Text(error))
             }
         }
+    }
+}
+
+/// 滚动位移（吸顶判断用）：顶部哨兵在滚动前后给出 0 / 负值。
+private struct SourceHeaderYKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = min(value, nextValue())
     }
 }
 
