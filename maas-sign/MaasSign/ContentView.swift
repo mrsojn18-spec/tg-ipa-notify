@@ -131,7 +131,7 @@ struct ContentView: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
             ScrollView {
-                LazyVStack(spacing: 0) {
+                LazyVStack(spacing: 12) {
                     Color.clear.frame(height: 1)
                         .background(GeometryReader { geo in
                             Color.clear.preference(
@@ -159,7 +159,7 @@ struct ContentView: View {
                                         .foregroundStyle(.primary)
                                     Text(app.subtitle)
                                         .font(.caption).foregroundStyle(.secondary)
-                                        .lineLimit(1)
+                                        .lineLimit(2)
                                     Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+")
                                         .font(.caption2).foregroundStyle(.secondary)
                                 }
@@ -167,18 +167,26 @@ struct ContentView: View {
                                 Image(systemName: "chevron.right")
                                     .font(.caption).foregroundStyle(.tertiary)
                             }
-                            .padding(.horizontal)
-                            .padding(.vertical, 8)
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        Divider().padding(.leading, 76)
                     }
                 }
+                .padding(.horizontal)
+                .padding(.bottom, 12)
             }
             .coordinateSpace(name: "sourceScroll")
+            .onTapGesture {
+                searchFocused = false
+            }
             .onPreferenceChange(ScrollOffsetKey.self) { offset in
-                let collapsed = searchCollapsed || (offset < -60 && !searchFocused)
+                if offset < -8 {
+                    searchFocused = false
+                }
+                let collapsed = searchCollapsed || offset < -60
                 if collapsed != searchCollapsed {
                     withAnimation(.easeInOut(duration: 0.2)) {
                         searchCollapsed = collapsed

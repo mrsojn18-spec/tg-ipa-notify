@@ -335,7 +335,7 @@ final class SigningService {
         progress(.ready)
         let signed = SignedApp(ipaURL: signedIPA, bundleId: bundleId,
                                name: name, version: version)
-        let stored = SignedLibrary.shared.add(signed: signed, iconURL: icon)
+        let stored = try SignedLibrary.shared.add(signed: signed, iconURL: icon)
         LogStore.append("签名成功 \(name) \(version) (\(bundleId))")
         TaskDiagnostics.shared.record(
             taskID: fallbackName,

@@ -342,11 +342,21 @@ final class BatchQueue: ObservableObject {
     }
 
     func install(_ task: BatchTask) {
-        guard let url = task.signedFileURL, FileManager.default.fileExists(atPath: url.path) else {
-            installMessage = "签名文件不存在，请重新签名"
+        guard let url = task.signedFileURL,
+              FileManager.default.fileExists(atPath: url.path),
+              let fileSize = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int,
+              fileSize > 0 else {
+            installMessage = "签名文件已丢失或不完整，请重新签名"
             installNeedsSafari = false
             installURL = nil
             if installTaskID == task.id { installTaskID = nil }
+            update(task.id) { item in
+                item.status = .failed
+                item.stageText = "签名文件丢失"
+                item.error = "签名文件已丢失或不完整，请重新签名"
+                item.finishedAt = Date()
+            }
+            save()
             showInstallSheet = true
             if isRunning { continueAfterInstall() }
             return
@@ -579,13 +589,13 @@ final class BatchQueue: ObservableObject {
             if task.cancelRequested {
                 throw CancellationError()
             }
-            let libraryURL = SignedLibrary.shared.add(
+            let libraryURL = try SignedLibrary.shared.add(
                 signed: signed,
                 iconURL: task.iconURL?.absoluteString
             )
-            if libraryURL.path != signed.ipaURL.path,
-               !FileManager.default.fileExists(atPath: libraryURL.path) {
-                throw SignError.signFailed("签名文件保存失败")
+            let fileAttributes = try FileManager.default.attributesOfItem(atPath: libraryURL.path)
+            guard let fileSize = fileAttributes[.size] as? Int, fileSize > 0 else {
+                throw SignError.signFailed("签名文件保存失败：文件为空")
             }
             let fileName = libraryURL.lastPathComponent
 
@@ -692,11 +702,20 @@ final class BatchQueue: ObservableObject {
     }
 
     private func recoverInterruptedTasks() {
-        for index in tasks.indices where tasks[index].status.isActive {
-            tasks[index].status = .failed
-            tasks[index].stageText = "上次中断"
-            tasks[index].error = "App 退出或任务被中断，可重试"
-            tasks[index].finishedAt = Date()
+        for index in tasks.indices {
+            if tasks[index].status.isActive {
+                tasks[index].status = .failed
+                tasks[index].stageText = "上次中断"
+                tasks[index].error = "App 退出或任务被中断，可重试"
+                tasks[index].finishedAt = Date()
+            } else if tasks[index].status == .succeeded,
+                      let url = tasks[index].signedFileURL,
+                      !FileManager.default.fileExists(atPath: url.path) {
+                tasks[index].status = .failed
+                tasks[index].stageText = "签名文件丢失"
+                tasks[index].error = "签名文件已丢失或不完整，请重新签名"
+                tasks[index].finishedAt = Date()
+            }
         }
         save()
     }

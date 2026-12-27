@@ -42,15 +42,18 @@ final class SignedLibrary: ObservableObject {
     }
 
     /// Move a freshly signed IPA into the library and record it.
-    func add(signed: SignedApp, iconURL: String?) -> URL {
+    func add(signed: SignedApp, iconURL: String?) throws -> URL {
         let fileName = signed.ipaURL.lastPathComponent
         let dest = dir.appendingPathComponent(fileName)
         try? FileManager.default.removeItem(at: dest)
-        do {
-            try FileManager.default.copyItem(at: signed.ipaURL, to: dest)
-        } catch {
-            return signed.ipaURL
+        try FileManager.default.copyItem(at: signed.ipaURL, to: dest)
+
+        let attributes = try FileManager.default.attributesOfItem(atPath: dest.path)
+        guard let fileSize = attributes[.size] as? Int, fileSize > 0 else {
+            try? FileManager.default.removeItem(at: dest)
+            throw SignError.signFailed("签名文件保存失败：文件为空")
         }
+
         records.removeAll { $0.fileName == fileName }
         records.insert(SignedRecord(name: signed.name, bundleId: signed.bundleId,
                                     version: signed.version, fileName: fileName,
