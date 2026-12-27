@@ -24,8 +24,17 @@ final class Installer: ObservableObject {
 
     private func emit(_ text: String) {
         onLog?("Install", text)
-        Task { @MainActor in
-            SignLog.shared.log("Install", text)
+        // 必须同步写进日志：用 Task 异步会插到「全部完成」之后，顺序全乱。
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                SignLog.shared.log("Install", text)
+            }
+        } else {
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    SignLog.shared.log("Install", text)
+                }
+            }
         }
     }
 

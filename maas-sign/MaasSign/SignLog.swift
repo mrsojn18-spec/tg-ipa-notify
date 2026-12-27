@@ -155,26 +155,30 @@ struct SignLogView: View {
 
     private var logBody: some View {
         ScrollViewReader { proxy in
-            ScrollView([.vertical, .horizontal]) {
+            // 只做纵向滚动：双向滚动会把每一行挤窄，时间戳会被折成两行。
+            ScrollView(.vertical) {
                 LazyVStack(alignment: .leading, spacing: 6) {
                     ForEach(log.lines) { line in
-                        HStack(alignment: .top, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(SignLog.lineFormatter.string(from: line.time))
                                 .foregroundStyle(.secondary)
+                                .fixedSize()
                             Text("I")
                                 .foregroundStyle(.blue)
+                                .fixedSize()
                             Text(line.module)
                                 .foregroundStyle(.secondary)
-                                .frame(width: 62, alignment: .trailing)
-                            Text(line.text)
+                                .frame(width: 58, alignment: .leading)
                                 .fixedSize(horizontal: true, vertical: false)
+                            Text(line.text)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .font(.caption.monospaced())
                         .textSelection(.enabled)
                     }
                     Color.clear.frame(height: 1).id("logEnd")
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
             }
             .background(Color(.secondarySystemBackground))
