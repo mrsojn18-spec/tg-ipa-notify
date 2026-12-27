@@ -1,5 +1,34 @@
 [
   {
+    "name": "WQ Files",
+    "subtitle": "File manager for iOS 26 and 27 (worse_query)",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQFiles/icon.webp",
+    "version": "0.9.94",
+    "date": "2026-12-27T15:44:10Z",
+    "size": "4.2 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/kolbicz/WQFiles/releases/download/v0.9.94/WQFiles.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/kolbicz/WQFiles",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6898",
+        ""
+      ]
+    ],
+    "search": "wq files"
+  },
+  {
     "name": "AnimeFlow",
     "subtitle": "跨平台动漫视频播放器，支持多数据源、实时 4K 超分辨率与弹幕",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AnimeFlow/icon.webp",
@@ -513,35 +542,6 @@
       ]
     ],
     "search": "twindesk"
-  },
-  {
-    "name": "WQ Files",
-    "subtitle": "File manager for iOS 26 and 27 (worse_query)",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQFiles/icon.webp",
-    "version": "0.9.93",
-    "date": "2026-12-25T22:20:46Z",
-    "size": "4.2 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/kolbicz/WQFiles/releases/download/v0.9.93/WQFiles.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/kolbicz/WQFiles",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6898",
-        ""
-      ]
-    ],
-    "search": "wq files"
   },
   {
     "name": "Ghost Remote",
