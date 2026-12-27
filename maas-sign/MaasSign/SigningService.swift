@@ -137,6 +137,12 @@ final class SigningService {
                      progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
         if !meta.certSlotId.isEmpty { cert.selectSlot(meta.certSlotId) }
         _ = try cert.validate()
+        TaskDiagnostics.shared.record(
+            taskID: meta.id,
+            taskName: meta.name,
+            stage: "开始签名",
+            message: "证书：\(meta.certSlotId.isEmpty ? "当前证书" : meta.certSlotId)"
+        )
         progress(.packing)
         let payload = ProjectStore.workDir(meta.id)
             .appendingPathComponent("Payload", isDirectory: true)
@@ -150,8 +156,39 @@ final class SigningService {
         options.customBundleId = meta.bundleId
         options.customVersion = meta.version
         options.removeExtensions = meta.removeExtensions
-        options.injectionFiles = meta.plugins.map {
-            ProjectStore.pluginsDir(meta.id).appendingPathComponent($0)
+        if meta.useGlobalPlugins {
+            options.injectionFiles = PluginManager.shared.enabledURLs
+            TaskDiagnostics.shared.record(
+                taskID: meta.id,
+                taskName: meta.name,
+                stage: "全局插件",
+                message: options.injectionFiles.map(\.lastPathComponent).joined(separator: ", ")
+            )
+        } else {
+            options.injectionFiles = meta.plugins.map {
+                ProjectStore.pluginsDir(meta.id).appendingPathComponent($0)
+            }
+            TaskDiagnostics.shared.record(
+                taskID: meta.id,
+                taskName: meta.name,
+                stage: "项目插件",
+                message: options.injectionFiles.map(\.lastPathComponent).joined(separator: ", ")
+            )
+        }
+        let architectureIssues = options.injectionFiles.compactMap { url in
+            let arch = MachOInspector.architecture(at: url)
+            return arch.isEmpty || arch.localizedCaseInsensitiveContains("arm64") || arch.localizedCaseInsensitiveContains("universal")
+                ? nil
+                : "\(url.lastPathComponent)(\(arch))"
+        }
+        if !architectureIssues.isEmpty {
+            TaskDiagnostics.shared.record(
+                taskID: meta.id,
+                taskName: meta.name,
+                stage: "架构检查",
+                message: "可能不匹配：\(architectureIssues.joined(separator: ", "))",
+                level: "warning"
+            )
         }
         options.injectIntoExtensions = meta.injectIntoExtensions
         options.outputName = meta.outputName
@@ -184,6 +221,12 @@ final class SigningService {
         }
         let appPath = payload.appendingPathComponent(appName)
 
+        TaskDiagnostics.shared.record(
+            taskID: fallbackName,
+            taskName: fallbackName,
+            stage: "解包完成",
+            message: appName
+        )
         let infoURL = appPath.appendingPathComponent("Info.plist")
         let info = NSDictionary(contentsOf: infoURL) as? [String: Any] ?? [:]
         var bundleId = info["CFBundleIdentifier"] as? String ?? "com.maas.signed"
@@ -209,13 +252,31 @@ final class SigningService {
             profile: profile, bundleId: bundleId, in: work)
 
         if options.removeExtensions {
+            var removedExtensions: [String] = []
             for sub in ["PlugIns", "Extensions", "Watch"] {
-                try? FileManager.default.removeItem(
-                    at: appPath.appendingPathComponent(sub, isDirectory: true))
+                let directory = appPath.appendingPathComponent(sub, isDirectory: true)
+                if FileManager.default.fileExists(atPath: directory.path) {
+                    removedExtensions.append(sub)
+                    try? FileManager.default.removeItem(at: directory)
+                }
+            }
+            if !removedExtensions.isEmpty {
+                TaskDiagnostics.shared.record(
+                    taskID: fallbackName,
+                    taskName: fallbackName,
+                    stage: "移除扩展",
+                    message: removedExtensions.joined(separator: ", ")
+                )
             }
         }
         Self.prepareBundle(appPath)
         if !options.injectionFiles.isEmpty {
+            TaskDiagnostics.shared.record(
+                taskID: fallbackName,
+                taskName: fallbackName,
+                stage: "注入插件",
+                message: "\(options.injectionFiles.count) 个，扩展注入：\(options.injectIntoExtensions ? "开启" : "关闭")"
+            )
             try Self.injectDylibs(options.injectionFiles, into: appPath,
                                   extensions: options.injectIntoExtensions)
         }
@@ -240,9 +301,30 @@ final class SigningService {
                 cont.resume(returning: (result, captured))
             }
         }
-        guard ok else { throw SignError.signFailed(log) }
+        guard ok else {
+            TaskDiagnostics.shared.record(
+                taskID: fallbackName,
+                taskName: fallbackName,
+                stage: "签名失败",
+                message: log,
+                level: "error"
+            )
+            throw SignError.signFailed(log)
+        }
+        TaskDiagnostics.shared.record(
+            taskID: fallbackName,
+            taskName: fallbackName,
+            stage: "签名完成",
+            message: "Bundle ID：\(bundleId)"
+        )
 
         progress(.packing)
+        TaskDiagnostics.shared.record(
+            taskID: fallbackName,
+            taskName: name,
+            stage: "开始打包",
+            message: "\(options.outputFormat.uppercased())，压缩：\(options.fastCompression ? "快速" : "标准")"
+        )
         let outName = options.outputName.isEmpty ? "\(name)-signed" : options.outputName
         let signedIPA = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(outName).\(options.outputFormat)")
@@ -255,6 +337,12 @@ final class SigningService {
                                name: name, version: version)
         let stored = SignedLibrary.shared.add(signed: signed, iconURL: icon)
         LogStore.append("签名成功 \(name) \(version) (\(bundleId))")
+        TaskDiagnostics.shared.record(
+            taskID: fallbackName,
+            taskName: name,
+            stage: "打包完成",
+            message: stored.lastPathComponent
+        )
         return SignedApp(ipaURL: stored, bundleId: bundleId,
                          name: name, version: version)
     }

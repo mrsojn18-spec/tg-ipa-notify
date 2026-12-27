@@ -70,7 +70,6 @@ struct BatchSettings: Codable, Equatable {
     var customVersion: String = ""
     var removeExtensions: Bool = false
     var injectIntoExtensions: Bool = false
-    var injectionFileNames: [String] = []
     var outputFormat: String = "ipa"
     var fastCompression: Bool = false
     var autoInstall: Bool = false
@@ -133,12 +132,6 @@ final class BatchQueue: ObservableObject {
     private let storeURL: URL = {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         return docs.appendingPathComponent("batch-queue.json")
-    }()
-    private let pluginDir: URL = {
-        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("BatchPlugins", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir
     }()
     private var runTask: Task<Void, Never>?
     private var currentInstaller: Installer?
@@ -310,27 +303,30 @@ final class BatchQueue: ObservableObject {
     }
 
     func importPlugins(_ urls: [URL]) {
-        for url in urls where url.pathExtension.lowercased() == "dylib" {
-            let dest = pluginDir.appendingPathComponent(url.lastPathComponent)
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            try? FileManager.default.removeItem(at: dest)
-            try? FileManager.default.copyItem(at: url, to: dest)
-            if !settings.injectionFileNames.contains(url.lastPathComponent) {
-                settings.injectionFileNames.append(url.lastPathComponent)
-            }
-        }
+        PluginManager.shared.importFiles(urls)
+        TaskDiagnostics.shared.record(
+            taskID: "batch",
+            taskName: "批量设置",
+            stage: "导入插件",
+            message: urls.map(\.lastPathComponent).joined(separator: ", ")
+        )
         save()
     }
 
     func removePlugin(_ name: String) {
-        settings.injectionFileNames.removeAll { $0 == name }
-        try? FileManager.default.removeItem(at: pluginDir.appendingPathComponent(name))
+        if let item = PluginManager.shared.plugins.first(where: { $0.fileName == name }) {
+            PluginManager.shared.remove(item)
+        TaskDiagnostics.shared.record(
+            taskID: "batch",
+            taskName: "批量设置",
+            stage: "移除插件",
+            message: name
+        )
         save()
     }
 
     func pluginURLs() -> [URL] {
-        settings.injectionFileNames.map { pluginDir.appendingPathComponent($0) }
+        PluginManager.shared.enabledURLs
     }
 
     private func continueAfterInstall() {
@@ -490,12 +486,14 @@ final class BatchQueue: ObservableObject {
             if let existing = task.localFileURL,
                FileManager.default.fileExists(atPath: existing.path) {
                 localURL = existing
+                TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "本地文件", message: existing.lastPathComponent)
             } else if let sourceURL = task.sourceURL {
                 update(taskID) { item in
                     item.status = .downloading
                     item.stageText = "下载中"
                     item.progress = 0.05
                 }
+                TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "下载", message: sourceURL.absoluteString)
                 let (tmp, response) = try await URLSession.shared.download(from: sourceURL)
                 try Task.checkCancellation()
                 let suggested = response.suggestedFilename ?? sourceURL.lastPathComponent
@@ -507,6 +505,7 @@ final class BatchQueue: ObservableObject {
                     item.localFileURL = dest
                     item.progress = 0.25
                 }
+                TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "下载完成", message: dest.lastPathComponent)
             } else {
                 throw SignError.noApp
             }
@@ -516,6 +515,7 @@ final class BatchQueue: ObservableObject {
                 item.stageText = "准备签名"
                 item.progress = 0.3
             }
+            TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "准备签名")
 
             if task.cancelRequested {
                 throw CancellationError()
@@ -523,7 +523,21 @@ final class BatchQueue: ObservableObject {
             if task.originalBundleId == nil {
                 task.originalBundleId = try? Self.readBundleId(from: localURL)
             }
-            let options = settings.signOptions(for: task, pluginURLs: pluginURLs())
+            let plugins = pluginURLs()
+            let architectureIssues = plugins.compactMap { url in
+                let arch = MachOInspector.architecture(at: url)
+                return arch.isEmpty || arch.localizedCaseInsensitiveContains("arm64") || arch.localizedCaseInsensitiveContains("universal")
+                    ? nil
+                    : "\(url.lastPathComponent)(\(arch))"
+            }
+            TaskDiagnostics.shared.record(
+                taskID: taskID,
+                taskName: task.name,
+                stage: "插件",
+                message: plugins.map(\.lastPathComponent).joined(separator: ", ")
+                    + (architectureIssues.isEmpty ? "" : "；架构可能不匹配：\(architectureIssues.joined(separator: ", "))")
+            )
+            let options = settings.signOptions(for: task, pluginURLs: plugins)
             let signed = try await SigningService().signLocalPack(
                 file: localURL,
                 cert: cert,
@@ -555,6 +569,7 @@ final class BatchQueue: ObservableObject {
                         }
                         item.stageText = stage.rawValue
                     }
+                    TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: stage.rawValue)
                 }
             }
 
@@ -580,6 +595,7 @@ final class BatchQueue: ObservableObject {
                 item.originalBundleId = task.originalBundleId
                 item.finishedAt = Date()
             }
+            TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "完成", message: fileName)
             save()
 
             if settings.autoInstall {
@@ -588,6 +604,7 @@ final class BatchQueue: ObservableObject {
             }
             isRunning = false
         } catch is CancellationError {
+            TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "已取消")
             markCancelled(taskID)
         } catch {
             update(taskID) { item in
@@ -596,6 +613,7 @@ final class BatchQueue: ObservableObject {
                 item.error = error.localizedDescription
                 item.finishedAt = Date()
             }
+            TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "失败", message: error.localizedDescription)
             LogStore.append("批量任务失败 \(task.name)：\(error.localizedDescription)")
         }
         save()

@@ -1,64 +1,30 @@
 import SwiftUI
 
-/// 项目: imported IPA workspaces, like LCSign project detail.
-struct ProjectsView: View {
-    @ObservedObject var cert: CertStore
-    @State private var projects: [ProjectMeta] = []
-    @State private var importing = false
-    @State private var message = ""
+@MainActor
+final class ProjectMetaStore: ObservableObject {
+    @Published var meta: ProjectMeta
 
-    var body: some View {
-            List {
-                if projects.isEmpty {
-                    ContentUnavailableView("还没有项目", systemImage: "shippingbox",
-                        description: Text("点右上角 + 导入 IPA，解包成项目后可改名、加插件、选证书再签名。"))
-                }
-                ForEach(projects) { meta in
-                    NavigationLink {
-                        ProjectDetailView(meta: meta, cert: cert)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(meta.name).font(.headline).lineLimit(1)
-                            Text("v\(meta.version) · \(meta.bundleId) · 插件 \(meta.plugins.count)")
-                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                    }
-                }
-                .onDelete { offsets in
-                    for i in offsets { ProjectStore.delete(projects[i]) }
-                    reload()
-                }
-                if !message.isEmpty {
-                    Text(message).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            .navigationTitle("工作区")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { importing = true } label: { Image(systemName: "plus") }
-                }
-            }
-            .sheet(isPresented: $importing) {
-                DocumentPicker { urls in
-                    guard let url = urls.first else { return }
-                    do {
-                        _ = try ProjectStore.create(from: url)
-                        message = ""
-                    } catch {
-                        message = "导入失败：\(error.localizedDescription)"
-                    }
-                    reload()
-                }
-            }
-            .onAppear { reload() }
+    init(meta: ProjectMeta) {
+        self.meta = meta
     }
-    private func reload() { projects = ProjectStore.list() }
+
+    func save() {
+        ProjectStore.save(meta)
+    }
 }
 
 struct ProjectDetailView: View {
-    @State var meta: ProjectMeta
+    @StateObject private var metaStore: ProjectMetaStore
     @ObservedObject var cert: CertStore
+    private var meta: ProjectMeta {
+        get { metaStore.meta }
+        set { metaStore.meta = newValue }
+    }
+
+    init(meta: ProjectMeta, cert: CertStore) {
+        _metaStore = StateObject(wrappedValue: ProjectMetaStore(meta: meta))
+        self.cert = cert
+    }
     @StateObject private var installer = Installer()
     @State private var signLogShow = false
     @State private var addingPlugin = false
@@ -87,24 +53,61 @@ struct ProjectDetailView: View {
                     Text("标准").tag(false)
                 }.pickerStyle(.segmented)
             }
-            Section("已注入插件") {
-                if meta.plugins.isEmpty {
-                    Text("还没有插件，点下面添加 dylib。")
-                        .foregroundStyle(.secondary)
-                }
-                ForEach(meta.plugins, id: \.self) { name in
-                    Text(name).lineLimit(1)
-                }
-                .onDelete { offsets in
-                    for i in offsets {
-                        try? FileManager.default.removeItem(
-                            at: ProjectStore.pluginsDir(meta.id)
-                                .appendingPathComponent(meta.plugins[i]))
+            Section("插件") {
+                Toggle("使用全局插件", isOn: $meta.useGlobalPlugins)
+                if meta.useGlobalPlugins {
+                    if !meta.plugins.isEmpty {
+                        Text("项目内仍保留 \(meta.plugins.count) 个插件；开启全局后，签名时只使用全局启用列表。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    meta.plugins.remove(atOffsets: offsets)
-                    save()
+                    NavigationLink { PluginManagerView() } label: {
+                        LabeledContent("全局启用", value: "\(PluginManager.shared.enabledPlugins.count) 个")
+                    }
+                    Text("全局插件的启用、排序、依赖和架构检查统一在插件管理中维护。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    if meta.plugins.isEmpty {
+                        Text("还没有插件，点下面添加 dylib。")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(meta.plugins, id: \.self) { name in
+                        let arch = pluginArchitecture(for: name)
+                        let missingDependencies = pluginDependencyIssues(for: name)
+                        let mismatch = !arch.isEmpty
+                            && !arch.localizedCaseInsensitiveContains("arm64")
+                            && !arch.localizedCaseInsensitiveContains("universal")
+                        HStack(alignment: .top, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(name).lineLimit(1)
+                                HStack(spacing: 6) {
+                                    Text(arch.isEmpty ? "架构未知" : arch)
+                                    if mismatch {
+                                        Text("架构可能不匹配")
+                                            .foregroundStyle(.orange)
+                                    }
+                                }
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                if !missingDependencies.isEmpty {
+                                    Text("缺少依赖：\(missingDependencies.joined(separator: ", "))")
+                                        .font(.caption2)
+                                        .foregroundStyle(.orange)
+                                        .lineLimit(2)
+                                }
+                            }
+                            Spacer()
+                            Button(role: .destructive) {
+                                removeProjectPlugin(name)
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                    Button("添加插件") { addingPlugin = true }
                 }
-                Button("添加插件") { addingPlugin = true }
                 Toggle("同时注入扩展", isOn: $meta.injectIntoExtensions)
                 Toggle("移除扩展", isOn: $meta.removeExtensions)
             }
@@ -142,15 +145,27 @@ struct ProjectDetailView: View {
         }
         .navigationTitle("项目详情")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: meta.name) { save() }
-        .onChange(of: meta.bundleId) { save() }
-        .onChange(of: meta.version) { save() }
-        .onChange(of: meta.outputName) { save() }
-        .onChange(of: meta.outputFormat) { save() }
-        .onChange(of: meta.fastCompression) { save() }
-        .onChange(of: meta.certSlotId) { save() }
-        .onChange(of: meta.injectIntoExtensions) { save() }
-        .onChange(of: meta.removeExtensions) { save() }
+        .onChange(of: meta.name) { _ in save() }
+        .onChange(of: meta.bundleId) { _ in save() }
+        .onChange(of: meta.version) { _ in save() }
+        .onChange(of: meta.outputName) { _ in save() }
+        .onChange(of: meta.outputFormat) { _ in save() }
+        .onChange(of: meta.fastCompression) { _ in save() }
+        .onChange(of: meta.certSlotId) { _ in save() }
+        .onChange(of: meta.plugins) { _ in save() }
+        .onChange(of: meta.useGlobalPlugins) { enabled in
+            save()
+            TaskDiagnostics.shared.record(
+                taskID: meta.id,
+                taskName: meta.name,
+                stage: enabled ? "启用全局插件" : "启用项目插件",
+                message: enabled
+                    ? "签名将使用全局启用列表，项目内 \(meta.plugins.count) 个插件保留但不注入"
+                    : "签名将使用项目内 \(meta.plugins.count) 个插件"
+            )
+        }
+        .onChange(of: meta.injectIntoExtensions) { _ in save() }
+        .onChange(of: meta.removeExtensions) { _ in save() }
         .sheet(isPresented: $addingPlugin) {
             DocumentPicker { urls in
                 for url in urls where url.pathExtension.lowercased() == "dylib" {
@@ -165,6 +180,12 @@ struct ProjectDetailView: View {
                     }
                 }
                 save()
+                TaskDiagnostics.shared.record(
+                    taskID: meta.id,
+                    taskName: meta.name,
+                    stage: "导入项目插件",
+                    message: urls.map(\.lastPathComponent).joined(separator: ", ")
+                )
             }
         }
         .sheet(isPresented: $showDeps) {
@@ -194,9 +215,55 @@ struct ProjectDetailView: View {
         guard let app = ProjectStore.appURL(meta) else { return [] }
         return MachODeps.list(appURL: app)
     }
-    private func save() { ProjectStore.save(meta) }
+
+    private func pluginArchitecture(for name: String) -> String {
+        MachOInspector.architecture(at: ProjectStore.pluginsDir(meta.id).appendingPathComponent(name))
+    }
+
+    private func pluginDependencyIssues(for name: String) -> [String] {
+        let url = ProjectStore.pluginsDir(meta.id).appendingPathComponent(name)
+        let dependencies = MachODeps.list(dylibURL: url)
+        let pluginDirectory = ProjectStore.pluginsDir(meta.id)
+        return dependencies.filter { dependency in
+            guard dependency.hasPrefix("@rpath/")
+                || dependency.hasPrefix("@executable_path/")
+                || dependency.hasPrefix("@loader_path/") else { return false }
+            let fileName = (dependency as NSString).lastPathComponent
+            let systemPrefixes = [
+                "libSystem", "libc++", "libobjc", "libz.", "libsqlite3",
+                "libiconv", "libresolv", "libc.", "libdispatch", "libnetwork"
+            ]
+            if systemPrefixes.contains(where: { fileName.hasPrefix($0) }) { return false }
+            return !FileManager.default.fileExists(
+                atPath: pluginDirectory.appendingPathComponent(fileName).path)
+        }
+    }
+
+    private func save() {
+        metaStore.save()
+    }
+
+    private func removeProjectPlugin(_ name: String) {
+        try? FileManager.default.removeItem(
+            at: ProjectStore.pluginsDir(meta.id).appendingPathComponent(name))
+        meta.plugins.removeAll { $0 == name }
+        save()
+        TaskDiagnostics.shared.record(
+            taskID: meta.id,
+            taskName: meta.name,
+            stage: "移除项目插件",
+            message: name
+        )
+    }
+
     private func sign() {
         save()
+        TaskDiagnostics.shared.record(
+            taskID: meta.id,
+            taskName: meta.name,
+            stage: "开始签名",
+            message: "证书：\(meta.certSlotId.isEmpty ? "当前证书" : meta.certSlotId)"
+        )
         busy = true
         status = "准备中…"
         SignLog.shared.begin(meta.name)
@@ -230,6 +297,12 @@ struct ProjectDetailView: View {
                         status = "签名完成，已存入「应用-已签名」"
                     }
                     SignLog.shared.finish(ok: true, file: signed.ipaURL)
+                    TaskDiagnostics.shared.record(
+                        taskID: meta.id,
+                        taskName: meta.name,
+                        stage: "签名完成",
+                        message: signed.ipaURL.lastPathComponent
+                    )
                 }
             } catch {
                 await MainActor.run {
@@ -237,6 +310,13 @@ struct ProjectDetailView: View {
                     status = "失败：\(error.localizedDescription)"
                     SignLog.shared.log("System", status)
                     SignLog.shared.finish(ok: false)
+                    TaskDiagnostics.shared.record(
+                        taskID: meta.id,
+                        taskName: meta.name,
+                        stage: "失败",
+                        message: error.localizedDescription,
+                        level: "error"
+                    )
                 }
             }
         }
@@ -933,7 +1013,7 @@ struct AppsTabView: View {
                 .padding(.vertical, 8)
                 switch segment {
                 case 1:
-                    ProjectsView(cert: cert)
+                    WorkspaceView()
                 case 2:
                     SignedAppsView()
                 case 3:

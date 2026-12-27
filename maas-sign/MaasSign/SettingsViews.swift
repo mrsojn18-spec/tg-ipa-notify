@@ -73,6 +73,26 @@ struct SettingsView: View {
                                   subtitle: "签名、安装与分享导入默认行为",
                                   trailing: "chevron.right")
                     }
+                    NavigationLink { WorkspaceView() } label: {
+                        cardLabel(icon: "folder.badge.gearshape", title: "工作区",
+                                  subtitle: "项目目录、缓存与独立文件",
+                                  trailing: "chevron.right")
+                    }
+                    NavigationLink { PluginManagerView() } label: {
+                        cardLabel(icon: "puzzlepiece.extension", title: "插件管理",
+                                  subtitle: "启用、排序、依赖和架构检查",
+                                  trailing: "chevron.right")
+                    }
+                    NavigationLink { TaskDiagnosticsView() } label: {
+                        cardLabel(icon: "list.bullet.rectangle", title: "任务诊断",
+                                  subtitle: "按任务查看分阶段日志",
+                                  trailing: "chevron.right")
+                    }
+                    NavigationLink { CrashDiagnosticsView() } label: {
+                        cardLabel(icon: "exclamationmark.triangle", title: "崩溃诊断",
+                                  subtitle: "本机异常记录与复制排查",
+                                  trailing: "chevron.right")
+                    }
                     NavigationLink { FeedbackView() } label: {
                         cardLabel(icon: "envelope.fill", title: "工单反馈",
                                   subtitle: "导出日志，排查问题用",

@@ -565,7 +565,7 @@ struct BatchTaskSettingsView: View {
 struct BatchSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var queue = BatchQueue.shared
-    @ObservedObject var certStore = CertStore.shared
+    @StateObject private var certStore = CertStore()
     @Binding var showPluginPicker: Bool
 
     var body: some View {
@@ -596,21 +596,30 @@ struct BatchSettingsView: View {
                 }
 
                 Section("插件") {
-                    Text("插件会应用到队列中的全部任务；单个任务的扩展注入规则可在任务设置中调整。")
+                    NavigationLink { PluginManagerView() } label: {
+                        LabeledContent("全局插件", value: "\(PluginManager.shared.enabledPlugins.count) 个启用")
+                    }
+                    Text("插件会应用到队列中的全部任务；启用、排序、依赖和架构检查在插件管理中统一维护。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
-                Section("注入插件") {
-                    ForEach(queue.settings.injectionFileNames, id: \.self) { name in
-                        HStack {
-                            Image(systemName: "puzzlepiece.extension")
-                            Text(name).font(.subheadline)
-                            Spacer()
-                            Button(role: .destructive) {
-                                queue.removePlugin(name)
-                            } label: {
-                                Image(systemName: "trash")
+                Section("当前注入") {
+                    if queue.pluginURLs().isEmpty {
+                        Text("暂无启用插件。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(queue.pluginURLs(), id: \.self) { url in
+                            HStack {
+                                Image(systemName: "puzzlepiece.extension")
+                                Text(url.lastPathComponent).font(.subheadline)
+                                Spacer()
+                                Button(role: .destructive) {
+                                    queue.removePlugin(url.lastPathComponent)
+                                } label: {
+                                    Image(systemName: "trash")
+                                }
                             }
                         }
                     }
