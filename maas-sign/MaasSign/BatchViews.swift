@@ -20,6 +20,16 @@ struct BatchView: View {
             } else {
                 ForEach(queue.tasks) { task in
                     BatchTaskRow(task: task)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if !task.status.isActive {
+                                Button(role: .destructive) {
+                                    queue.remove(task)
+                                } label: {
+                                    Label("删除", systemImage: "trash")
+                                }
+                                .tint(.red)
+                            }
+                        }
                         .contextMenu {
                             if task.status.canRetry {
                                 Button("重试") { queue.retry(task) }
@@ -292,12 +302,6 @@ private struct BatchTaskRow: View {
                     Button("导出") { exportTask(task) }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
-                }
-                if !task.status.isActive {
-                    Button("删除") { queue.remove(task) }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .foregroundStyle(.red)
                 }
             }
         }

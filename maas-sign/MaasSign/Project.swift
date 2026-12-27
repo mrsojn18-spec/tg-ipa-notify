@@ -1,7 +1,7 @@
 import Foundation
 import ZIPFoundation
 
-struct ProjectMeta: Codable, Identifiable {
+struct ProjectMeta: Codable, Identifiable, Hashable {
     var id: String
     var name: String
     var bundleId: String
@@ -15,6 +15,8 @@ struct ProjectMeta: Codable, Identifiable {
     var injectIntoExtensions: Bool = false
     var removeExtensions: Bool = false
     var date: Date = Date()
+    /// 由哪个 IPA 解出来的（只记文件名），用于重复点击时复用项目而不是再解一份。
+    var sourceFile: String?
 }
 
 enum FileStore {
@@ -25,6 +27,42 @@ enum FileStore {
     static var output: URL { SignedLibrary.shared.dir }
     static var projects: URL { ensure(docs.appendingPathComponent("Projects", isDirectory: true)) }
     static var downloads: URL { ensure(docs.appendingPathComponent("Downloads", isDirectory: true)) }
+
+    /// 应用自身状态（批量队列、批量设置、插件配置、运行日志、任务诊断、插件目录）。
+    /// 放在 Application Support 里，用户可见的 Documents 根目录只留真正的文件。
+    static var state: URL {
+        ensure(FileManager.default.urls(for: .applicationSupportDirectory,
+                                        in: .userDomainMask)[0]
+            .appendingPathComponent("MaasSign", isDirectory: true))
+    }
+
+    /// 旧版本直接写在 Documents 根下的状态文件与目录，需要搬进 state。
+    static let legacyStateNames = ["batch-queue.json", "batch-settings.json",
+                                   "batch-plugins.json", "task-diagnostics.json",
+                                   "maassign.log"]
+    private static let legacyStateDirName = "BatchPlugins"
+
+    /// 首次运行把旧位置的状态搬走，避免升级后队列/设置/插件丢失。
+    static func migrateStateIfNeeded() {
+        let flag = "FileStore.stateMigrated.v1"
+        guard !UserDefaults.standard.bool(forKey: flag) else { return }
+        let fm = FileManager.default
+        for name in legacyStateNames {
+            let old = docs.appendingPathComponent(name)
+            let new = state.appendingPathComponent(name)
+            guard fm.fileExists(atPath: old.path),
+                  !fm.fileExists(atPath: new.path) else { continue }
+            try? fm.moveItem(at: old, to: new)
+        }
+        let oldPlugins = docs.appendingPathComponent(legacyStateDirName)
+        let newPlugins = state.appendingPathComponent(legacyStateDirName)
+        if fm.fileExists(atPath: oldPlugins.path),
+           !fm.fileExists(atPath: newPlugins.path) {
+            try? fm.moveItem(at: oldPlugins, to: newPlugins)
+        }
+        UserDefaults.standard.set(true, forKey: flag)
+    }
+
     @discardableResult
     static func ensure(_ url: URL) -> URL {
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -62,7 +100,13 @@ enum ProjectStore {
             try? data.write(to: dir(meta.id).appendingPathComponent("meta.json"), options: .atomic)
         }
     }
+    /// 同一个 IPA 已经解过就直接复用，避免每点一次多出一份项目目录。
+    static func existing(source: String) -> ProjectMeta? {
+        list().first { $0.sourceFile == source }
+    }
+
     static func create(from file: URL) throws -> ProjectMeta {
+        if let reused = existing(source: file.lastPathComponent) { return reused }
         let scoped = file.startAccessingSecurityScopedResource()
         defer { if scoped { file.stopAccessingSecurityScopedResource() } }
         let id = UUID().uuidString
@@ -90,7 +134,8 @@ enum ProjectStore {
             id: id, name: name,
             bundleId: (info["CFBundleIdentifier"] as? String) ?? "",
             version: version,
-            outputName: "\(name)-\(version)-signed")
+            outputName: "\(name)-\(version)-signed",
+            sourceFile: file.lastPathComponent)
         _ = pluginsDir(id)
         save(meta)
         LogStore.append("创建项目 \(name) \(version)")

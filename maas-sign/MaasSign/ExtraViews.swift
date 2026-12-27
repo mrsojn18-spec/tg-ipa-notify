@@ -14,6 +14,19 @@ final class ProjectMetaStore: ObservableObject {
     }
 }
 
+
+/// 列表统一右滑删除：中文「删除」、固定红色，不受全局 tint(.primary) 影响。
+extension View {
+    func swipeDelete(action: @escaping () -> Void) -> some View {
+        swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive, action: action) {
+                Label("删除", systemImage: "trash")
+            }
+            .tint(.red)
+        }
+    }
+}
+
 struct ProjectDetailView: View {
     @StateObject private var metaStore: ProjectMetaStore
     @ObservedObject var cert: CertStore
@@ -38,10 +51,13 @@ struct ProjectDetailView: View {
     @State private var busy = false
     @State private var status = ""
     @AppStorage("auto-install") private var autoInstall = true
+    @AppStorage("accent") private var accent = "red"
     @State private var editingField: EditField?
     @State private var editText = ""
     @State private var showSort = false
     @State private var depsExpanded = false
+    @State private var confirmDelete = false
+    @Environment(\.dismiss) private var dismiss
 
     private enum EditField: String, Identifiable {
         case name, bundleId, version, outputName
@@ -91,6 +107,24 @@ struct ProjectDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("项目详情")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("删除工作区", role: .destructive) { confirmDelete = true }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+            }
+        }
+        .confirmationDialog("删除这个工作区？", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("删除", role: .destructive) {
+                ProjectStore.delete(metaStore.meta)
+                dismiss()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("会删除解包目录、项目插件与项目元数据，不影响已签名 IPA。")
+        }
         .safeAreaInset(edge: .bottom) { actionBar }
         .onChange(of: meta.name) { _, _ in save() }
         .onChange(of: meta.bundleId) { _, _ in save() }
@@ -206,8 +240,8 @@ struct ProjectDetailView: View {
                     .font(.caption)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(Color.accentColor.opacity(0.15), in: Capsule())
-                    .foregroundStyle(Color.accentColor)
+                    .background(AccentColor.color(accent).opacity(0.15), in: Capsule())
+                    .foregroundStyle(AccentColor.color(accent))
                 }
                 .buttonStyle(.plain)
                 chip(meta.useGlobalPlugins
@@ -645,11 +679,11 @@ struct ProjectIconView: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(Color.accentColor.opacity(0.15))
+                    .fill(AccentColor.color(accent).opacity(0.15))
                     .overlay {
                         Image(systemName: "app.fill")
                             .font(.system(size: 26))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(AccentColor.color(accent))
                     }
             }
         }
@@ -668,7 +702,6 @@ struct SignedAppsView: View {
     @State private var selection = Set<String>()
     @State private var editing = false
     @State private var infoRecord: SignedRecord?
-    @State private var showLog = false
 
     var body: some View {
         List(selection: $selection) {
@@ -699,6 +732,7 @@ struct SignedAppsView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    .swipeDelete { library.delete(record) }
                 }
                 .tag(record.id)
             }
@@ -708,13 +742,6 @@ struct SignedAppsView: View {
         }
         .environment(\.editMode, .constant(editing ? .active : .inactive))
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    showLog = true
-                } label: {
-                    Image(systemName: "list.bullet.rectangle")
-                }
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 if editing {
                     Button("删除所选", role: .destructive) {
@@ -734,7 +761,6 @@ struct SignedAppsView: View {
         .sheet(item: $infoRecord) { record in
             SignedInfoView(record: record)
         }
-        .sheet(isPresented: $showLog) { SignLogView() }
         .onAppear { library.load() }
     }
     private func sizeText(_ record: SignedRecord) -> String {
@@ -747,6 +773,7 @@ struct SignedAppsView: View {
 struct SignedIconView: View {
     let url: URL
     var remoteURL: URL?
+    @AppStorage("accent") private var accent = "red"
     @State private var localIcon: URL?
     @State private var remoteImage: UIImage?
 
@@ -786,6 +813,7 @@ struct SignedIconView: View {
 /// 文件：常驻搜索框 + 顶层文件夹，不再用分段把同一批文件拍平重复。
 struct FilesView: View {
     @ObservedObject var cert: CertStore
+    @AppStorage("accent") private var accent = "red"
     @FocusState private var searchFocused: Bool
     @State private var query = ""
     @State private var importing = false
@@ -800,6 +828,7 @@ struct FilesView: View {
         let note: String
     }
 
+    /// 文件页固定这四个位置，空目录也保留并显示「0 项」，点进去就是空文件夹。
     private var folders: [FolderRow] {
         [
             FolderRow(id: "input", name: "InputFile", root: FileStore.input, note: ""),
@@ -807,6 +836,12 @@ struct FilesView: View {
             FolderRow(id: "projects", name: "Projects", root: FileStore.projects, note: ""),
             FolderRow(id: "downloads", name: "Downloads", root: FileStore.downloads, note: "")
         ]
+    }
+
+
+    private func count(_ url: URL) -> Int {
+        ((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? [])
+            .filter { !$0.hasPrefix(".") && $0 != "index.json" }.count
     }
 
     var body: some View {
@@ -825,14 +860,7 @@ struct FilesView: View {
                         if !loose.isEmpty {
                             Section("根目录文件") {
                                 ForEach(loose, id: \.path) { url in
-                                    fileLabel(url)
-                                        .swipeActions {
-                                            Button("删除", role: .destructive) {
-                                                try? FileManager.default.removeItem(at: url)
-                                                SignedLibrary.shared.load()
-                                                reload()
-                                            }
-                                        }
+                                    looseRow(url)
                                 }
                             }
                         }
@@ -852,12 +880,10 @@ struct FilesView: View {
                             } label: {
                                 fileLabel(url, subtitle: relativePath(url))
                             }
-                            .swipeActions {
-                                Button("删除", role: .destructive) {
-                                    try? FileManager.default.removeItem(at: url)
-                                    SignedLibrary.shared.load()
-                                    reload()
-                                }
+                            .swipeDelete {
+                                try? FileManager.default.removeItem(at: url)
+                                SignedLibrary.shared.load()
+                                reload()
                             }
                         }
                     }
@@ -926,9 +952,9 @@ struct FilesView: View {
         HStack(spacing: 12) {
             Image(systemName: "folder.fill")
                 .font(.system(size: 22))
-                .foregroundStyle(.tint)
+                .foregroundStyle(AccentColor.color(accent))
                 .frame(width: 44, height: 44)
-                .background(Color.accentColor.opacity(0.14),
+                .background(AccentColor.color(accent).opacity(0.14),
                             in: RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
                 Text(folder.name)
@@ -959,12 +985,10 @@ struct FilesView: View {
     }
 
     private func folderNote(_ url: URL) -> String {
-        let names = ((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? [])
-            .filter { !$0.hasPrefix(".") && $0 != "index.json" }
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
         let date = (attrs?[.modificationDate] as? Date)?
             .formatted(date: .numeric, time: .shortened) ?? ""
-        return "\(date) · 文件夹 · \(names.count) 项"
+        return "\(date) · 文件夹 · \(count(url)) 项"
     }
 
     private func metaText(_ url: URL) -> String {
@@ -984,8 +1008,45 @@ struct FilesView: View {
         return trimmed.hasPrefix("/") ? String(trimmed.dropFirst()) : trimmed
     }
 
+    /// 根目录里的真实文件：IPA 可直接建项目，其它文件可分享；应用自身状态文件不进列表。
+    @ViewBuilder
+    private func looseRow(_ url: URL) -> some View {
+        if ["ipa", "tipa"].contains(url.pathExtension.lowercased()) {
+            Button {
+                makeProject(url)
+            } label: {
+                fileLabel(url)
+            }
+            .buttonStyle(.plain)
+            .swipeDelete { delete(url) }
+        } else {
+            HStack {
+                fileLabel(url)
+                Spacer()
+                ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
+            }
+            .swipeDelete { delete(url) }
+        }
+    }
+
+    private func makeProject(_ url: URL) {
+        do {
+            let meta = try ProjectStore.create(from: url)
+            message = "已创建工作区「\(meta.name)」，在「应用 → 未签名」点它开始签名"
+        } catch {
+            message = "创建项目失败：\(error.localizedDescription)"
+        }
+    }
+
+    private func delete(_ url: URL) {
+        try? FileManager.default.removeItem(at: url)
+        SignedLibrary.shared.load()
+        reload()
+    }
+
     private func reload() {
-        let skip: Set<String> = ["InputFile", "Output", "Projects", "Downloads", "index.json"]
+        let skip: Set<String> = ["InputFile", "Output", "Projects", "Downloads", "index.json",
+                                 "signed", "BatchPlugins"] + FileStore.legacyStateNames
         loose = ((try? FileManager.default.contentsOfDirectory(atPath: FileStore.docs.path)) ?? [])
             .filter { !$0.hasPrefix(".") && !skip.contains($0) }
             .map { FileStore.docs.appendingPathComponent($0) }
@@ -1010,7 +1071,8 @@ struct FilesView: View {
                          into found: inout [URL]) {
         guard depth <= 3, found.count < 200 else { return }
         let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-        for name in names where !name.hasPrefix(".") && name != "index.json" {
+        for name in names where !name.hasPrefix(".") && name != "index.json"
+            && name != "BatchPlugins" && !FileStore.legacyStateNames.contains(name) {
             let url = dir.appendingPathComponent(name)
             var isDir: ObjCBool = false
             guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
@@ -1038,16 +1100,20 @@ struct FileBrowserView: View {
         List {
             ForEach(filtered, id: \.path) { url in
                 row(url)
-                    .swipeActions {
-                        Button("删除", role: .destructive) {
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
                             try? FileManager.default.removeItem(at: url)
                             SignedLibrary.shared.load()
                             reload()
+                        } label: {
+                            Label("删除", systemImage: "trash")
                         }
+                        .tint(.red)
                         Button("重命名") {
                             renameTarget = url
                             renameText = url.lastPathComponent
                         }
+                        .tint(.blue)
                     }
             }
             if !message.isEmpty {
@@ -1452,7 +1518,7 @@ struct StorageView: View {
     }
 }
 
-/// 应用 tab: 未签名 / 工作区 / 已签名 segments.
+/// 应用 tab: 未签名 / 已签名 / 批量。工作区不再单独成段，点未签名条目直接进入该项目工作区。
 struct AppsTabView: View {
     @ObservedObject var cert: CertStore
     @Binding var tab: Int
@@ -1463,22 +1529,19 @@ struct AppsTabView: View {
             VStack(spacing: 0) {
                 Picker("", selection: $segment) {
                     Text("未签名").tag(0)
-                    Text("工作区").tag(1)
-                    Text("已签名").tag(2)
-                    Text("批量").tag(3)
+                    Text("已签名").tag(1)
+                    Text("批量").tag(2)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
                 switch segment {
                 case 1:
-                    WorkspaceView()
-                case 2:
                     SignedAppsView()
-                case 3:
+                case 2:
                     BatchView()
                 default:
-                    UnsignedAppsView(cert: cert, tab: $tab, segment: $segment)
+                    UnsignedAppsView(cert: cert, tab: $tab)
                 }
             }
             .navigationTitle("应用")
@@ -1491,10 +1554,10 @@ struct AppsTabView: View {
 struct UnsignedAppsView: View {
     @ObservedObject var cert: CertStore
     @Binding var tab: Int
-    @Binding var segment: Int
     @State private var files: [URL] = []
     @State private var importing = false
     @State private var message = ""
+    @State private var openedProject: ProjectMeta?
 
     var body: some View {
         Group {
@@ -1524,8 +1587,7 @@ struct UnsignedAppsView: View {
                     ForEach(files, id: \.path) { url in
                         Button {
                             do {
-                                _ = try ProjectStore.create(from: url)
-                                segment = 1
+                                openedProject = try ProjectStore.create(from: url)
                             } catch {
                                 message = "创建工作区失败：\(error.localizedDescription)"
                             }
@@ -1539,15 +1601,13 @@ struct UnsignedAppsView: View {
                                         .lineLimit(2)
                                 }
                                 Spacer()
-                                Text("去签名").font(.caption).foregroundStyle(.blue)
+                                Text("工作区").font(.caption).foregroundStyle(.blue)
                             }
                         }
                         .buttonStyle(.plain)
-                        .swipeActions {
-                            Button("删除", role: .destructive) {
-                                try? FileManager.default.removeItem(at: url)
-                                reload()
-                            }
+                        .swipeDelete {
+                            try? FileManager.default.removeItem(at: url)
+                            reload()
                         }
                     }
                     if !message.isEmpty {
@@ -1574,6 +1634,9 @@ struct UnsignedAppsView: View {
                 }
                 reload()
             }
+        }
+        .navigationDestination(item: $openedProject) { meta in
+            ProjectDetailView(meta: meta, cert: cert)
         }
         .onAppear { reload() }
     }
@@ -1641,7 +1704,7 @@ struct DownloadsView: View {
                         Button {
                             do {
                                 let meta = try ProjectStore.create(from: url)
-                                message = "已创建工作区项目「\(meta.name)」，去「应用-工作区」签名"
+                                message = "已创建工作区「\(meta.name)」，在「应用 → 未签名」点它开始签名"
                             } catch {
                                 message = "创建项目失败：\(error.localizedDescription)"
                             }
@@ -1657,11 +1720,9 @@ struct DownloadsView: View {
                             }
                         }
                         .buttonStyle(.plain)
-                        .swipeActions {
-                            Button("删除", role: .destructive) {
-                                try? FileManager.default.removeItem(at: url)
-                                reload()
-                            }
+                        .swipeDelete {
+                            try? FileManager.default.removeItem(at: url)
+                            reload()
                         }
                     }
                 }

@@ -164,8 +164,8 @@ final class SignedLibrary: ObservableObject {
 
 enum LogStore {
     static var url: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("maassign.log")
+        FileStore.migrateStateIfNeeded()
+        return FileStore.state.appendingPathComponent("maassign.log")
     }
     static func append(_ line: String) {
         let f = DateFormatter()

@@ -73,11 +73,6 @@ struct SettingsView: View {
                                   subtitle: "签名、安装与分享导入默认行为",
                                   trailing: "chevron.right")
                     }
-                    NavigationLink { WorkspaceView() } label: {
-                        cardLabel(icon: "folder.badge.gearshape", title: "工作区",
-                                  subtitle: "项目目录、缓存与独立文件",
-                                  trailing: "chevron.right")
-                    }
                     NavigationLink { PluginManagerView() } label: {
                         cardLabel(icon: "puzzlepiece.extension", title: "插件管理",
                                   subtitle: "启用、排序、依赖和架构检查",

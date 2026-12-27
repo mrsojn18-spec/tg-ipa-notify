@@ -19,7 +19,8 @@ final class TaskDiagnostics: ObservableObject {
     @Published var selectedTaskID: String?
 
     private let storeURL: URL = {
-        FileStore.docs.appendingPathComponent("task-diagnostics.json")
+        FileStore.migrateStateIfNeeded()
+        return FileStore.state.appendingPathComponent("task-diagnostics.json")
     }()
 
     init() { load() }

@@ -133,8 +133,8 @@ final class BatchQueue: ObservableObject {
     @Published var installTaskID: String?
 
     private let storeURL: URL = {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return docs.appendingPathComponent("batch-queue.json")
+        FileStore.migrateStateIfNeeded()
+        return FileStore.state.appendingPathComponent("batch-queue.json")
     }()
     private var runTask: Task<Void, Never>?
     private var currentInstaller: Installer?
@@ -764,8 +764,8 @@ final class BatchQueue: ObservableObject {
     }
 
     private var settingsURL: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("batch-settings.json")
+        FileStore.migrateStateIfNeeded()
+        return FileStore.state.appendingPathComponent("batch-settings.json")
     }
 
     private func load() {

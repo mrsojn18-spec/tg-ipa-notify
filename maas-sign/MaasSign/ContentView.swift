@@ -50,7 +50,7 @@ struct ContentView: View {
                 tabContent(id)
             }
         }
-        .tint(.primary)
+        .tint(AccentColor.color(accent))
         .onOpenURL { url in
             guard url.isFileURL else { return }
             let scoped = url.startAccessingSecurityScopedResource()
@@ -145,12 +145,17 @@ struct ContentView: View {
             .animation(.easeInOut(duration: 0.2), value: searchCollapsed)
             ScrollView {
                 LazyVStack(spacing: 12) {
-                    Color.clear.frame(height: 1)
-                        .background(GeometryReader { geo in
-                            Color.clear.preference(
-                                key: ScrollOffsetKey.self,
-                                value: geo.frame(in: .named("sourceScroll")).minY)
-                        })
+                    if filtered.isEmpty && !query.isEmpty {
+                        VStack(spacing: 10) {
+                            Text("没有匹配的 App")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Button("清除搜索") { query = "" }
+                                .buttonStyle(.bordered)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 30)
+                    }
                     ForEach(filtered) { app in
                         NavigationLink {
                             if sourceSegment == 0 {
@@ -194,21 +199,10 @@ struct ContentView: View {
                 .padding(.horizontal)
                 .padding(.bottom, 12)
             }
-            .coordinateSpace(name: "sourceScroll")
-            .scrollDismissesKeyboard(.interactively)
+            .scrollDismissesKeyboard(.immediately)
             .simultaneousGesture(TapGesture().onEnded {
                 searchFocused = false
             })
-            .onPreferenceChange(ScrollOffsetKey.self) { offset in
-                // 退掉抢滚动的 DragGesture；只在已失焦且上滑超过阈值时折叠，
-                // 聚焦期间任何偏移都不动，避免键盘弹出把搜索框顶没。
-                guard !searchFocused else { return }
-                if !searchCollapsed && offset < -60 {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        searchCollapsed = true
-                    }
-                }
-            }
             .onDisappear { searchFocused = false }
             .refreshable { await store.load() }
         }
@@ -216,19 +210,31 @@ struct ContentView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            searchCollapsed = false
-                        }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                            searchFocused = true
-                        }
-                    } label: {
-                        Image(systemName: "magnifyingglass")
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        searchCollapsed = false
                     }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                        searchFocused = true
+                    }
+                } label: {
+                    // 查询还在生效时用实心图标提示，收起的只是输入框本身。
+                    Image(systemName: query.isEmpty ? "magnifyingglass"
+                                                    : "magnifyingglass.circle.fill")
+                }
             }
         }
         .task { if store.apps.isEmpty { await store.load() } }
+        .onChange(of: sourceSegment) { _, _ in
+            searchFocused = false
+        }
+        .onChange(of: searchFocused) { _, focused in
+            if focused {
+                withAnimation(.easeInOut(duration: 0.2)) { searchCollapsed = false }
+            } else {
+                collapseSearch()
+            }
+        }
         .overlay {
             if store.loading && store.apps.isEmpty {
                 ProgressView("加载源…")
@@ -238,12 +244,14 @@ struct ContentView: View {
             }
         }
     }
-}
 
-private struct ScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
+    /// 只要不是打字（滚列表、点空白、点卡片、切分段、切 Tab、键盘收起）
+    /// 都会失去焦点，统一在这里把搜索框收回导航栏。
+    private func collapseSearch() {
+        guard !searchCollapsed else { return }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            searchCollapsed = true
+        }
     }
 }
 

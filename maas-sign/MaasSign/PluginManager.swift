@@ -21,11 +21,12 @@ final class PluginManager: ObservableObject {
     @Published var selectedID: String?
 
     private let storeURL: URL = {
-        FileStore.docs.appendingPathComponent("batch-plugins.json")
+        FileStore.migrateStateIfNeeded()
+        return FileStore.state.appendingPathComponent("batch-plugins.json")
     }()
 
     let pluginDirectory: URL = {
-        FileStore.ensure(FileStore.docs.appendingPathComponent("BatchPlugins", isDirectory: true))
+        FileStore.ensure(FileStore.state.appendingPathComponent("BatchPlugins", isDirectory: true))
     }()
 
     init() {
