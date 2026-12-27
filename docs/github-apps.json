@@ -1,5 +1,29 @@
 [
   {
+    "name": "Antunes",
+    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
+    "version": "5.5",
+    "date": "2026-12-27T20:57:03Z",
+    "size": "13.7 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Anyu1014/Antunes/releases/download/5.5/Antunes-5.5.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Anyu1014/Antunes",
+        ""
+      ]
+    ],
+    "search": "antunes"
+  },
+  {
     "name": "cilicili",
     "subtitle": "使用 SwiftUI 开发的BiliBili第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/cilicili/icon.webp",
@@ -22,30 +46,6 @@
       ]
     ],
     "search": "cilicili"
-  },
-  {
-    "name": "Antunes",
-    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
-    "version": "5.4",
-    "date": "2026-12-27T16:25:25Z",
-    "size": "13.6 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Anyu1014/Antunes/releases/download/5.4/Antunes-5.4.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Anyu1014/Antunes",
-        ""
-      ]
-    ],
-    "search": "antunes"
   },
   {
     "name": "WQ Files",
