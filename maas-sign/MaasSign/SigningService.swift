@@ -361,7 +361,10 @@ final class SigningService {
         if persist {
             stored = try SignedLibrary.shared.add(
                 signed: signed, iconURL: icon,
-                certName: cert.certName ?? cert.slots.first(where: { $0.id == cert.activeId })?.name)
+                certName: cert.certName
+                    ?? cert.slots.first(where: { $0.id == cert.activeId })?.name,
+                profileName: profile.name,
+                teamID: profile.teamID)
             guard let record = SignedLibrary.shared.records.first(where: {
                 $0.fileName == stored.lastPathComponent
             }) else {

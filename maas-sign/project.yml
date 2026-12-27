@@ -26,6 +26,12 @@ targets:
       path: MaasSign/Info.plist
       properties:
         CFBundleDisplayName: Msign
+        # 长按输入框弹出的「剪切/拷贝/粘贴/全选」跟随 App 本地化，
+        # 声明为简体中文后这些系统菜单不再显示英文。
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations:
+          - zh-Hans
+          - zh-Hant
         CFBundleIcons:
           CFBundlePrimaryIcon:
             CFBundleIconFiles:
@@ -86,8 +92,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.maas.sign
-        MARKETING_VERSION: "0.9.10"
-        CURRENT_PROJECT_VERSION: "29"
+        MARKETING_VERSION: "0.9.11"
+        CURRENT_PROJECT_VERSION: "30"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGNING_ALLOWED: "NO"

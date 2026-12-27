@@ -607,6 +607,8 @@ struct GitHubTokenView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+        .keyboardDismissOnScroll()
+        .keyboardDoneBar()
         .navigationTitle("GitHub 令牌")
             .navigationBarTitleDisplayMode(.inline)
         .onAppear { saved = GitHubToken.load() != nil }

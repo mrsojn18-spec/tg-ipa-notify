@@ -553,6 +553,8 @@ struct BatchTaskSettingsView: View {
                     }
                 }
             }
+            .keyboardDismissOnScroll()
+            .keyboardDoneBar()
             .navigationTitle("单任务设置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -653,6 +655,8 @@ struct BatchSettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .keyboardDismissOnScroll()
+            .keyboardDoneBar()
             .navigationTitle("批量设置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

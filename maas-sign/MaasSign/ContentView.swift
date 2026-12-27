@@ -98,7 +98,7 @@ struct ContentView: View {
     private func tabContent(_ id: Int) -> some View {
         switch id {
         case 1:
-            AppsTabView(cert: cert, tab: $tab)
+            AppsTabView(cert: cert)
                 .tabItem { Label("应用", systemImage: "square.grid.2x2") }
                 .tag(1)
         case 2:
@@ -270,9 +270,11 @@ struct ContentView: View {
     }
 
     /// 只要不是打字（滚列表、点空白、点卡片、切分段、切 Tab、键盘收起）
-    /// 都会失去焦点，统一在这里把搜索框收回导航栏。
+    /// 都会失去焦点，统一在这里把搜索框收回导航栏，并清掉输入内容，
+    /// 下次展开要重新输入。
     private func collapseSearch() {
         guard !searchCollapsed else { return }
+        query = ""
         withAnimation(.easeInOut(duration: 0.2)) {
             searchCollapsed = true
         }
@@ -351,6 +353,8 @@ struct AppDetailView: View {
                 }
             }
         }
+        .keyboardDismissOnScroll()
+        .keyboardDoneBar()
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showInstall) {
@@ -476,6 +480,8 @@ struct CertView: View {
                     Text(message).font(.caption).foregroundStyle(.secondary)
                 }
             }
+            .keyboardDismissOnScroll()
+            .keyboardDoneBar()
             .navigationTitle("签名证书")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $importing) {

@@ -475,9 +475,15 @@ struct SignedInfoView: View {
     @State private var build = ""
     @State private var copied = ""
 
-    /// 优先用包内描述文件里的证书，读不到时退回签名记录里存下的证书名。
+    /// 优先用包内描述文件里的证书，读不到时退回签名记录里存下的信息。
     private var displayCertName: String {
         certName.isEmpty ? (record.certName ?? "") : certName
+    }
+    private var displayTeam: String {
+        teamName.isEmpty ? (record.teamID ?? "") : teamName
+    }
+    private var displayProfileName: String {
+        record.profileName ?? ""
     }
 
     var body: some View {
@@ -503,7 +509,7 @@ struct SignedInfoView: View {
                                         .foregroundStyle(.blue)
                                         .clipShape(Capsule())
                                 }
-                                Text(teamName).foregroundStyle(.secondary)
+                                Text(displayTeam).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -511,7 +517,7 @@ struct SignedInfoView: View {
                 Section("签名证书") {
                     HStack {
                         Text(displayCertName.isEmpty
-                             ? "读不到（这个包签名时没有写入描述文件，重新签名后会显示）"
+                             ? "旧版本签的名，没有记录证书"
                              : displayCertName)
                             .textSelection(.enabled)
                         Spacer()
@@ -523,8 +529,16 @@ struct SignedInfoView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    if certName.isEmpty && !displayCertName.isEmpty {
-                        Text("包内没有描述文件，证书名来自签名记录")
+                    LabeledContent("描述文件",
+                                   value: displayProfileName.isEmpty ? "—" : displayProfileName)
+                    LabeledContent("团队",
+                                   value: displayTeam.isEmpty ? "—" : displayTeam)
+                    if displayCertName.isEmpty {
+                        Text("这条记录是旧版本签的，当时没保存证书信息，重新签名一次就会显示。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else if certName.isEmpty {
+                        Text("这些信息来自签名记录（包内没有描述文件）")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

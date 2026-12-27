@@ -512,6 +512,8 @@ struct ProjectDetailView: View {
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }
+            .keyboardDismissOnScroll()
+            .keyboardDoneBar()
             .navigationTitle(field.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -697,12 +699,28 @@ struct ProjectIconView: View {
     }
 }
 
+/// 列表里用的状态小胶囊，例如绿色的「已签名」。
+struct TagPill: View {
+    let text: String
+    var color: Color = .green
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(color, in: Capsule())
+    }
+}
+
 /// 应用-已签名: signed packages list with multi-select delete.
 struct SignedAppsView: View {
     @ObservedObject private var library = SignedLibrary.shared
     @State private var selection = Set<String>()
     @State private var editing = false
     @State private var infoRecord: SignedRecord?
+    @State private var detailRecord: SignedRecord?
 
     var body: some View {
         List {
@@ -734,6 +752,9 @@ struct SignedAppsView: View {
         .sheet(item: $infoRecord) { record in
             SignedInfoView(record: record)
         }
+        .navigationDestination(item: $detailRecord) { record in
+            RecordDetailView(record: record)
+        }
         .onAppear { library.load() }
     }
     @ViewBuilder
@@ -754,11 +775,13 @@ struct SignedAppsView: View {
             }
             .buttonStyle(.plain)
         } else {
-            NavigationLink {
-                RecordDetailView(record: record)
+            // 行尾不再挂箭头，点整行进详情。
+            Button {
+                detailRecord = record
             } label: {
                 rowContent(record, withInfo: true)
             }
+            .buttonStyle(.plain)
         }
     }
 
@@ -767,14 +790,21 @@ struct SignedAppsView: View {
             SignedIconView(url: SignedLibrary.shared.fileURL(record),
                            remoteURL: record.iconURL.flatMap(URL.init))
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(record.name)  \(record.version)")
-                    .font(.headline).lineLimit(1)
-                Text("\(record.bundleId)  已签名")
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                Text("\(sizeText(record)) · 签名时间 \(record.date.formatted(date: .abbreviated, time: .shortened))")
-                    .font(.caption2).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Text(record.name).font(.headline).lineLimit(1)
+                    Text(record.version).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    TagPill(text: "已签名")
+                }
+                HStack(spacing: 8) {
+                    Text(record.bundleId).font(.caption)
+                        .foregroundStyle(.secondary).lineLimit(1)
+                    Text(sizeText(record)).font(.caption)
+                        .foregroundStyle(.tertiary).lineLimit(1)
+                }
+                Text(Stamp.date(record.date))
+                    .font(.caption2).foregroundStyle(.tertiary)
             }
-            Spacer()
+            Spacer(minLength: 8)
             if withInfo {
                 Button {
                     infoRecord = record
@@ -849,16 +879,15 @@ struct FilesView: View {
         let id: String
         let name: String
         let root: URL
-        let note: String
     }
 
-    /// 文件页固定这四个位置，空目录也保留并显示「0 项」，点进去就是空文件夹。
+    /// 文件页固定这三个位置，空目录也保留并显示「0 项」，点进去就是空文件夹。
+    /// 下载已有单独的「下载」页，这里不再重复列 Downloads。
     private var folders: [FolderRow] {
         [
-            FolderRow(id: "input", name: "InputFile", root: FileStore.input, note: ""),
-            FolderRow(id: "output", name: "Output", root: FileStore.output, note: " · 已签名"),
-            FolderRow(id: "projects", name: "Projects", root: FileStore.projects, note: ""),
-            FolderRow(id: "downloads", name: "Downloads", root: FileStore.downloads, note: "")
+            FolderRow(id: "input", name: "InputFile", root: FileStore.input),
+            FolderRow(id: "output", name: "Output", root: FileStore.output),
+            FolderRow(id: "projects", name: "Projects", root: FileStore.projects)
         ]
     }
 
@@ -913,10 +942,13 @@ struct FilesView: View {
                     }
                 }
             }
+            .keyboardDismissOnScroll()
+            .keyboardDoneBar()
             .navigationTitle("文件")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                // 三点菜单放在导航栏右侧，和其他页面的按钮同一个位置。
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("导入文件") { importing = true }
                         Button("刷新") { reload() }
@@ -982,7 +1014,7 @@ struct FilesView: View {
                             in: RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
                 Text(folder.name)
-                Text(folderNote(folder.root) + folder.note)
+                Text(folderNote(folder.root))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -1010,8 +1042,7 @@ struct FilesView: View {
 
     private func folderNote(_ url: URL) -> String {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
-        let date = (attrs?[.modificationDate] as? Date)?
-            .formatted(date: .numeric, time: .shortened) ?? ""
+        let date = (attrs?[.modificationDate] as? Date).map(Stamp.date) ?? ""
         return "\(date) · 文件夹 · \(count(url)) 项"
     }
 
@@ -1021,7 +1052,7 @@ struct FilesView: View {
         let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
         let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
         guard let date else { return sizeText }
-        return "\(sizeText) · \(date.formatted(date: .numeric, time: .shortened))"
+        return "\(sizeText) · \(Stamp.date(date))"
     }
 
     private func relativePath(_ url: URL) -> String {
@@ -1144,6 +1175,8 @@ struct FileBrowserView: View {
                 Text(message).font(.caption).foregroundStyle(.secondary)
             }
         }
+        .keyboardDismissOnScroll()
+        .keyboardDoneBar()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "搜索文件")
@@ -1237,11 +1270,11 @@ struct FileBrowserView: View {
     private func detail(_ url: URL, isDir: Bool) -> String {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
         let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
-        let dateText = date?.formatted(date: .abbreviated, time: .shortened) ?? ""
+        let dateText = date.map(Stamp.date) ?? ""
         if isDir { return "\(dateText) · 文件夹" }
         let size = (attrs?[.size] as? Int) ?? 0
         let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
-        return "\(sizeText) · 导入时间 \(dateText)"
+        return "\(sizeText) · \(dateText)"
     }
     private func reload() {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
@@ -1330,10 +1363,10 @@ struct StorageView: View {
             ("projects", "应用库解压缓存", "工作区解包文件与插件", .yellow),
             ("temp", "系统临时文件", "系统和签名任务产生的临时内容，可清理", .orange),
             ("output", "已签名 IPA", "签好的包", .green),
-            ("unsigned", "未签名原始 IPA", "导入和下载的原始包", .yellow),
+            ("unsigned", "未签名原始 IPA", "导入和下载的原始包", .teal),
             ("plugins", "文件页插件文件", "导入的 dylib / deb 插件", .purple),
             ("other", "其他导入文件", "其他导入文件与日志", .blue),
-            ("cache", "网络与系统缓存", "网络图片、URL 缓存和其他运行缓存，可清理", .blue),
+            ("cache", "网络与系统缓存", "网络图片、URL 缓存和其他运行缓存，可清理", .pink),
         ]
     }
     private var appTotal: Int64 { sizes.values.reduce(0, +) }
@@ -1349,15 +1382,15 @@ struct StorageView: View {
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 6)
                             .fill(Color.gray.opacity(0.25))
-                        // 已用部分按分类颜色分段铺，不再是一整条灰色。
+                        // 整条只表示「本应用占用」，按各分类占比铺满上色，
+                        // 不再混进手机总占用那部分。
                         HStack(spacing: 0) {
                             ForEach(barSegments) { seg in
                                 Rectangle()
                                     .fill(seg.color)
-                                    .frame(width: geo.size.width * usedFraction * seg.share)
+                                    .frame(width: geo.size.width * seg.share)
                             }
                         }
-                        .frame(width: geo.size.width * usedFraction, alignment: .leading)
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                     }
                 }
@@ -1434,24 +1467,16 @@ struct StorageView: View {
         let share: CGFloat
     }
 
-    /// 进度条分段：各分类按占「已用」的比例上色，其余留给系统占用。
+    /// 进度条分段：以「本应用占用」为 100%，各分类按占比上色，
+    /// 百分比和下面每行的占比完全对得上。
     private var barSegments: [BarSegment] {
-        let used = max(1, deviceUsed)
-        var list = categories.compactMap { cat -> BarSegment? in
+        let total = max(1, appTotal)
+        return categories.compactMap { cat in
             let value = sizes[cat.key] ?? 0
             guard value > 0 else { return nil }
             return BarSegment(id: cat.key, color: cat.color,
-                              share: CGFloat(value) / CGFloat(used))
+                              share: CGFloat(value) / CGFloat(total))
         }
-        if otherSystem > 0 {
-            list.append(BarSegment(id: "system", color: .gray,
-                                   share: CGFloat(otherSystem) / CGFloat(used)))
-        }
-        return list
-    }
-
-    private var usedFraction: CGFloat {
-        deviceTotal > 0 ? CGFloat(deviceUsed) / CGFloat(deviceTotal) : 0
     }
     private func percentText(_ bytes: Int64) -> String {
         guard appTotal > 0 else { return "0%" }
@@ -1556,7 +1581,6 @@ struct StorageView: View {
 /// 应用 tab: 未签名 / 已签名 / 批量。工作区不再单独成段，点未签名条目直接进入该项目工作区。
 struct AppsTabView: View {
     @ObservedObject var cert: CertStore
-    @Binding var tab: Int
     @State private var segment = 0
 
     var body: some View {
@@ -1576,7 +1600,7 @@ struct AppsTabView: View {
                 case 2:
                     BatchView()
                 default:
-                    UnsignedAppsView(cert: cert, tab: $tab)
+                    UnsignedAppsView(cert: cert)
                 }
             }
             .navigationTitle("应用")
@@ -1588,7 +1612,6 @@ struct AppsTabView: View {
 /// 未签名: IPA files in InputFile/Downloads waiting to sign.
 struct UnsignedAppsView: View {
     @ObservedObject var cert: CertStore
-    @Binding var tab: Int
     @State private var files: [URL] = []
     @State private var importing = false
     @State private var message = ""
@@ -1602,15 +1625,6 @@ struct UnsignedAppsView: View {
                         .font(.system(size: 52))
                         .foregroundStyle(.secondary)
                     Text("还没有未签名的应用").font(.headline)
-                    Text("从应用源下载，或在文件中选择 IPA 导入应用库")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                    HStack(spacing: 12) {
-                        Button("去应用源") { tab = 0 }
-                            .buttonStyle(.borderedProminent)
-                        Button("去文件导入") { tab = 2 }
-                            .buttonStyle(.bordered)
-                    }
                     if !message.isEmpty {
                         Text(message).font(.caption).foregroundStyle(.secondary)
                     }
@@ -1629,14 +1643,15 @@ struct UnsignedAppsView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 SignedIconView(url: url)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(url.lastPathComponent).lineLimit(1)
-                                    Text(metaText(url)).font(.caption)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(url.lastPathComponent)
+                                        .font(.headline).lineLimit(1)
+                                    Text(ipaSize(url)).font(.caption)
                                         .foregroundStyle(.secondary)
-                                        .lineLimit(2)
+                                    Text(ipaDate(url)).font(.caption2)
+                                        .foregroundStyle(.tertiary)
                                 }
-                                Spacer()
-                                Text("工作区").font(.caption).foregroundStyle(.blue)
+                                Spacer(minLength: 8)
                             }
                         }
                         .buttonStyle(.plain)
@@ -1675,13 +1690,16 @@ struct UnsignedAppsView: View {
         }
         .onAppear { reload() }
     }
-    private func metaText(_ url: URL) -> String {
+    private func ipaSize(_ url: URL) -> String {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
         let size = (attrs?[.size] as? Int) ?? 0
-        let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
-        let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
-        guard let date else { return sizeText }
-        return "\(sizeText) · 导入时间 \(date.formatted(date: .abbreviated, time: .shortened))"
+        return ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+    }
+    private func ipaDate(_ url: URL) -> String {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        guard let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
+        else { return "" }
+        return Stamp.date(date)
     }
     private func importDate(_ url: URL) -> Date {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
@@ -1762,6 +1780,8 @@ struct DownloadsView: View {
                     }
                 }
             }
+            .keyboardDismissOnScroll()
+            .keyboardDoneBar()
             .navigationTitle("下载")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { reload() }
@@ -1773,7 +1793,7 @@ struct DownloadsView: View {
         let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
         let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
         guard let date else { return sizeText }
-        return "\(sizeText) · 下载时间 \(date.formatted(date: .abbreviated, time: .shortened))"
+        return "\(sizeText) · \(Stamp.date(date))"
     }
     private func downloadDate(_ url: URL) -> Date {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
