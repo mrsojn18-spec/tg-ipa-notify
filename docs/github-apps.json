@@ -1,5 +1,34 @@
 [
   {
+    "name": "Husk",
+    "subtitle": "Android app launcher for iOS",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Husk/icon.webp",
+    "version": "3.5",
+    "date": "2026-12-27T05:00:57Z",
+    "size": "301.8 MB",
+    "min_os": "16.4",
+    "source": "alt",
+    "website": "https://itslevii.dev/husk",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Leviidev/Husk/releases/download/3.5/Husk.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://itslevii.dev/husk",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Leviidev/Husk",
+        ""
+      ]
+    ],
+    "search": "husk"
+  },
+  {
     "name": "cilicili",
     "subtitle": "使用 SwiftUI 开发的BiliBili第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/cilicili/icon.webp",
@@ -3005,35 +3034,6 @@
       ]
     ],
     "search": "ideck"
-  },
-  {
-    "name": "Husk",
-    "subtitle": "Android app launcher for iOS",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Husk/icon.webp",
-    "version": "3.4",
-    "date": "2026-11-05T03:33:53Z",
-    "size": "135.7 MB",
-    "min_os": "16.4",
-    "source": "alt",
-    "website": "https://itslevii.dev/husk",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Leviidev/Husk/releases/download/3.4/Husk.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://itslevii.dev/husk",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Leviidev/Husk",
-        ""
-      ]
-    ],
-    "search": "husk"
   },
   {
     "name": "Silverphase",

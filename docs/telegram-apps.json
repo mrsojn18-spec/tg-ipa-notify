@@ -1,5 +1,29 @@
 [
   {
+    "name": "lara f2",
+    "subtitle": "lara-f2_1.0.13_秋名山.ipa",
+    "icon": "",
+    "version": "1.0.13",
+    "date": "2026-12-27T05:52:37+00:00",
+    "size": "5.9 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6893",
+        ""
+      ]
+    ],
+    "search": "lara-f2_1.0.13_秋名山.ipa"
+  },
+  {
     "name": "IPCCWatch",
     "subtitle": "IPCCWatch5.2.2.ipa",
     "icon": "",
@@ -72,6 +96,11 @@
     "source": "tg",
     "website": "",
     "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/ResistanceTo/MiniWatts",
+        ""
+      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6880",
