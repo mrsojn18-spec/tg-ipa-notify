@@ -27,10 +27,16 @@ enum GlassChrome {
     static func applyNavigationBar() {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
-        appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
+        // iOS 26 交给系统：栏底完全透明，页面背景原样透上来，不再叠一层材质变成灰条。
+        if #available(iOS 26.0, *) {
+            appearance.backgroundEffect = nil
+        } else {
+            appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
+        }
         appearance.backgroundColor = .clear
         appearance.shadowColor = .clear
         let bar = UINavigationBar.appearance()
+        bar.isTranslucent = true
         bar.standardAppearance = appearance
         bar.scrollEdgeAppearance = appearance
         bar.compactAppearance = appearance
