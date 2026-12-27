@@ -38,7 +38,6 @@ struct ContentView: View {
     @AppStorage("accent") private var accent = "red"
     @AppStorage("tab-order") private var tabOrder = "0,1,2,3,4"
     @State private var sourceSegment = 0
-    @State private var headerPinned = false
     @State private var importMessage = ""
 
     init() {
@@ -130,38 +129,15 @@ struct ContentView: View {
                 || $0.subtitle.localizedCaseInsensitiveContains(query) }
     }
 
-    /// 分段条跟着内容一起滚；滑到导航栏下沿就吸附停住，并换成系统栏材质。
+    /// 分段条跟着内容一起滚；滑到导航栏下沿就吸附停住。
+    /// 只有胶囊这一层液态玻璃，四周透明，卡片从它两侧和上下穿过去。
     private var sourceSegmentHeader: some View {
-        Picker("", selection: $sourceSegment) {
-            Text("开源源").tag(0)
-            Text("Telegram").tag(1)
-        }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity)
-        .background {
-            if headerPinned {
-                // 吸顶后这条分段的玻璃上沿比导航栏底边低约 7pt，
-                // 不补这一段就会露出一块没盖住的内容，看着像一道缝，所以向上多铺 8pt。
-                Rectangle()
-                    .fill(Material.bar)
-                    .padding(.top, -8)
-            }
-        }
+        FloatingSegmentHeader(selection: $sourceSegment, titles: ["开源源", "Telegram"])
     }
 
     private var sourceListContent: some View {
         ScrollView {
             LazyVStack(spacing: 12, pinnedViews: [.sectionHeaders]) {
-                // 顶部哨兵：滚动前 minY = 0，往下滚变负，用来判断分段条是否已吸顶。
-                GeometryReader { geo in
-                    Color.clear.preference(
-                        key: SourceHeaderYKey.self,
-                        value: geo.frame(in: .named("sourceScroll")).minY)
-                }
-                .frame(height: 0)
-
                 Section {
                     if filtered.isEmpty && !query.isEmpty {
                         VStack(spacing: 10) {
@@ -220,19 +196,12 @@ struct ContentView: View {
             }
             .padding(.bottom, 12)
         }
-        .coordinateSpace(name: "sourceScroll")
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load() }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "搜索 App")
-        .onPreferenceChange(SourceHeaderYKey.self) { y in
-            let pinned = y < -0.5
-            if pinned != headerPinned {
-                withAnimation(.easeOut(duration: 0.12)) { headerPinned = pinned }
-            }
-        }
         .task { if store.apps.isEmpty { await store.load() } }
         .overlay {
             if store.loading && store.apps.isEmpty {
@@ -242,14 +211,6 @@ struct ContentView: View {
                                        description: Text(error))
             }
         }
-    }
-}
-
-/// 滚动位移（吸顶判断用）：顶部哨兵在滚动前后给出 0 / 负值。
-private struct SourceHeaderYKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = min(value, nextValue())
     }
 }
 

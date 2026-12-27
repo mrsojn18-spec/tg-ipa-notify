@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct BatchView: View {
+    @Binding var segment: Int
     @ObservedObject var queue = BatchQueue.shared
     @StateObject var sourceStore = SourceStore.shared
     @State private var showSourcePicker = false
@@ -15,37 +16,44 @@ struct BatchView: View {
 
     var body: some View {
         List {
-            queueHeader
-            if queue.tasks.isEmpty {
-                emptyState
-            } else {
-                ForEach(queue.tasks) { task in
-                    BatchTaskRow(task: task)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if !task.status.isActive {
-                                Button(role: .destructive) {
-                                    queue.remove(task)
-                                } label: {
-                                    Label("删除", systemImage: "trash")
+            Section {
+                queueHeader
+                if queue.tasks.isEmpty {
+                    emptyState
+                } else {
+                    ForEach(queue.tasks) { task in
+                        BatchTaskRow(task: task)
+                            .appCardRow()
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                if !task.status.isActive {
+                                    Button(role: .destructive) {
+                                        queue.remove(task)
+                                    } label: {
+                                        Label("删除", systemImage: "trash")
+                                    }
+                                    .tint(.red)
                                 }
-                                .tint(.red)
                             }
-                        }
-                        .contextMenu {
-                            if task.status.canRetry {
-                                Button("重试") { queue.retry(task) }
+                            .contextMenu {
+                                if task.status.canRetry {
+                                    Button("重试") { queue.retry(task) }
+                                }
+                                if task.status.isActive {
+                                    Button("取消任务", role: .destructive) { queue.cancel(task) }
+                                }
+                                if !task.status.isActive {
+                                    Button("删除记录", role: .destructive) { queue.remove(task) }
+                                }
                             }
-                            if task.status.isActive {
-                                Button("取消任务", role: .destructive) { queue.cancel(task) }
-                            }
-                            if !task.status.isActive {
-                                Button("删除记录", role: .destructive) { queue.remove(task) }
-                            }
-                        }
+                    }
                 }
+            } header: {
+                FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
             }
         }
-        .navigationTitle("批量任务")
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(Color(.systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -132,7 +140,7 @@ struct BatchView: View {
     }
 
     private var queueHeader: some View {
-        Section {
+        VStack(spacing: 12) {
             HStack(spacing: 12) {
                 StatPill(title: "等待", value: queue.queuedCount, color: .orange)
                 StatPill(title: "进行", value: queue.activeCount, color: .blue)
@@ -171,11 +179,11 @@ struct BatchView: View {
                     .disabled(queue.tasks.allSatisfy(\.status.isActive))
             }
         }
+        .appCardRow()
     }
 
     private var emptyState: some View {
-        Section {
-            VStack(spacing: 12) {
+        VStack(spacing: 12) {
                 Image(systemName: "tray.full")
                     .font(.largeTitle)
                     .foregroundStyle(.secondary)
@@ -190,8 +198,7 @@ struct BatchView: View {
                 Button("导入本地 IPA") { showFilePicker = true }
                     .buttonStyle(.bordered)
             }
-            .padding(.vertical, 28)
-        }
+            .appCardRow(padding: 24)
     }
 }
 
