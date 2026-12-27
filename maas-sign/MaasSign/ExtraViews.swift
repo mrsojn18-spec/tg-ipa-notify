@@ -409,7 +409,7 @@ struct SignedIconView: View {
     let url: URL
     var remoteURL: URL?
     @State private var localIcon: URL?
-    @State private var remoteIcon: URL?
+    @State private var remoteImage: UIImage?
 
     var body: some View {
         Group {
@@ -417,12 +417,10 @@ struct SignedIconView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-            } else if let remoteIcon {
-                AsyncImage(url: remoteIcon) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    Color.gray.opacity(0.3)
-                }
+            } else if let remoteImage {
+                Image(uiImage: remoteImage)
+                    .resizable()
+                    .scaledToFill()
             } else {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(Color.gray.opacity(0.25))
@@ -438,16 +436,10 @@ struct SignedIconView: View {
             localIcon = await AppIconExtractor.iconURL(for: url)
         }
         .task(id: remoteURL) {
+            remoteImage = nil
             guard let remoteURL else { return }
-            let (data, _) = try? await URLSession.shared.data(from: remoteURL)
-            remoteIcon = data.flatMap { UIImage(data: $0) }.flatMap {
-                let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-                    .appendingPathComponent("icon-cache", isDirectory: true)
-                try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                let file = dir.appendingPathComponent(StableHash.sha256Hex(remoteURL.absoluteString) + ".png")
-                try? data.write(to: file, options: .atomic)
-                return file
-            }
+            guard let result = try? await URLSession.shared.data(from: remoteURL) else { return }
+            remoteImage = UIImage(data: result.0)
         }
     }
 }
