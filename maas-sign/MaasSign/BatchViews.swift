@@ -2,10 +2,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct BatchView: View {
-    @Binding var segment: Int
     @ObservedObject var queue = BatchQueue.shared
     @StateObject var sourceStore = SourceStore.shared
-    @State private var headerPinned = false
     @State private var showSourcePicker = false
     @State private var showFilePicker = false
     @State private var showPluginPicker = false
@@ -47,10 +45,7 @@ struct BatchView: View {
                 }
             }
         }
-        .onPreferenceChange(SegmentMetricsKey.self) { metrics in
-            let pinned = segmentPinned(metrics, fallback: headerPinned)
-            if pinned != headerPinned { headerPinned = pinned }
-        }
+        .navigationTitle("批量任务")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -138,7 +133,6 @@ struct BatchView: View {
 
     private var queueHeader: some View {
         Section {
-            SegmentSentinel()
             HStack(spacing: 12) {
                 StatPill(title: "等待", value: queue.queuedCount, color: .orange)
                 StatPill(title: "进行", value: queue.activeCount, color: .blue)
@@ -176,11 +170,6 @@ struct BatchView: View {
                     .buttonStyle(.bordered)
                     .disabled(queue.tasks.allSatisfy(\.status.isActive))
             }
-        } header: {
-            PinnedSegmentHeader(selection: $segment,
-                                titles: appSegmentTitles,
-                                pinned: headerPinned)
-                .listRowInsets(EdgeInsets())
         }
     }
 

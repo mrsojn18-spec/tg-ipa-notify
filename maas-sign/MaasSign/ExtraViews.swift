@@ -788,9 +788,7 @@ struct TagPill: View {
 
 /// 应用-已签名: signed packages list with multi-select delete.
 struct SignedAppsView: View {
-    @Binding var segment: Int
     @ObservedObject private var library = SignedLibrary.shared
-    @State private var headerPinned = false
     @State private var selection = Set<String>()
     @State private var editing = false
     @State private var infoRecord: SignedRecord?
@@ -798,25 +796,13 @@ struct SignedAppsView: View {
 
     var body: some View {
         List {
-            Section {
-                SegmentSentinel()
-                if library.records.isEmpty {
-                    Text("还没有签好的应用").foregroundStyle(.secondary)
-                }
-                ForEach(library.records) { record in
-                    row(record)
-                        .swipeDelete { library.delete(record) }
-                }
-            } header: {
-                PinnedSegmentHeader(selection: $segment,
-                                    titles: appSegmentTitles,
-                                    pinned: headerPinned)
-                    .listRowInsets(EdgeInsets())
+            if library.records.isEmpty {
+                Text("还没有签好的应用").foregroundStyle(.secondary)
             }
-        }
-        .onPreferenceChange(SegmentMetricsKey.self) { metrics in
-            let pinned = segmentPinned(metrics, fallback: headerPinned)
-            if pinned != headerPinned { headerPinned = pinned }
+            ForEach(library.records) { record in
+                row(record)
+                    .swipeDelete { library.delete(record) }
+            }
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -1636,17 +1622,28 @@ struct AppsTabView: View {
             Group {
                 switch segment {
                 case 1:
-                    SignedAppsView(segment: $segment)
+                    SignedAppsView()
                 case 2:
-                    BatchView(segment: $segment)
+                    BatchView()
                 default:
-                    UnsignedAppsView(cert: cert, segment: $segment)
+                    UnsignedAppsView(cert: cert)
                 }
             }
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
-            // 标题留在导航栏，分段条跟内容一起滚、吸顶，和应用源一致。
-            .navigationTitle("应用")
+            // 分段控件按系统规范放进导航栏（同「照片」的图库/相簿），
+            // 不再自建一条压在内容上的玻璃带。
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Picker("", selection: $segment) {
+                        Text("未签名").tag(0)
+                        Text("已签名").tag(1)
+                        Text("批量").tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 236)
+                }
+            }
         }
     }
 }
@@ -1654,32 +1651,27 @@ struct AppsTabView: View {
 /// 未签名: IPA files in InputFile/Downloads waiting to sign.
 struct UnsignedAppsView: View {
     @ObservedObject var cert: CertStore
-    @Binding var segment: Int
-    @State private var headerPinned = false
     @State private var files: [URL] = []
     @State private var importing = false
     @State private var message = ""
     @State private var openedProject: ProjectMeta?
 
     var body: some View {
-        List {
-            Section {
-                SegmentSentinel()
-                if files.isEmpty {
-                    VStack(spacing: 14) {
-                        Image(systemName: "tray")
-                            .font(.system(size: 52))
-                            .foregroundStyle(.secondary)
-                        Text("还没有未签名的应用").font(.headline)
-                        if !message.isEmpty {
-                            Text(message).textSecondary(.caption)
-                        }
+        Group {
+            if files.isEmpty {
+                VStack(spacing: 14) {
+                    Image(systemName: "tray")
+                        .font(.system(size: 52))
+                        .foregroundStyle(.secondary)
+                    Text("还没有未签名的应用").font(.headline)
+                    if !message.isEmpty {
+                        Text(message).textSecondary(.caption)
                     }
-                    .padding(.vertical, 60)
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                } else {
+                }
+                .padding()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List {
                     ForEach(files, id: \.path) { url in
                         Button {
                             do {
@@ -1710,16 +1702,7 @@ struct UnsignedAppsView: View {
                         Text(message).textSecondary(.caption)
                     }
                 }
-            } header: {
-                PinnedSegmentHeader(selection: $segment,
-                                    titles: appSegmentTitles,
-                                    pinned: headerPinned)
-                    .listRowInsets(EdgeInsets())
             }
-        }
-        .onPreferenceChange(SegmentMetricsKey.self) { metrics in
-            let pinned = segmentPinned(metrics, fallback: headerPinned)
-            if pinned != headerPinned { headerPinned = pinned }
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
