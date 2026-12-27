@@ -30,6 +30,11 @@
     "website": "",
     "buttons": [
       [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
+      [
         "Telegram",
         "https://t.me/ae86_ok/6917",
         ""
@@ -72,6 +77,11 @@
     "source": "tg",
     "website": "",
     "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/kolbicz/WQFiles",
+        ""
+      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6914",
