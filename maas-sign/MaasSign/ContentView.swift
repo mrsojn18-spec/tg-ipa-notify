@@ -140,19 +140,27 @@ struct ContentView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
-        .background(headerPinned ? AnyShapeStyle(Material.bar) : AnyShapeStyle(Color.clear))
+        .background {
+            if headerPinned {
+                // 和底栏同一档超薄玻璃；向上多铺 1pt 压住导航栏边缘，消掉细缝。
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .padding(.top, -1)
+            }
+        }
     }
 
     private var sourceListContent: some View {
         ScrollView {
             LazyVStack(spacing: 12, pinnedViews: [.sectionHeaders]) {
                 // 顶部哨兵：滚动前 minY = 0，往下滚变负，用来判断分段条是否已吸顶。
+                // 高度必须是 1pt：零高度视图在 LazyVStack 里可能拿不到位置，会导致吸顶后没有玻璃底。
                 GeometryReader { geo in
                     Color.clear.preference(
                         key: SourceHeaderYKey.self,
                         value: geo.frame(in: .named("sourceScroll")).minY)
                 }
-                .frame(height: 0)
+                .frame(height: 1)
 
                 Section {
                     if filtered.isEmpty && !query.isEmpty {
@@ -220,10 +228,9 @@ struct ContentView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "搜索 App")
         .onPreferenceChange(SourceHeaderYKey.self) { y in
+            // 不做过渡动画：滚动到位立刻上玻璃，避免中间露出一段透明带。
             let pinned = y < -0.5
-            if pinned != headerPinned {
-                withAnimation(.easeOut(duration: 0.12)) { headerPinned = pinned }
-            }
+            if pinned != headerPinned { headerPinned = pinned }
         }
         .task { if store.apps.isEmpty { await store.load() } }
         .overlay {
