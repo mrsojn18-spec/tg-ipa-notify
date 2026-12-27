@@ -251,9 +251,14 @@ final class SigningService {
             ? ((info["CFBundleDisplayName"] as? String)
                ?? (info["CFBundleName"] as? String) ?? fallbackName)
             : options.customName
+        let originalShortVersion = (info["CFBundleShortVersionString"] as? String) ?? ""
         let version = options.customVersion.isEmpty
-            ? ((info["CFBundleShortVersionString"] as? String) ?? fallbackVersion)
+            ? (originalShortVersion.isEmpty ? fallbackVersion : originalShortVersion)
             : options.customVersion
+        // zsign 只要拿到版本号就会把 CFBundleVersion 一起改成短版本号（build 号丢失）。
+        // 版本号和原包一致时就不传，让 build 号原样保留。
+        let zsignVersion = options.customVersion == originalShortVersion
+            ? "" : options.customVersion
 
         // Keep the original bundle ID so apps coexist. The profile's
         // application-identifier stays in entitlements (see
@@ -309,9 +314,11 @@ final class SigningService {
                                entitlementsPath: entitlementsPath,
                                customIdentifier: customIdentifier,
                                customName: options.customName,
-                               customVersion: options.customVersion,
+                               customVersion: zsignVersion,
                                adhoc: false,
-                               removeProvision: true) { _ in }
+                               // 必须保留 embedded.mobileprovision：
+                               // 删掉后「签名信息」读不到证书，真机安装也会缺描述文件。
+                               removeProvision: false) { _ in }
                 let captured = capture.stop()
                 cont.resume(returning: (result, captured))
             }
@@ -352,7 +359,9 @@ final class SigningService {
                                name: name, version: version)
         let stored: URL
         if persist {
-            stored = try SignedLibrary.shared.add(signed: signed, iconURL: icon)
+            stored = try SignedLibrary.shared.add(
+                signed: signed, iconURL: icon,
+                certName: cert.certName ?? cert.slots.first(where: { $0.id == cert.activeId })?.name)
             guard let record = SignedLibrary.shared.records.first(where: {
                 $0.fileName == stored.lastPathComponent
             }) else {

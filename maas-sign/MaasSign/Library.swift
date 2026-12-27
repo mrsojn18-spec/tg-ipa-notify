@@ -13,6 +13,8 @@ struct SignedRecord: Codable, Identifiable {
     let fileSize: Int64?
     let modifiedAt: Date?
     let sha256: String?
+    /// 签名时使用的证书名；包内描述文件读不到时用它兜底展示。
+    var certName: String?
 }
 
 /// Signed IPA library ("项目"): signed packages persist in
@@ -56,7 +58,7 @@ final class SignedLibrary: ObservableObject {
     }
 
     /// Move a freshly signed IPA into the library and record it.
-    func add(signed: SignedApp, iconURL: String?) throws -> URL {
+    func add(signed: SignedApp, iconURL: String?, certName: String? = nil) throws -> URL {
         let baseName = signed.ipaURL.deletingPathExtension().lastPathComponent
         let fileName = uniqueFileName(for: baseName)
         let dest = dir.appendingPathComponent(fileName)
@@ -78,7 +80,7 @@ final class SignedLibrary: ObservableObject {
                                         version: signed.version, fileName: fileName,
                                         date: Date(), iconURL: iconURL,
                                         fileSize: fileSize, modifiedAt: modifiedAt,
-                                        sha256: digest), at: 0)
+                                        sha256: digest, certName: certName), at: 0)
             save()
             return dest
         } catch {

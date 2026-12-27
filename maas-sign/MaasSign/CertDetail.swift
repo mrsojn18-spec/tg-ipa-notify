@@ -223,6 +223,7 @@ struct CertDetailView: View {
         }
     }
 
+
     private func load() {
         if let data = try? Data(contentsOf: cert.profileURL),
            let plist = Self.parsePlist(data) {
@@ -474,6 +475,11 @@ struct SignedInfoView: View {
     @State private var build = ""
     @State private var copied = ""
 
+    /// 优先用包内描述文件里的证书，读不到时退回签名记录里存下的证书名。
+    private var displayCertName: String {
+        certName.isEmpty ? (record.certName ?? "") : certName
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -504,16 +510,23 @@ struct SignedInfoView: View {
                 }
                 Section("签名证书") {
                     HStack {
-                        Text(certName.isEmpty ? "读不到（包里没有描述文件）" : certName)
+                        Text(displayCertName.isEmpty
+                             ? "读不到（这个包签名时没有写入描述文件，重新签名后会显示）"
+                             : displayCertName)
                             .textSelection(.enabled)
                         Spacer()
-                        if !certName.isEmpty {
+                        if !displayCertName.isEmpty {
                             Button {
-                                UIPasteboard.general.string = certName
+                                UIPasteboard.general.string = displayCertName
                                 copied = "已复制证书名"
                             } label: { Image(systemName: "doc.on.doc") }
                             .buttonStyle(.plain)
                         }
+                    }
+                    if certName.isEmpty && !displayCertName.isEmpty {
+                        Text("包内没有描述文件，证书名来自签名记录")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 Section("应用信息") {

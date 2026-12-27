@@ -43,6 +43,25 @@ struct ContentView: View {
     @State private var searchCollapsed = true
     @FocusState private var searchFocused: Bool
 
+    init() {
+        Self.applyTabBarTint(UserDefaults.standard.string(forKey: "accent") ?? "red")
+    }
+
+    /// 只把底栏的选中图标与文字染成主题色，正文文字保持系统色。
+    private static func applyTabBarTint(_ name: String) {
+        let color = UIColor(AccentColor.color(name))
+        let appearance = UITabBarAppearance()
+        appearance.configureWithDefaultBackground()
+        let item = UITabBarItemAppearance()
+        item.selected.iconColor = color
+        item.selected.titleTextAttributes = [.foregroundColor: color]
+        appearance.stackedLayoutAppearance = item
+        appearance.inlineLayoutAppearance = item
+        appearance.compactInlineLayoutAppearance = item
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
+    }
+
     var body: some View {
         TabView(selection: $tab) {
             ForEach(tabOrder.split(separator: ",").compactMap { Int($0) },
@@ -50,7 +69,12 @@ struct ContentView: View {
                 tabContent(id)
             }
         }
-        .tint(AccentColor.color(accent))
+        // 文字与按钮保持系统默认色，主题色只作用到底栏与图标。
+        .tint(.primary)
+        .id(accent)
+        .onChange(of: accent) { _, newValue in
+            Self.applyTabBarTint(newValue)
+        }
         .onOpenURL { url in
             guard url.isFileURL else { return }
             let scoped = url.startAccessingSecurityScopedResource()

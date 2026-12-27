@@ -241,7 +241,7 @@ struct ProjectDetailView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(AccentColor.color(accent).opacity(0.15), in: Capsule())
-                    .foregroundStyle(AccentColor.color(accent))
+                    .foregroundStyle(.primary)
                 }
                 .buttonStyle(.plain)
                 chip(meta.useGlobalPlugins
@@ -705,43 +705,15 @@ struct SignedAppsView: View {
     @State private var infoRecord: SignedRecord?
 
     var body: some View {
-        List(selection: $selection) {
+        List {
             if library.records.isEmpty {
                 Text("还没有签好的应用").foregroundStyle(.secondary)
             }
             ForEach(library.records) { record in
-                NavigationLink {
-                    RecordDetailView(record: record)
-                } label: {
-                    HStack(spacing: 12) {
-                        SignedIconView(url: SignedLibrary.shared.fileURL(record),
-                                       remoteURL: record.iconURL.flatMap(URL.init))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("\(record.name)  \(record.version)")
-                                .font(.headline).lineLimit(1)
-                            Text("\(record.bundleId)  已签名")
-                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            Text("\(sizeText(record)) · 签名时间 \(record.date.formatted(date: .abbreviated, time: .shortened))")
-                                .font(.caption2).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button {
-                            infoRecord = record
-                        } label: {
-                            Image(systemName: "info.circle")
-                                .foregroundStyle(.red)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                row(record)
                     .swipeDelete { library.delete(record) }
-                }
-                .tag(record.id)
-            }
-            .onDelete { offsets in
-                for i in offsets { library.delete(library.records[i]) }
             }
         }
-        .environment(\.editMode, .constant(editing ? .active : .inactive))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if editing {
@@ -764,6 +736,57 @@ struct SignedAppsView: View {
         }
         .onAppear { library.load() }
     }
+    @ViewBuilder
+    private func row(_ record: SignedRecord) -> some View {
+        if editing {
+            Button {
+                if selection.contains(record.id) { selection.remove(record.id) }
+                else { selection.insert(record.id) }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: selection.contains(record.id)
+                          ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(selection.contains(record.id) ? .blue : .secondary)
+                        .font(.title3)
+                    rowContent(record, withInfo: false)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            NavigationLink {
+                RecordDetailView(record: record)
+            } label: {
+                rowContent(record, withInfo: true)
+            }
+        }
+    }
+
+    private func rowContent(_ record: SignedRecord, withInfo: Bool) -> some View {
+        HStack(spacing: 12) {
+            SignedIconView(url: SignedLibrary.shared.fileURL(record),
+                           remoteURL: record.iconURL.flatMap(URL.init))
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(record.name)  \(record.version)")
+                    .font(.headline).lineLimit(1)
+                Text("\(record.bundleId)  已签名")
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text("\(sizeText(record)) · 签名时间 \(record.date.formatted(date: .abbreviated, time: .shortened))")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if withInfo {
+                Button {
+                    infoRecord = record
+                } label: {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(.red)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     private func sizeText(_ record: SignedRecord) -> String {
         let size = (try? FileManager.default.attributesOfItem(
             atPath: library.fileURL(record).path)[.size] as? Int) ?? 0
@@ -1319,30 +1342,53 @@ struct StorageView: View {
 
     var body: some View {
         List {
+            // 进度条、已用/共、分类明细、其他应用与系统放在同一段里，
+            // 不再用三张卡片重复展示同样的数字。
             Section("存储空间") {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 6)
                             .fill(Color.gray.opacity(0.25))
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(Color.gray)
-                            .frame(width: geo.size.width * usedFraction)
+                        // 已用部分按分类颜色分段铺，不再是一整条灰色。
+                        HStack(spacing: 0) {
+                            ForEach(barSegments) { seg in
+                                Rectangle()
+                                    .fill(seg.color)
+                                    .frame(width: geo.size.width * usedFraction * seg.share)
+                            }
+                        }
+                        .frame(width: geo.size.width * usedFraction, alignment: .leading)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
                     }
                 }
                 .frame(height: 14)
-                Text("已用 \(sizeText(deviceUsed)) / 共 \(sizeText(deviceTotal))")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                HStack(spacing: 6) {
+                    Text("已用 \(sizeText(deviceUsed)) / 共 \(sizeText(deviceTotal))")
+                    Spacer()
+                    Text("本应用 \(sizeText(appTotal))")
+                    Text("剩余 \(sizeText(deviceFree))")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
                 ForEach(categories, id: \.key) { cat in
-                    HStack {
+                    HStack(spacing: 10) {
                         Circle().fill(cat.color).frame(width: 10, height: 10)
-                        Text(cat.title)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(cat.title)
+                            Text(cat.detail)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                         Spacer()
-                        Text(sizeText(sizes[cat.key] ?? 0))
-                            .foregroundStyle(.secondary)
-                        Text(percentText(sizes[cat.key] ?? 0))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 44, alignment: .trailing)
+                        VStack(alignment: .trailing, spacing: 4) {
+                            Text("\(sizeText(sizes[cat.key] ?? 0)) · \(percentText(sizes[cat.key] ?? 0))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Button("清理") { confirm = cat.key }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                                .disabled((sizes[cat.key] ?? 0) == 0)
+                        }
                     }
                 }
                 HStack {
@@ -1350,32 +1396,6 @@ struct StorageView: View {
                     Text("其他应用与系统")
                     Spacer()
                     Text(sizeText(otherSystem)).foregroundStyle(.secondary)
-                }
-            }
-            Section {
-                HStack(spacing: 12) {
-                    statCard("手机总空间", sizeText(deviceTotal))
-                    statCard("本应用占用", sizeText(appTotal))
-                    statCard("剩余空间", sizeText(deviceFree))
-                }
-            }
-            Section {
-                ForEach(categories, id: \.key) { cat in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(cat.title).font(.headline)
-                            Text(cat.detail).font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 6) {
-                            Text(sizeText(sizes[cat.key] ?? 0)).bold()
-                            Button("清理") { confirm = cat.key }
-                                .buttonStyle(.borderedProminent)
-                                .controlSize(.small)
-                                .disabled((sizes[cat.key] ?? 0) == 0)
-                        }
-                    }
                 }
             }
             Section {
@@ -1408,16 +1428,30 @@ struct StorageView: View {
         }
     }
 
+    private struct BarSegment: Identifiable {
+        let id: String
+        let color: Color
+        let share: CGFloat
+    }
+
+    /// 进度条分段：各分类按占「已用」的比例上色，其余留给系统占用。
+    private var barSegments: [BarSegment] {
+        let used = max(1, deviceUsed)
+        var list = categories.compactMap { cat -> BarSegment? in
+            let value = sizes[cat.key] ?? 0
+            guard value > 0 else { return nil }
+            return BarSegment(id: cat.key, color: cat.color,
+                              share: CGFloat(value) / CGFloat(used))
+        }
+        if otherSystem > 0 {
+            list.append(BarSegment(id: "system", color: .gray,
+                                   share: CGFloat(otherSystem) / CGFloat(used)))
+        }
+        return list
+    }
+
     private var usedFraction: CGFloat {
         deviceTotal > 0 ? CGFloat(deviceUsed) / CGFloat(deviceTotal) : 0
-    }
-    private func statCard(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.headline).lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
     private func percentText(_ bytes: Int64) -> String {
         guard appTotal > 0 else { return "0%" }
