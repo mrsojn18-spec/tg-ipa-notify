@@ -18,26 +18,39 @@ final class Installer: ObservableObject {
     @Published var payloadStarted = false
     @Published var needsSafari = false
     var onFinish: (() -> Void)?
+    /// 安装阶段日志回调（module, text），由调用方转发到 SignLog。
+    var onLog: ((String, String) -> Void)?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+
+    private func emit(_ text: String) {
+        onLog?("Install", text)
+        Task { @MainActor in
+            SignLog.shared.log("Install", text)
+        }
+    }
 
     func prepare(_ signed: SignedApp) throws {
         payloadStarted = false
         installStatus = "已签名，正在唤起系统安装…"
+        emit("IPA \(signed.ipaURL.lastPathComponent)")
         server.ipaURL = signed.ipaURL
         server.onPayloadStart = { [weak self] in
             DispatchQueue.main.async {
                 guard let self, !self.payloadStarted else { return }
                 self.payloadStarted = true
                 self.installStatus = "系统正在下载安装包，别切走 MaasSign…"
+                self.emit("系统正在下载安装包")
             }
         }
         server.onPayloadFinish = { [weak self] in
             DispatchQueue.main.async {
                 self?.installStatus = "安装包已交给系统，正在安装。装完回桌面看图标。"
+                self?.emit("安装包已交给系统，正在安装")
                 self?.onFinish?()
             }
         }
         try server.start()
+        emit("安装通道已启动：本地 HTTP 服务")
         beginKeepAlive()
         let fetch = "\(server.baseURL)/app.ipa"
         var comps = URLComponents(string: Self.plistEndpoint)!
@@ -48,6 +61,7 @@ final class Installer: ObservableObject {
             URLQueryItem(name: "fetchurl", value: fetch),
         ]
         let manifest = comps.url!.absoluteString
+        emit("安装 manifest 元数据：bundleID=\(signed.bundleId)，version=\(signed.version)，title=\(signed.name)")
         let encoded = manifest.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? manifest
         let itms = "itms-services://?action=download-manifest&url=\(encoded)"
         server.installPageHTML = """
@@ -64,12 +78,17 @@ final class Installer: ObservableObject {
         // other signing tools. Safari sheet is only a fallback.
         needsSafari = false
         if let itmsURL = URL(string: itms) {
+            emit("使用安装节点：itms-services，等待系统安装弹窗…")
             UIApplication.shared.open(itmsURL, options: [:]) { [weak self] ok in
                 DispatchQueue.main.async {
-                    if !ok { self?.needsSafari = true }
+                    if !ok {
+                        self?.emit("直接唤起失败，改用 Safari 打开安装页")
+                        self?.needsSafari = true
+                    }
                 }
             }
         } else {
+            emit("清单地址无效，改用 Safari 打开安装页")
             needsSafari = true
         }
     }
@@ -81,6 +100,7 @@ final class Installer: ObservableObject {
             withName: "MaasSignInstall") { [weak self] in
             self?.endKeepAlive()
         }
+        emit("安装保活已启动")
     }
 
     private func endKeepAlive() {

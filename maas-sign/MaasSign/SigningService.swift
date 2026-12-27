@@ -19,6 +19,11 @@ struct SignOptions {
     var injectIntoExtensions = false
     var outputName = ""
     var outputFormat = "ipa"
+    /// 「默认」表示跟随原包扩展名，统一按 ipa 处理。
+    var resolvedFormat: String {
+        let f = outputFormat.lowercased()
+        return (f.isEmpty || f == "default") ? "ipa" : f
+    }
     var fastCompression = false
 }
 
@@ -333,11 +338,11 @@ final class SigningService {
             taskID: fallbackName,
             taskName: name,
             stage: "开始打包",
-            message: "\(options.outputFormat.uppercased())，压缩：\(options.fastCompression ? "快速" : "标准")"
+            message: "\(options.resolvedFormat.uppercased())，压缩：\(options.fastCompression ? "快速" : "标准")"
         )
         let outName = options.outputName.isEmpty ? "\(name)-signed" : options.outputName
         let signedIPA = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(outName).\(options.outputFormat)")
+            .appendingPathComponent("\(outName).\(options.resolvedFormat)")
         try? FileManager.default.removeItem(at: signedIPA)
         try FileManager.default.zipItem(
             at: payload, to: signedIPA, shouldKeepParent: true,

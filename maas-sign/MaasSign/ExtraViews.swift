@@ -38,118 +38,60 @@ struct ProjectDetailView: View {
     @State private var busy = false
     @State private var status = ""
     @AppStorage("auto-install") private var autoInstall = true
+    @State private var editingField: EditField?
+    @State private var editText = ""
+    @State private var showSort = false
+    @State private var depsExpanded = false
 
-    var body: some View {
-        List {
-            Section("应用信息") {
-                TextField("名称", text: metaBinding.name)
-                TextField("包名", text: metaBinding.bundleId)
-                    .autocapitalization(.none)
-                TextField("版本号", text: metaBinding.version)
-            }
-            Section("输出") {
-                TextField("输出文件名", text: metaBinding.outputName)
-                Picker("导出格式", selection: metaBinding.outputFormat) {
-                    Text("IPA").tag("ipa")
-                    Text("TIPA").tag("tipa")
-                }.pickerStyle(.segmented)
-                Picker("压缩级别", selection: metaBinding.fastCompression) {
-                    Text("快速").tag(true)
-                    Text("标准").tag(false)
-                }.pickerStyle(.segmented)
-            }
-            Section("插件") {
-                Toggle("使用全局插件", isOn: metaBinding.useGlobalPlugins)
-                if meta.useGlobalPlugins {
-                    if !meta.plugins.isEmpty {
-                        Text("项目内仍保留 \(meta.plugins.count) 个插件；开启全局后，签名时只使用全局启用列表。")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    NavigationLink { PluginManagerView() } label: {
-                        LabeledContent("全局启用", value: "\(PluginManager.shared.enabledPlugins.count) 个")
-                    }
-                    Text("全局插件的启用、排序、依赖和架构检查统一在插件管理中维护。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    if meta.plugins.isEmpty {
-                        Text("还没有插件，点下面添加 dylib。")
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(meta.plugins, id: \.self) { name in
-                        let arch = pluginArchitecture(for: name)
-                        let missingDependencies = pluginDependencyIssues(for: name)
-                        let mismatch = !arch.isEmpty
-                            && !arch.localizedCaseInsensitiveContains("arm64")
-                            && !arch.localizedCaseInsensitiveContains("universal")
-                        HStack(alignment: .top, spacing: 10) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(name).lineLimit(1)
-                                HStack(spacing: 6) {
-                                    Text(arch.isEmpty ? "架构未知" : arch)
-                                    if mismatch {
-                                        Text("架构可能不匹配")
-                                            .foregroundStyle(.orange)
-                                    }
-                                }
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                                if !missingDependencies.isEmpty {
-                                    Text("缺少依赖：\(missingDependencies.joined(separator: ", "))")
-                                        .font(.caption2)
-                                        .foregroundStyle(.orange)
-                                        .lineLimit(2)
-                                }
-                            }
-                            Spacer()
-                            Button(role: .destructive) {
-                                removeProjectPlugin(name)
-                            } label: {
-                                Image(systemName: "trash")
-                            }
-                            .buttonStyle(.borderless)
-                        }
-                    }
-                    Button("添加插件") { addingPlugin = true }
-                }
-                Toggle("同时注入扩展", isOn: metaBinding.injectIntoExtensions)
-                Toggle("移除扩展", isOn: metaBinding.removeExtensions)
-            }
-            Section("签名证书") {
-                Picker("证书", selection: metaBinding.certSlotId) {
-                    Text("当前证书").tag("")
-                    ForEach(cert.slots) { slot in
-                        Text(slot.name).tag(slot.id)
-                    }
-                }
-            }
-            Section {
-                Button("主程序依赖（\(deps.count) 条）") { showDeps = true }
-                NavigationLink("浏览工作区文件夹") {
-                    FileBrowserView(root: ProjectStore.workDir(meta.id),
-                                    title: "工作区", cert: cert)
-                }
-            }
-            Section {
-                Button {
-                    sign()
-                } label: {
-                    HStack {
-                        Spacer()
-                        if busy { ProgressView() }
-                        Text(busy ? "处理中…" : "签名并安装").bold()
-                        Spacer()
-                    }
-                }
-                .disabled(busy)
-                if !status.isEmpty {
-                    Text(status).font(.caption).foregroundStyle(.secondary)
-                }
+    private enum EditField: String, Identifiable {
+        case name, bundleId, version, outputName
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .name: return "应用名称"
+            case .bundleId: return "包名 Bundle ID"
+            case .version: return "版本号"
+            case .outputName: return "输出文件名"
             }
         }
+    }
+
+    private var resolvedFormat: String {
+        meta.outputFormat == "default" || meta.outputFormat.isEmpty
+            ? "ipa" : meta.outputFormat
+    }
+
+    private var currentCertName: String {
+        if let slot = cert.slots.first(where: { $0.id == meta.certSlotId }) {
+            return slot.name
+        }
+        return cert.certName ?? "当前证书"
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                headerCard
+                outputCard
+                pluginCard
+                certCard
+                depsCard
+                if !status.isEmpty {
+                    Text(status)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 12)
+        }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle("项目详情")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) { actionBar }
         .onChange(of: meta.name) { _, _ in save() }
         .onChange(of: meta.bundleId) { _, _ in save() }
         .onChange(of: meta.version) { _, _ in save() }
@@ -202,6 +144,9 @@ struct ProjectDetailView: View {
                     .navigationBarTitleDisplayMode(.inline)
             }
         }
+        .sheet(isPresented: $signLogShow) { SignLogView() }
+        .sheet(item: $editingField) { field in editSheet(field) }
+        .sheet(isPresented: $showSort) { sortSheet }
         .sheet(isPresented: $showInstall) {
             if let url = installer.installURL {
                 SafariView(url: url).ignoresSafeArea()
@@ -215,6 +160,363 @@ struct ProjectDetailView: View {
         }
         .onChange(of: installer.installStatus) { text in
             if !text.isEmpty { status = text }
+        }
+    }
+
+    // MARK: - 卡片
+
+    private func cardBox<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            content()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 18))
+    }
+
+    private var headerCard: some View {
+        cardBox {
+            HStack(spacing: 14) {
+                ProjectIconView(meta: meta)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(meta.name).font(.title3.bold()).lineLimit(1)
+                    Text(meta.bundleId.isEmpty ? "未设置包名" : meta.bundleId)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Menu {
+                    Button("应用名称") { startEdit(.name) }
+                    Button("包名 Bundle ID") { startEdit(.bundleId) }
+                    Button("版本号") { startEdit(.version) }
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                }
+            }
+            HStack(spacing: 8) {
+                Button {
+                    startEdit(.version)
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("v\(meta.version)")
+                        Image(systemName: "pencil").font(.caption2)
+                    }
+                    .font(.caption)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.accentColor.opacity(0.15), in: Capsule())
+                    .foregroundStyle(Color.accentColor)
+                }
+                .buttonStyle(.plain)
+                chip(meta.useGlobalPlugins
+                     ? "全局插件 \(PluginManager.shared.enabledPlugins.count)"
+                     : "插件 \(meta.plugins.count)")
+                if meta.injectIntoExtensions { chip("注入扩展") }
+                if meta.removeExtensions { chip("移除扩展") }
+            }
+        }
+    }
+
+    private func chip(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color.gray.opacity(0.14), in: Capsule())
+            .foregroundStyle(.secondary)
+    }
+
+    private var outputCard: some View {
+        cardBox {
+            HStack {
+                Text("输出文件名").font(.headline)
+                Spacer()
+                Button { startEdit(.outputName) } label: {
+                    Image(systemName: "square.and.pencil")
+                }
+            }
+            Text("\(meta.outputName.isEmpty ? meta.name : meta.outputName).\(resolvedFormat)")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+            Divider()
+            labeledRow("导出格式") {
+                Picker("", selection: metaBinding.outputFormat) {
+                    Text("默认").tag("default")
+                    Text("IPA").tag("ipa")
+                    Text("TIPA").tag("tipa")
+                }
+                .pickerStyle(.segmented)
+            }
+            Divider()
+            labeledRow("压缩级别") {
+                Picker("", selection: metaBinding.fastCompression) {
+                    Text("快速").tag(true)
+                    Text("标准").tag(false)
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+    }
+
+    private func labeledRow<Content: View>(_ title: String,
+                                           @ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: 12) {
+            Text(title).font(.callout).foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            content().frame(maxWidth: 210)
+        }
+    }
+
+    private var pluginCard: some View {
+        cardBox {
+            HStack(spacing: 12) {
+                Text("已注入插件").font(.headline)
+                Spacer()
+                Button { showSort = true } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                }
+                .disabled(meta.plugins.count < 2)
+                Button { addingPlugin = true } label: {
+                    Image(systemName: "plus")
+                }
+            }
+            Toggle("使用全局插件", isOn: metaBinding.useGlobalPlugins)
+                .font(.callout)
+            Toggle("同时注入扩展", isOn: metaBinding.injectIntoExtensions)
+                .font(.callout)
+            Toggle("移除扩展", isOn: metaBinding.removeExtensions)
+                .font(.callout)
+            if meta.useGlobalPlugins {
+                Text("签名只使用插件管理里的全局启用列表，项目内 \(meta.plugins.count) 个插件保留但不注入。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                NavigationLink {
+                    PluginManagerView()
+                } label: {
+                    HStack {
+                        Text("打开插件管理")
+                        Spacer()
+                        Text("\(PluginManager.shared.enabledPlugins.count) 个")
+                            .foregroundStyle(.secondary)
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .font(.callout)
+                }
+            } else if meta.plugins.isEmpty {
+                Text("还没有插件，点右上角加号添加 dylib。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(meta.plugins, id: \.self) { name in
+                    pluginRow(name)
+                }
+            }
+        }
+    }
+
+    private func pluginRow(_ name: String) -> some View {
+        let arch = pluginArchitecture(for: name)
+        let missing = pluginDependencyIssues(for: name)
+        let mismatch = !arch.isEmpty
+            && !arch.localizedCaseInsensitiveContains("arm64")
+            && !arch.localizedCaseInsensitiveContains("universal")
+        return HStack(spacing: 10) {
+            Image(systemName: "puzzlepiece.extension.fill")
+                .foregroundStyle(.tint)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).lineLimit(1)
+                Text("通过主程序")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                if mismatch || !missing.isEmpty {
+                    Text(mismatch
+                         ? "架构可能不匹配（\(arch)）"
+                         : "缺少依赖：\(missing.joined(separator: ", "))")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .lineLimit(2)
+                }
+            }
+            Spacer()
+            Button {
+                removeProjectPlugin(name)
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .foregroundStyle(.red)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var certCard: some View {
+        cardBox {
+            Text("签名证书").font(.headline)
+            Menu {
+                Button("当前证书") { metaBinding.certSlotId.wrappedValue = "" }
+                ForEach(cert.slots) { slot in
+                    Button(slot.name) { metaBinding.certSlotId.wrappedValue = slot.id }
+                }
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(currentCertName).font(.callout)
+                        Text(meta.certSlotId.isEmpty ? "跟随设置里的当前证书" : "已固定该证书")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(12)
+                .background(Color(.tertiarySystemGroupedBackground),
+                            in: RoundedRectangle(cornerRadius: 12))
+            }
+        }
+    }
+
+    private var depsCard: some View {
+        cardBox {
+            HStack {
+                Text("主二进制依赖").font(.headline)
+                Spacer()
+                Button(depsExpanded ? "收起" : "展开") {
+                    withAnimation(.easeInOut(duration: 0.2)) { depsExpanded.toggle() }
+                }
+                .font(.caption)
+            }
+            Text("\(deps.count) 条依赖项")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if depsExpanded {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(deps.prefix(20), id: \.self) { item in
+                        Text(item)
+                            .font(.caption2.monospaced())
+                            .lineLimit(1)
+                            .foregroundStyle(.secondary)
+                    }
+                    if deps.count > 20 {
+                        Button("查看全部 \(deps.count) 条") { showDeps = true }
+                            .font(.caption)
+                    }
+                }
+            }
+        }
+    }
+
+    private var actionBar: some View {
+        VStack(spacing: 8) {
+            NavigationLink {
+                FileBrowserView(root: ProjectStore.workDir(meta.id),
+                                title: "工作区", cert: cert)
+            } label: {
+                Label("浏览工作区文件夹", systemImage: "folder")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(.bordered)
+            Button {
+                sign()
+            } label: {
+                HStack(spacing: 8) {
+                    if busy { ProgressView() }
+                    Text(busy ? "处理中…" : "签名并安装").bold()
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(busy)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial)
+    }
+
+    // MARK: - 编辑与排序
+
+    private func startEdit(_ field: EditField) {
+        editText = currentValue(field)
+        editingField = field
+    }
+
+    private func currentValue(_ field: EditField) -> String {
+        switch field {
+        case .name: return meta.name
+        case .bundleId: return meta.bundleId
+        case .version: return meta.version
+        case .outputName: return meta.outputName
+        }
+    }
+
+    private func applyEdit(_ field: EditField) {
+        let value = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return }
+        var updated = meta
+        switch field {
+        case .name: updated.name = value
+        case .bundleId: updated.bundleId = value
+        case .version: updated.version = value
+        case .outputName: updated.outputName = value
+        }
+        metaStore.meta = updated
+        save()
+    }
+
+    private func editSheet(_ field: EditField) -> some View {
+        NavigationStack {
+            Form {
+                TextField(field.title, text: $editText)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+            }
+            .navigationTitle(field.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { editingField = nil }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        applyEdit(field)
+                        editingField = nil
+                    }
+                }
+            }
+        }
+    }
+
+    private var sortSheet: some View {
+        NavigationStack {
+            List {
+                ForEach(meta.plugins, id: \.self) { name in
+                    Text(name)
+                }
+                .onMove { from, to in
+                    var list = meta.plugins
+                    list.move(fromOffsets: from, toOffset: to)
+                    var updated = meta
+                    updated.plugins = list
+                    metaStore.meta = updated
+                    save()
+                }
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("插件顺序")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { showSort = false }
+                }
+            }
         }
     }
 
@@ -332,12 +634,41 @@ struct ProjectDetailView: View {
     }
 }
 
+/// 项目图标：直接从工作区解包好的 .app 取图标，取不到用占位。
+struct ProjectIconView: View {
+    let meta: ProjectMeta
+    @State private var icon: URL?
+
+    var body: some View {
+        Group {
+            if let icon, let image = UIImage(contentsOfFile: icon.path) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(Color.accentColor.opacity(0.15))
+                    .overlay {
+                        Image(systemName: "app.fill")
+                            .font(.system(size: 26))
+                            .foregroundStyle(Color.accentColor)
+                    }
+            }
+        }
+        .frame(width: 56, height: 56)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .task(id: meta.id) {
+            guard let app = ProjectStore.appURL(meta) else { return }
+            icon = await AppIconExtractor.iconURL(forAppBundle: app)
+        }
+    }
+}
+
 /// 应用-已签名: signed packages list with multi-select delete.
 struct SignedAppsView: View {
     @ObservedObject private var library = SignedLibrary.shared
     @State private var selection = Set<String>()
     @State private var editing = false
     @State private var infoRecord: SignedRecord?
+    @State private var showLog = false
 
     var body: some View {
         List(selection: $selection) {
@@ -377,6 +708,13 @@ struct SignedAppsView: View {
         }
         .environment(\.editMode, .constant(editing ? .active : .inactive))
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    showLog = true
+                } label: {
+                    Image(systemName: "list.bullet.rectangle")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 if editing {
                     Button("删除所选", role: .destructive) {
@@ -396,6 +734,7 @@ struct SignedAppsView: View {
         .sheet(item: $infoRecord) { record in
             SignedInfoView(record: record)
         }
+        .sheet(isPresented: $showLog) { SignLogView() }
         .onAppear { library.load() }
     }
     private func sizeText(_ record: SignedRecord) -> String {
@@ -444,55 +783,75 @@ struct SignedIconView: View {
     }
 }
 
-/// 文件: search + 应用/插件/下载/其他 segments.
+/// 文件：常驻搜索框 + 顶层文件夹，不再用分段把同一批文件拍平重复。
 struct FilesView: View {
-    @State private var searchShown = false
-    @FocusState private var searchFocused: Bool
     @ObservedObject var cert: CertStore
-    @State private var segment = 0
+    @FocusState private var searchFocused: Bool
     @State private var query = ""
-    @State private var items: [URL] = []
     @State private var importing = false
     @State private var message = ""
+    @State private var results: [URL] = []
+    @State private var loose: [URL] = []
+
+    private struct FolderRow: Identifiable {
+        let id: String
+        let name: String
+        let root: URL
+        let note: String
+    }
+
+    private var folders: [FolderRow] {
+        [
+            FolderRow(id: "input", name: "InputFile", root: FileStore.input, note: ""),
+            FolderRow(id: "output", name: "Output", root: FileStore.output, note: " · 已签名"),
+            FolderRow(id: "projects", name: "Projects", root: FileStore.projects, note: ""),
+            FolderRow(id: "downloads", name: "Downloads", root: FileStore.downloads, note: "")
+        ]
+    }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("", selection: $segment) {
-                    Text("应用").tag(0)
-                    Text("插件").tag(1)
-                    Text("下载").tag(2)
-                    Text("其他").tag(3)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                if searchShown {
-                    HStack(spacing: 8) {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(.secondary)
-                        TextField("搜索", text: $query)
-                            .focused($searchFocused)
-                            .autocorrectionDisabled()
-                        if !query.isEmpty {
-                            Button { query = "" } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(.secondary)
+                searchBar
+                List {
+                    if query.isEmpty {
+                        ForEach(folders) { folder in
+                            NavigationLink {
+                                FileBrowserView(root: folder.root, title: folder.name, cert: cert)
+                            } label: {
+                                folderLabel(folder)
                             }
                         }
-                    }
-                    .padding(10)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .padding(.horizontal)
-                    .padding(.bottom, 8)
-                }
-                List {
-                    if filtered.isEmpty {
-                        Text("暂无文件，点左上角菜单导入").foregroundStyle(.secondary)
-                    }
-                    ForEach(filtered, id: \.path) { url in
-                        fileRow(url)
+                        if !loose.isEmpty {
+                            Section("根目录文件") {
+                                ForEach(loose, id: \.path) { url in
+                                    fileLabel(url)
+                                        .swipeActions {
+                                            Button("删除", role: .destructive) {
+                                                try? FileManager.default.removeItem(at: url)
+                                                SignedLibrary.shared.load()
+                                                reload()
+                                            }
+                                        }
+                                }
+                            }
+                        }
+                        if !message.isEmpty {
+                            Text(message).font(.caption).foregroundStyle(.secondary)
+                        }
+                    } else {
+                        if results.isEmpty {
+                            Text("没有匹配的文件").foregroundStyle(.secondary)
+                        }
+                        ForEach(results, id: \.path) { url in
+                            NavigationLink {
+                                let parent = url.deletingLastPathComponent()
+                                FileBrowserView(root: parent,
+                                                title: parent.lastPathComponent,
+                                                cert: cert)
+                            } label: {
+                                fileLabel(url, subtitle: relativePath(url))
+                            }
                             .swipeActions {
                                 Button("删除", role: .destructive) {
                                     try? FileManager.default.removeItem(at: url)
@@ -500,22 +859,6 @@ struct FilesView: View {
                                     reload()
                                 }
                             }
-                    }
-                    if !message.isEmpty {
-                        Text(message).font(.caption).foregroundStyle(.secondary)
-                    }
-                    Section("文件夹") {
-                        NavigationLink("InputFile") {
-                            FileBrowserView(root: FileStore.input, title: "InputFile", cert: cert)
-                        }
-                        NavigationLink("Output") {
-                            FileBrowserView(root: FileStore.output, title: "Output", cert: cert)
-                        }
-                        NavigationLink("Projects") {
-                            FileBrowserView(root: FileStore.projects, title: "Projects", cert: cert)
-                        }
-                        NavigationLink("Downloads") {
-                            FileBrowserView(root: FileStore.downloads, title: "Downloads", cert: cert)
                         }
                     }
                 }
@@ -529,14 +872,6 @@ struct FilesView: View {
                         Button("刷新") { reload() }
                     } label: {
                         Image(systemName: "ellipsis.circle")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        withAnimation { searchShown.toggle() }
-                        if searchShown { searchFocused = true }
-                    } label: {
-                        Image(systemName: "magnifyingglass")
                     }
                 }
             }
@@ -553,77 +888,138 @@ struct FilesView: View {
                 }
             }
             .onAppear { reload() }
-        }
-    }
-
-    private var filtered: [URL] {
-        items.filter { url in
-            let ext = url.pathExtension.lowercased()
-            let inSegment: Bool
-            switch segment {
-            case 0: inSegment = ["ipa", "tipa"].contains(ext)
-            case 1: inSegment = ["dylib", "deb"].contains(ext)
-            case 2: inSegment = url.path.contains("/Downloads/")
-            default: inSegment = !["ipa", "tipa", "dylib", "deb"].contains(ext)
+            .onChange(of: query) { _, _ in
+                if query.isEmpty { searchFocused = false }
+                search()
             }
-            return inSegment && (query.isEmpty
-                || url.lastPathComponent.localizedCaseInsensitiveContains(query))
         }
     }
 
-    @ViewBuilder
-    private func fileRow(_ url: URL) -> some View {
-        let ext = url.pathExtension.lowercased()
-        if ["ipa", "tipa"].contains(ext) {
-            Button {
-                do {
-                    let meta = try ProjectStore.create(from: url)
-                    message = "已创建工作区项目「\(meta.name)」，去「应用-工作区」签名"
-                } catch {
-                    message = "创建项目失败：\(error.localizedDescription)"
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("搜索文件", text: $query)
+                .focused($searchFocused)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+                .onSubmit { searchFocused = false }
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
                 }
-            } label: { fileLabel(url) }
-            .buttonStyle(.plain)
-        } else {
-            HStack {
-                fileLabel(url)
-                Spacer()
-                ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(10)
+        .background(Color(.secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+    }
+
+    private func folderLabel(_ folder: FolderRow) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "folder.fill")
+                .font(.system(size: 22))
+                .foregroundStyle(.tint)
+                .frame(width: 44, height: 44)
+                .background(Color.accentColor.opacity(0.14),
+                            in: RoundedRectangle(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(folder.name)
+                Text(folderNote(folder.root) + folder.note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }
-    private func fileLabel(_ url: URL) -> some View {
+
+    private func fileLabel(_ url: URL, subtitle: String? = nil) -> some View {
         HStack(spacing: 12) {
             if ["ipa", "tipa"].contains(url.pathExtension.lowercased()) {
                 SignedIconView(url: url)
             } else {
-                Image(systemName: "doc.fill").foregroundStyle(.secondary)
-                    .frame(width: 48, height: 48)
+                Image(systemName: "doc.fill")
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44, height: 44)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(url.lastPathComponent).lineLimit(1)
-                Text(metaText(url))
-                    .font(.caption).foregroundStyle(.secondary)
+                Text(subtitle ?? metaText(url))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
         }
     }
+
+    private func folderNote(_ url: URL) -> String {
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? [])
+            .filter { !$0.hasPrefix(".") && $0 != "index.json" }
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        let date = (attrs?[.modificationDate] as? Date)?
+            .formatted(date: .numeric, time: .shortened) ?? ""
+        return "\(date) · 文件夹 · \(names.count) 项"
+    }
+
     private func metaText(_ url: URL) -> String {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
         let size = (attrs?[.size] as? Int) ?? 0
         let sizeText = ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
         let date = (attrs?[.creationDate] as? Date) ?? (attrs?[.modificationDate] as? Date)
         guard let date else { return sizeText }
-        return "\(sizeText) · 导入时间 \(date.formatted(date: .abbreviated, time: .shortened))"
+        return "\(sizeText) · \(date.formatted(date: .numeric, time: .shortened))"
     }
+
+    private func relativePath(_ url: URL) -> String {
+        let base = FileStore.docs.path
+        let path = url.path
+        guard path.hasPrefix(base) else { return url.deletingLastPathComponent().lastPathComponent }
+        let trimmed = String(path.dropFirst(base.count))
+        return trimmed.hasPrefix("/") ? String(trimmed.dropFirst()) : trimmed
+    }
+
     private func reload() {
-        var all: [URL] = []
-        for dir in [FileStore.input, FileStore.output, FileStore.downloads] {
-            let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-            all += names.filter { !$0.hasPrefix(".") && $0 != "index.json" }
-                .map { dir.appendingPathComponent($0) }
+        let skip: Set<String> = ["InputFile", "Output", "Projects", "Downloads", "index.json"]
+        loose = ((try? FileManager.default.contentsOfDirectory(atPath: FileStore.docs.path)) ?? [])
+            .filter { !$0.hasPrefix(".") && !skip.contains($0) }
+            .map { FileStore.docs.appendingPathComponent($0) }
+            .filter { url in
+                var isDir: ObjCBool = false
+                FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir)
+                return !isDir.boolValue
+            }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        search()
+    }
+
+    private func search() {
+        let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !keyword.isEmpty else { results = []; return }
+        var found: [URL] = []
+        collect(FileStore.docs, keyword: keyword, depth: 0, into: &found)
+        results = Array(found.prefix(200))
+    }
+
+    private func collect(_ dir: URL, keyword: String, depth: Int,
+                         into found: inout [URL]) {
+        guard depth <= 3, found.count < 200 else { return }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+        for name in names where !name.hasPrefix(".") && name != "index.json" {
+            let url = dir.appendingPathComponent(name)
+            var isDir: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
+            if isDir.boolValue {
+                collect(url, keyword: keyword, depth: depth + 1, into: &found)
+            } else if name.localizedCaseInsensitiveContains(keyword) {
+                found.append(url)
+            }
         }
-        items = all.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 }
 

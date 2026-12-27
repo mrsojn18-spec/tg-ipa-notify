@@ -52,6 +52,25 @@ enum AppIconExtractor {
         }.value
     }
 
+    /// 直接从已解包的 .app 目录取图标（项目工作区里就是解包后的结构）。
+    static func iconURL(forAppBundle app: URL) async -> URL? {
+        let modified = (try? FileManager.default.attributesOfItem(atPath: app.path))?[.modificationDate] as? Date
+        let key = "\(app.path)-\(modified?.timeIntervalSince1970 ?? 0)"
+        let destination = cacheDirectory.appendingPathComponent(StableHash.sha256Hex(key) + ".png")
+        if let data = try? Data(contentsOf: destination), UIImage(data: data) != nil {
+            return destination
+        }
+        return await Task.detached(priority: .utility) {
+            guard let image = extractIconFromApp(app), let data = image.pngData() else { return nil }
+            do {
+                try data.write(to: destination, options: .atomic)
+                return destination
+            } catch {
+                return nil
+            }
+        }.value
+    }
+
     static func extractIcon(from file: URL) -> UIImage? {
         let work = FileManager.default.temporaryDirectory
             .appendingPathComponent("icon-\(UUID().uuidString)", isDirectory: true)
@@ -63,23 +82,27 @@ enum AppIconExtractor {
             let apps = try FileManager.default.contentsOfDirectory(atPath: payload.path)
                 .filter { $0.hasSuffix(".app") }
             guard let appName = apps.first else { return nil }
-            let app = payload.appendingPathComponent(appName)
-            let infoURL = app.appendingPathComponent("Info.plist")
-            guard let info = NSDictionary(contentsOf: infoURL) as? [String: Any] else { return nil }
-            let iconNames = preferredIconNames(from: info)
-            let candidates = iconNames.flatMap { name in
-                iconCandidates(in: app, baseName: name)
-            }
-            for candidate in candidates {
-                if let image = UIImage(contentsOfFile: candidate.path),
-                   let normalized = normalize(image) {
-                    return normalized
-                }
-            }
-            return nil
+            return extractIconFromApp(payload.appendingPathComponent(appName))
         } catch {
             return nil
         }
+    }
+
+    /// 从一个 .app 目录里按 Info.plist 的图标声明找图片并归一化。
+    static func extractIconFromApp(_ app: URL) -> UIImage? {
+        let infoURL = app.appendingPathComponent("Info.plist")
+        guard let info = NSDictionary(contentsOf: infoURL) as? [String: Any] else { return nil }
+        let iconNames = preferredIconNames(from: info)
+        let candidates = iconNames.flatMap { name in
+            iconCandidates(in: app, baseName: name)
+        }
+        for candidate in candidates {
+            if let image = UIImage(contentsOfFile: candidate.path),
+               let normalized = normalize(image) {
+                return normalized
+            }
+        }
+        return nil
     }
 
     private static func preferredIconNames(from info: [String: Any]) -> [String] {

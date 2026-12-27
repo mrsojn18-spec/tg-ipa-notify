@@ -112,27 +112,37 @@ struct ContentView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal)
             .padding(.vertical, 8)
-            if !searchCollapsed {
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.secondary)
-                    TextField("搜索 App", text: $query)
-                        .focused($searchFocused)
-                        .autocorrectionDisabled()
-                    if !query.isEmpty {
-                        Button { query = "" } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.secondary)
-                        }
+            // 搜索框常驻挂载：只改高度与透明度，绝不销毁 TextField，
+            // 否则聚焦时一旦被移除，焦点丢失、键盘闪退。
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("搜索 App", text: $query)
+                    .focused($searchFocused)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.search)
+                    .onSubmit { searchFocused = false }
+                if !query.isEmpty {
+                    Button {
+                        query = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(10)
-                .background(Color(.secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .padding(.horizontal)
-                .padding(.bottom, 8)
-                .transition(.move(edge: .top).combined(with: .opacity))
             }
+            .padding(10)
+            .background(Color(.secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .padding(.horizontal)
+            .padding(.bottom, 8)
+            .frame(height: searchCollapsed ? 0 : nil, alignment: .top)
+            .opacity(searchCollapsed ? 0 : 1)
+            .clipped()
+            .allowsHitTesting(!searchCollapsed)
+            .animation(.easeInOut(duration: 0.2), value: searchCollapsed)
             ScrollView {
                 LazyVStack(spacing: 12) {
                     Color.clear.frame(height: 1)
@@ -185,18 +195,17 @@ struct ContentView: View {
                 .padding(.bottom, 12)
             }
             .coordinateSpace(name: "sourceScroll")
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 4)
-                    .onChanged { _ in searchFocused = false }
-            )
+            .scrollDismissesKeyboard(.interactively)
+            .simultaneousGesture(TapGesture().onEnded {
+                searchFocused = false
+            })
             .onPreferenceChange(ScrollOffsetKey.self) { offset in
-                if offset < -8 {
-                    searchFocused = false
-                }
-                let collapsed = searchCollapsed || offset < -60
-                if collapsed != searchCollapsed {
+                // 退掉抢滚动的 DragGesture；只在已失焦且上滑超过阈值时折叠，
+                // 聚焦期间任何偏移都不动，避免键盘弹出把搜索框顶没。
+                guard !searchFocused else { return }
+                if !searchCollapsed && offset < -60 {
                     withAnimation(.easeInOut(duration: 0.2)) {
-                        searchCollapsed = collapsed
+                        searchCollapsed = true
                     }
                 }
             }
@@ -211,7 +220,9 @@ struct ContentView: View {
                         withAnimation(.easeInOut(duration: 0.2)) {
                             searchCollapsed = false
                         }
-                        searchFocused = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                            searchFocused = true
+                        }
                     } label: {
                         Image(systemName: "magnifyingglass")
                     }
@@ -329,10 +340,7 @@ struct AppDetailView: View {
             if needed { showInstall = true }
         }
         .onChange(of: installer.installStatus) { text in
-            if !text.isEmpty {
-                status = text
-                SignLog.shared.log("Install", text)
-            }
+            if !text.isEmpty { status = text }
         }
         .sheet(isPresented: $signLogShow) { SignLogView() }
         .onChange(of: SignLog.shared.show) { show in
