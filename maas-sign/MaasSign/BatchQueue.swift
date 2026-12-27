@@ -665,10 +665,10 @@ final class BatchQueue: ObservableObject {
 
     private static func readBundleId(from ipaURL: URL) throws -> String? {
         let coordinator = NSFileCoordinator()
-        var readError: NSError?
+        var coordinatorError: NSError?
         var bundleId: String?
-        coordinator.coordinate(readingItemAt: ipaURL, options: [], error: &readError) { url in
-            var coordinateError: NSError?
+        var workError: NSError?
+        coordinator.coordinate(readingItemAt: ipaURL, options: [], error: &coordinatorError) { url in
             let work = FileManager.default.temporaryDirectory
                 .appendingPathComponent("bundle-id-\(UUID().uuidString)", isDirectory: true)
             do {
@@ -682,14 +682,12 @@ final class BatchQueue: ObservableObject {
                 let plist = NSDictionary(contentsOf: infoURL) as? [String: Any]
                 bundleId = plist?["CFBundleIdentifier"] as? String
             } catch {
-                coordinateError = error as NSError
+                workError = error as NSError
             }
             try? FileManager.default.removeItem(at: work)
-            if let coordinateError {
-                readError = coordinateError
-            }
         }
-        if let readError { throw readError }
+        if let coordinatorError { throw coordinatorError }
+        if let workError { throw workError }
         return bundleId
     }
 
