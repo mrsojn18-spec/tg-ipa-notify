@@ -21,6 +21,13 @@ struct ProjectDetailView: View {
         set { metaStore.meta = newValue }
     }
 
+    private var metaBinding: Binding<ProjectMeta> {
+        Binding(
+            get: { metaStore.meta },
+            set: { metaStore.meta = $0 }
+        )
+    }
+
     init(meta: ProjectMeta, cert: CertStore) {
         _metaStore = StateObject(wrappedValue: ProjectMetaStore(meta: meta))
         self.cert = cert
@@ -37,24 +44,24 @@ struct ProjectDetailView: View {
     var body: some View {
         List {
             Section("应用信息") {
-                TextField("名称", text: $meta.name)
-                TextField("包名", text: $meta.bundleId)
+                TextField("名称", text: metaBinding.name)
+                TextField("包名", text: metaBinding.bundleId)
                     .autocapitalization(.none)
-                TextField("版本号", text: $meta.version)
+                TextField("版本号", text: metaBinding.version)
             }
             Section("输出") {
-                TextField("输出文件名", text: $meta.outputName)
-                Picker("导出格式", selection: $meta.outputFormat) {
+                TextField("输出文件名", text: metaBinding.outputName)
+                Picker("导出格式", selection: metaBinding.outputFormat) {
                     Text("IPA").tag("ipa")
                     Text("TIPA").tag("tipa")
                 }.pickerStyle(.segmented)
-                Picker("压缩级别", selection: $meta.fastCompression) {
+                Picker("压缩级别", selection: metaBinding.fastCompression) {
                     Text("快速").tag(true)
                     Text("标准").tag(false)
                 }.pickerStyle(.segmented)
             }
             Section("插件") {
-                Toggle("使用全局插件", isOn: $meta.useGlobalPlugins)
+                Toggle("使用全局插件", isOn: metaBinding.useGlobalPlugins)
                 if meta.useGlobalPlugins {
                     if !meta.plugins.isEmpty {
                         Text("项目内仍保留 \(meta.plugins.count) 个插件；开启全局后，签名时只使用全局启用列表。")
@@ -108,11 +115,11 @@ struct ProjectDetailView: View {
                     }
                     Button("添加插件") { addingPlugin = true }
                 }
-                Toggle("同时注入扩展", isOn: $meta.injectIntoExtensions)
-                Toggle("移除扩展", isOn: $meta.removeExtensions)
+                Toggle("同时注入扩展", isOn: metaBinding.injectIntoExtensions)
+                Toggle("移除扩展", isOn: metaBinding.removeExtensions)
             }
             Section("签名证书") {
-                Picker("证书", selection: $meta.certSlotId) {
+                Picker("证书", selection: metaBinding.certSlotId) {
                     Text("当前证书").tag("")
                     ForEach(cert.slots) { slot in
                         Text(slot.name).tag(slot.id)

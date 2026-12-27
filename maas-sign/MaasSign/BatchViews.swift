@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 struct BatchView: View {
     @ObservedObject var queue = BatchQueue.shared
-    @ObservedObject var sourceStore = SourceStore.shared
+    @StateObject var sourceStore = SourceStore.shared
     @State private var showSourcePicker = false
     @State private var showFilePicker = false
     @State private var showPluginPicker = false
@@ -367,14 +367,25 @@ private struct BatchSourcePicker: View {
         let current = existingTasks
             .filter { $0.name == app.name }
             .compactMap { versionNumber($0.version) }
-            .max()
+            .max(by: { compareVersions($0, $1) == .orderedAscending })
         guard let current else { return true }
-        return versionNumber(app.version) > current
+        return compareVersions(versionNumber(app.version), current) == .orderedDescending
     }
 
     private func versionNumber(_ value: String) -> [Int] {
         value.split(whereSeparator: { !$0.isNumber })
             .compactMap { Int($0) }
+    }
+
+    private func compareVersions(_ lhs: [Int], _ rhs: [Int]) -> ComparisonResult {
+        let count = max(lhs.count, rhs.count)
+        for index in 0..<count {
+            let left = index < lhs.count ? lhs[index] : 0
+            let right = index < rhs.count ? rhs[index] : 0
+            if left < right { return .orderedAscending }
+            if left > right { return .orderedDescending }
+        }
+        return .orderedSame
     }
 
     var body: some View {
@@ -428,7 +439,7 @@ private struct BatchSourcePicker: View {
 
                         if let existing = existingTasks
                             .filter({ $0.name == app.name })
-                            .max(by: { versionNumber($0.version) < versionNumber($1.version) }) {
+                            .max(by: { compareVersions(versionNumber($0.version), versionNumber($1.version)) == .orderedAscending }) {
                             Text("队列已有 \(existing.version)")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)

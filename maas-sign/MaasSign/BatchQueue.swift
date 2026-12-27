@@ -522,7 +522,10 @@ final class BatchQueue: ObservableObject {
                 throw CancellationError()
             }
             if task.originalBundleId == nil {
-                task.originalBundleId = try? Self.readBundleId(from: localURL)
+                let originalBundleId = try? Self.readBundleId(from: localURL)
+                update(taskID) { item in
+                    item.originalBundleId = originalBundleId
+                }
             }
             let plugins = pluginURLs()
             let architectureIssues = plugins.compactMap { url in

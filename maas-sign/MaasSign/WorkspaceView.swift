@@ -15,7 +15,7 @@ struct WorkspaceView: View {
             Section("工作区") {
                 LabeledContent("项目工作目录", value: "\(projects.count) 个")
                 LabeledContent("批量任务", value: "\(queue.tasks.count) 条")
-                LabeledContent("已签名文件", value: "\(SignedLibrary.shared.items.count) 个")
+                LabeledContent("已签名文件", value: "\(SignedLibrary.shared.records.count) 个")
                 LabeledContent("全局插件", value: "\(pluginManager.enabledPlugins.count) 个启用")
                 Text("项目目录保存解包内容、项目插件和项目元数据；批量任务的下载、签名产物与队列记录独立保存。")
                     .font(.caption)

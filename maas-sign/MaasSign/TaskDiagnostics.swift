@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 struct TaskStageEvent: Identifiable, Codable, Equatable {
     var id: String
@@ -24,6 +25,16 @@ final class TaskDiagnostics: ObservableObject {
     init() { load() }
 
     func record(taskID: String, taskName: String, stage: String, message: String = "", level: String = "info") {
+        if Thread.isMainThread {
+            append(taskID: taskID, taskName: taskName, stage: stage, message: message, level: level)
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.append(taskID: taskID, taskName: taskName, stage: stage, message: message, level: level)
+            }
+        }
+    }
+
+    private func append(taskID: String, taskName: String, stage: String, message: String, level: String) {
         let event = TaskStageEvent(
             id: UUID().uuidString,
             taskID: taskID,
