@@ -38,6 +38,8 @@ struct SourceApp: Identifiable, Decodable {
 }
 
 final class SourceStore: ObservableObject {
+    static let shared = SourceStore()
+
     @Published var apps: [SourceApp] = []
     @Published var tgApps: [SourceApp] = []
     @Published var loading = false
