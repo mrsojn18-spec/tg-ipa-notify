@@ -1,5 +1,24 @@
 [
   {
+    "name": "微信 大礼包20261228",
+    "subtitle": "微信_8.0.81_大礼包20261228_秋名山.ipa",
+    "icon": "https://cdn5.telesco.pe/file/UnnfeULBshPanh0FNdDixp2O-jnw4LnukXJDzBW7ox4ClvADf6RmWWeC4TFS1jKxZKyQDiBp-UhszQaZcCh7eiJmYtDi1JpUU4vOYjnCCeJKYLTQ_zUdtj2hvzyqwtMcnElac31x6PkfL6zsiF5BwQgkXxM9RuG63TQtaZPkS30-4Lu565yFDUDiCRBNnXrcOGDm54OiVQqEUaAxrflieRpVWsNwCtXNhKL_Q2kQcaNp11XDRmDh2AV-InsdMWZcG_yyOzhuFXDUfHMFvXz6zGvycZkSMVlaOREIJgB0sEjSqN3EOIrhFucn_2Q8pnDZ6L1YkACRuyh3y5P-wJZYOQ.jpg",
+    "version": "8.0.81",
+    "date": "2026-12-27T23:45:16+00:00",
+    "size": "479 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6920",
+        ""
+      ]
+    ],
+    "search": "微信_8.0.81_大礼包20261228_秋名山.ipa"
+  },
+  {
     "name": "FilzaJailed",
     "subtitle": "FilzaJailed27_3.6_秋名山.ipa",
     "icon": "",
@@ -29,6 +48,11 @@
     "source": "tg",
     "website": "",
     "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6917",
