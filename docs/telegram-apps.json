@@ -1,9 +1,33 @@
 [
   {
+    "name": "Cyanide",
+    "subtitle": "Cyanide-2.0.0-beta1.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "version": "2.0.0-beta1.ipa",
+    "date": "2026-12-27T06:07:29+00:00",
+    "size": "8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/cyanide-happiness/id372649148?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6894",
+        ""
+      ]
+    ],
+    "search": "cyanide-2.0.0-beta1.ipa"
+  },
+  {
     "name": "lara f2",
-    "subtitle": "lara-f2_1.0.13_秋名山.ipa",
+    "subtitle": "lara-f2_1.0.14.ipa",
     "icon": "",
-    "version": "1.0.13",
+    "version": "1.0.14",
     "date": "2026-12-27T05:52:37+00:00",
     "size": "5.9 MB",
     "min_os": "",
@@ -21,7 +45,7 @@
         ""
       ]
     ],
-    "search": "lara-f2_1.0.13_秋名山.ipa"
+    "search": "lara-f2_1.0.14.ipa"
   },
   {
     "name": "IPCCWatch",
