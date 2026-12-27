@@ -1,5 +1,29 @@
 [
   {
+    "name": "Antunes",
+    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
+    "version": "5.4",
+    "date": "2026-12-27T16:25:25Z",
+    "size": "13.6 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Anyu1014/Antunes/releases/download/5.4/Antunes-5.4.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Anyu1014/Antunes",
+        ""
+      ]
+    ],
+    "search": "antunes"
+  },
+  {
     "name": "WQ Files",
     "subtitle": "File manager for iOS 26 and 27 (worse_query)",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQFiles/icon.webp",
@@ -287,30 +311,6 @@
       ]
     ],
     "search": "openparsec"
-  },
-  {
-    "name": "Antunes",
-    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
-    "version": "5.3",
-    "date": "2026-12-26T16:28:52Z",
-    "size": "13.4 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Anyu1014/Antunes/releases/download/5.3/Antunes-5.3.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Anyu1014/Antunes",
-        ""
-      ]
-    ],
-    "search": "antunes"
   },
   {
     "name": "HGhubX",
