@@ -58,11 +58,16 @@ struct GlassSegmentPicker: View {
 struct FloatingSegmentHeader: View {
     @Binding var selection: Int
     let titles: [String]
+    /// 胶囊上沿到导航栏/搜索框玻璃下沿的留白。带搜索框的页面传 0，让胶囊贴住玻璃，避免露出清晰内容带。
+    var topPadding: CGFloat = 6
+    /// 胶囊下沿留白。
+    var bottomPadding: CGFloat = 6
 
     var body: some View {
         GlassSegmentPicker(selection: $selection, titles: titles)
             .padding(.horizontal, 16)
-            .padding(.vertical, 6)
+            .padding(.top, topPadding)
+            .padding(.bottom, bottomPadding)
             .frame(maxWidth: .infinity)
             .listRowInsets(EdgeInsets())
     }

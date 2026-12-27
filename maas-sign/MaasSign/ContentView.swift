@@ -132,7 +132,9 @@ struct ContentView: View {
     /// 分段条跟着内容一起滚；滑到导航栏下沿就吸附停住。
     /// 只有胶囊这一层液态玻璃，四周透明，卡片从它两侧和上下穿过去。
     private var sourceSegmentHeader: some View {
-        FloatingSegmentHeader(selection: $sourceSegment, titles: ["开源源", "Telegram"])
+        FloatingSegmentHeader(selection: $sourceSegment,
+                             titles: ["开源源", "Telegram"],
+                             topPadding: 0)
     }
 
     private var sourceListContent: some View {
