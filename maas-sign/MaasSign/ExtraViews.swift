@@ -671,6 +671,7 @@ struct ProjectDetailView: View {
 /// 项目图标：直接从工作区解包好的 .app 取图标，取不到用占位。
 struct ProjectIconView: View {
     let meta: ProjectMeta
+    @AppStorage("accent") private var accent = "red"
     @State private var icon: URL?
 
     var body: some View {
@@ -1045,8 +1046,8 @@ struct FilesView: View {
     }
 
     private func reload() {
-        let skip: Set<String> = ["InputFile", "Output", "Projects", "Downloads", "index.json",
-                                 "signed", "BatchPlugins"] + FileStore.legacyStateNames
+        let skip = Set(["InputFile", "Output", "Projects", "Downloads", "index.json",
+                        "signed", "BatchPlugins"] + FileStore.legacyStateNames)
         loose = ((try? FileManager.default.contentsOfDirectory(atPath: FileStore.docs.path)) ?? [])
             .filter { !$0.hasPrefix(".") && !skip.contains($0) }
             .map { FileStore.docs.appendingPathComponent($0) }
