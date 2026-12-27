@@ -1,5 +1,34 @@
 [
   {
+    "name": "GuoDuo",
+    "subtitle": "原生 SwiftUI 红果短剧客户端，适配折叠屏与 iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GuoDuo/icon.webp",
+    "version": "2.3",
+    "date": "2026-12-27T08:36:23Z",
+    "size": "15.9 MB",
+    "min_os": "18.4",
+    "source": "alt",
+    "website": "https://oneduo.app",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/81199000/GuoDuo/releases/download/v2.3/GuoDuo-2.3-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://oneduo.app",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/81199000/GuoDuo",
+        ""
+      ]
+    ],
+    "search": "guoduo"
+  },
+  {
     "name": "BiliSail",
     "subtitle": "专注观看体验的跨平台 BiliBili 第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliSail/icon.webp",
@@ -460,7 +489,7 @@
       ],
       [
         "Telegram",
-        "https://t.me/ae86_ok/6859",
+        "https://t.me/ae86_ok/6898",
         ""
       ]
     ],
@@ -600,35 +629,6 @@
       ]
     ],
     "search": "douduo"
-  },
-  {
-    "name": "GuoDuo",
-    "subtitle": "原生 SwiftUI 红果短剧客户端，适配折叠屏与 iPad",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GuoDuo/icon.webp",
-    "version": "2.2",
-    "date": "2026-12-25T12:05:24Z",
-    "size": "15.8 MB",
-    "min_os": "18.4",
-    "source": "alt",
-    "website": "https://oneduo.app",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/81199000/GuoDuo/releases/download/v2.2/GuoDuo-2.2-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://oneduo.app",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/81199000/GuoDuo",
-        ""
-      ]
-    ],
-    "search": "guoduo"
   },
   {
     "name": "DSMgr",
