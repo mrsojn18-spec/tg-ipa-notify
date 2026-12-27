@@ -1,5 +1,29 @@
 [
   {
+    "name": "AnimeFlow",
+    "subtitle": "跨平台动漫视频播放器，支持多数据源、实时 4K 超分辨率与弹幕",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AnimeFlow/icon.webp",
+    "version": "2.8.2",
+    "date": "2026-12-27T14:50:43Z",
+    "size": "38.3 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/openAnimeFlow/AnimeFlow/releases/download/v2.8.2/AnimeFlow-ios-2.8.2.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/openAnimeFlow/AnimeFlow",
+        ""
+      ]
+    ],
+    "search": "animeflow"
+  },
+  {
     "name": "PiliPlus",
     "subtitle": "使用Flutter开发的BiliBili第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PiliPlus/icon.webp",
@@ -1706,30 +1730,6 @@
       ]
     ],
     "search": "account atlas"
-  },
-  {
-    "name": "AnimeFlow",
-    "subtitle": "跨平台动漫视频播放器，支持多数据源、实时 4K 超分辨率与弹幕",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/AnimeFlow/icon.webp",
-    "version": "2.8.1",
-    "date": "2026-12-18T04:09:18Z",
-    "size": "38.2 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/openAnimeFlow/AnimeFlow/releases/download/v2.8.1/AnimeFlow-ios-2.8.1.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/openAnimeFlow/AnimeFlow",
-        ""
-      ]
-    ],
-    "search": "animeflow"
   },
   {
     "name": "BitChord",
