@@ -1,5 +1,29 @@
 [
   {
+    "name": "语音计算器",
+    "subtitle": "语音计算器-1.4.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c2/2f/78/c22f7892-f94a-eb15-75c9-596af50a8c86/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/100x100bb.jpg",
+    "version": "1.4",
+    "date": "2026-12-27T16:25:22+00:00",
+    "size": "3.9 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/%E8%AF%AD%E9%9F%B3%E8%AE%A1%E7%AE%97%E5%99%A8-%E6%9C%89%E5%A3%B0%E8%AE%B0%E8%B4%A6%E8%AE%A1%E7%AE%97%E6%9C%BA-%E5%BE%AE%E5%95%86%E9%BB%98%E8%AE%A4%E8%AE%A1%E7%AE%97%E5%99%A8/id1299622541?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6913",
+        ""
+      ]
+    ],
+    "search": "语音计算器-1.4.ipa"
+  },
+  {
     "name": "lara f2",
     "subtitle": "lara-f2_1.0.28_秋名山.ipa",
     "icon": "",
@@ -232,30 +256,6 @@
       ]
     ],
     "search": "lcsign-1.6-4.ipa"
-  },
-  {
-    "name": "语音计算器",
-    "subtitle": "语音计算器-1.1.0-iOS15.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c2/2f/78/c22f7892-f94a-eb15-75c9-596af50a8c86/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/100x100bb.jpg",
-    "version": "1.1.0",
-    "date": "2026-12-25T09:18:58+00:00",
-    "size": "3.7 MB",
-    "min_os": "15",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "App Store",
-        "https://apps.apple.com/cn/app/%E8%AF%AD%E9%9F%B3%E8%AE%A1%E7%AE%97%E5%99%A8-%E6%9C%89%E5%A3%B0%E8%AE%B0%E8%B4%A6%E8%AE%A1%E7%AE%97%E6%9C%BA-%E5%BE%AE%E5%95%86%E9%BB%98%E8%AE%A4%E8%AE%A1%E7%AE%97%E5%99%A8/id1299622541?uo=4",
-        "official"
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6874",
-        ""
-      ]
-    ],
-    "search": "语音计算器-1.1.0-ios15.ipa"
   },
   {
     "name": "锤子计算器",
