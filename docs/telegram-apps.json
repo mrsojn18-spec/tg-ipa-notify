@@ -1,5 +1,24 @@
 [
   {
+    "name": "FPSync (6) i4授权",
+    "subtitle": "FPSync_1.0.7(6)_i4授权.ipa",
+    "icon": "",
+    "version": "1.0.7",
+    "date": "2026-12-27T09:45:06+00:00",
+    "size": "9.1 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6901",
+        ""
+      ]
+    ],
+    "search": "fpsync_1.0.7(6)_i4授权.ipa"
+  },
+  {
     "name": "lara f2",
     "subtitle": "lara-f2_1.0.21_秋名山.ipa",
     "icon": "",
