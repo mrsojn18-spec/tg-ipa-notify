@@ -24,11 +24,7 @@ final class TaskDiagnostics: ObservableObject {
 
     init() { load() }
 
-    func record(taskID: String, taskName: String, stage: String, message: String = "", level: String = "info") {
-        append(taskID: taskID, taskName: taskName, stage: stage, message: message, level: level)
-    }
-
-    private func append(taskID: String, taskName: String, stage: String, message: String, level: String) {
+    nonisolated func record(taskID: String, taskName: String, stage: String, message: String = "", level: String = "info") {
         let event = TaskStageEvent(
             id: UUID().uuidString,
             taskID: taskID,
@@ -38,6 +34,12 @@ final class TaskDiagnostics: ObservableObject {
             at: Date(),
             level: level
         )
+        Task { @MainActor in
+            self.append(event)
+        }
+    }
+
+    private func append(_ event: TaskStageEvent) {
         events.append(event)
         if events.count > 500 {
             events.removeFirst(events.count - 500)
@@ -175,7 +177,7 @@ final class CrashDiagnostics: ObservableObject {
         var action = sigaction()
         action.__sigaction_u.__sa_handler = { receivedSignal in
             persistSignal(name)
-            signal(receivedSignal, SIG_DFL)
+            _ = Darwin.signal(receivedSignal, SIG_DFL)
             raise(receivedSignal)
         }
         sigemptyset(&action.sa_mask)

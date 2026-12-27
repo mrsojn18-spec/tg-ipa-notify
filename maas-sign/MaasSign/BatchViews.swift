@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 struct BatchView: View {
     @ObservedObject var queue = BatchQueue.shared
-    @ObservedObject var sourceStore = SourceStore.shared
+    @StateObject var sourceStore = SourceStore.shared
     @State private var showSourcePicker = false
     @State private var showFilePicker = false
     @State private var showPluginPicker = false
@@ -527,7 +527,7 @@ struct BatchTaskSettingsView: View {
                     LabeledContent("当前 Bundle ID", value: task.bundleId ?? "签名后显示")
                 }
 
-                Section("仅覆盖此任务") {
+                Section {
                     TextField("应用名称（留空跟随批量设置）", text: $override.customName)
                         .textInputAutocapitalization(.never)
                     TextField("Bundle ID（留空跟随批量设置）", text: $override.customBundleId)
@@ -591,7 +591,7 @@ struct BatchSettingsView: View {
                     }
                 }
 
-                Section("统一修改") {
+                Section {
                     TextField("应用名称（留空保留原名称）", text: $queue.settings.customName)
                         .textInputAutocapitalization(.never)
                     TextField("Bundle ID（留空保留原 ID）", text: $queue.settings.customBundleId)
