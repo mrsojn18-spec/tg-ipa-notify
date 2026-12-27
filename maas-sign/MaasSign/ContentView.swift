@@ -37,11 +37,8 @@ struct ContentView: View {
     @AppStorage("default-tab") private var tab = 0
     @AppStorage("accent") private var accent = "red"
     @AppStorage("tab-order") private var tabOrder = "0,1,2,3,4"
-    @State private var appSegment = 0
     @State private var sourceSegment = 0
     @State private var importMessage = ""
-    @State private var searchCollapsed = true
-    @FocusState private var searchFocused: Bool
 
     init() {
         GlassChrome.applyNavigationBar()
@@ -94,7 +91,6 @@ struct ContentView: View {
             Button("好") { importMessage = "" }
         } message: { Text(importMessage) }
         .onChange(of: tab) { _, _ in
-            searchFocused = false
             // 切 Tab 时让文件类页面重新扫目录：下载/导入可能发生在别的页。
             NotificationCenter.default.post(name: .filesChanged, object: nil)
         }
@@ -147,6 +143,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 30)
                 }
+
                 ForEach(filtered) { app in
                     NavigationLink {
                         if sourceSegment == 0 {
@@ -169,18 +166,19 @@ struct ContentView: View {
                                     .lineLimit(2)
                                 Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+").textMeta()
                             }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption).foregroundStyle(.tertiary)
+                            Spacer(minLength: 0)
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                        .background(Color(.secondarySystemGroupedBackground),
+                                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.05), lineWidth: 1)
+                        }
+                        .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
                         .contentShape(Rectangle())
                     }
-                    .simultaneousGesture(TapGesture().onEnded {
-                        searchFocused = false
-                    })
                     .buttonStyle(.plain)
                 }
             }
@@ -188,42 +186,22 @@ struct ContentView: View {
             .padding(.bottom, 12)
         }
         .scrollDismissesKeyboard(.immediately)
-        .simultaneousGesture(TapGesture().onEnded {
-            searchFocused = false
-        })
-        .onDisappear { searchFocused = false }
         .refreshable { await store.load() }
-        .safeAreaInset(edge: .top, spacing: 0) { sourceHeader }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, prompt: "搜索 App")
+        // 分段控件放进导航栏（同系统「照片」的切换），页面顶部只剩导航栏这一层玻璃。
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        searchCollapsed = false
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                        searchFocused = true
-                    }
-                } label: {
-                    // 查询还在生效时用实心图标提示，收起的只是输入框本身。
-                    Image(systemName: query.isEmpty ? "magnifyingglass"
-                                                    : "magnifyingglass.circle.fill")
+            ToolbarItem(placement: .principal) {
+                Picker("", selection: $sourceSegment) {
+                    Text("开源源").tag(0)
+                    Text("Telegram").tag(1)
                 }
+                .pickerStyle(.segmented)
+                .frame(width: 200)
             }
         }
         .task { if store.apps.isEmpty { await store.load() } }
-        .onChange(of: sourceSegment) { _, _ in
-            searchFocused = false
-        }
-        .onChange(of: searchFocused) { _, focused in
-            if focused {
-                withAnimation(.easeInOut(duration: 0.2)) { searchCollapsed = false }
-            } else {
-                collapseSearch()
-            }
-        }
         .overlay {
             if store.loading && store.apps.isEmpty {
                 ProgressView("加载源…")
@@ -231,59 +209,6 @@ struct ContentView: View {
                 ContentUnavailableView("加载失败", systemImage: "wifi.slash",
                                        description: Text(error))
             }
-        }
-    }
-
-    /// 分段 + 搜索框：浮在列表上的玻璃头，列表从它和标题下面滚过。
-    private var sourceHeader: some View {
-        VStack(spacing: 0) {
-            Picker("", selection: $sourceSegment) {
-                Text("开源源").tag(0)
-                Text("Telegram").tag(1)
-            }
-            .pickerStyle(.segmented)
-            .padding(.bottom, 8)
-            // 搜索框常驻挂载：只改高度与透明度，绝不销毁 TextField，
-            // 否则聚焦时一旦被移除，焦点丢失、键盘闪退。
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-                TextField("搜索 App", text: $query)
-                    .focused($searchFocused)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .submitLabel(.search)
-                    .onSubmit { searchFocused = false }
-                if !query.isEmpty {
-                    Button {
-                        query = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(10)
-            .background(Color(.secondarySystemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .frame(height: searchCollapsed ? 0 : nil, alignment: .top)
-            .opacity(searchCollapsed ? 0 : 1)
-            .clipped()
-            .allowsHitTesting(!searchCollapsed)
-            .animation(.easeInOut(duration: 0.2), value: searchCollapsed)
-        }
-        .glassTopBar()
-    }
-
-    /// 只要不是打字（滚列表、点空白、点卡片、切分段、切 Tab、键盘收起）
-    /// 都会失去焦点，统一在这里把搜索框收回导航栏，并清掉输入内容，
-    /// 下次展开要重新输入。
-    private func collapseSearch() {
-        guard !searchCollapsed else { return }
-        query = ""
-        withAnimation(.easeInOut(duration: 0.2)) {
-            searchCollapsed = true
         }
     }
 }
@@ -376,8 +301,8 @@ struct AppDetailView: View {
     /// 下载源里的 IPA、落地到 Downloads、解包成项目，然后直接进项目详情。
     private func openProject() async {
         busy = true
-        percent = -1
-        status = "准备下载…"
+        percent = 0
+        status = "正在下载 0 B"
         defer { busy = false }
         guard let url = app.downloadURL else {
             status = "这个应用没有可用的下载链接"

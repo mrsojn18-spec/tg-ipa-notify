@@ -379,6 +379,62 @@ private struct BatchSourcePicker: View {
             .compactMap { Int($0) }
     }
 
+    private func rowContent(_ app: SourceApp) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                if app.downloadURL != nil {
+                    if selection.contains(app.id) {
+                        selection.remove(app.id)
+                    } else {
+                        selection.insert(app.id)
+                    }
+                }
+            } label: {
+                Image(systemName: selection.contains(app.id) ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(selection.contains(app.id) ? .blue : .secondary)
+            }
+            .buttonStyle(.plain)
+            .disabled(app.downloadURL == nil)
+
+            AsyncImage(url: app.iconURL) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                Color.gray.opacity(0.3)
+            }
+            .frame(width: 38, height: 38)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(app.name).textPrimary(.subheadline)
+                Text(app.version).textMeta()
+            }
+
+            Spacer()
+
+            if let existing = existingTasks
+                .filter({ $0.name == app.name })
+                .max(by: { compareVersions(versionNumber($0.version), versionNumber($1.version)) == .orderedAscending }) {
+                Text("队列已有 \(existing.version)")
+                    .textSecondary(.caption)
+            } else if app.downloadURL == nil {
+                Text("无直链")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if app.downloadURL != nil {
+                if selection.contains(app.id) {
+                    selection.remove(app.id)
+                } else {
+                    selection.insert(app.id)
+                }
+            }
+        }
+    }
+
     private func compareVersions(_ lhs: [Int], _ rhs: [Int]) -> ComparisonResult {
         let count = max(lhs.count, rhs.count)
         for index in 0..<count {
@@ -390,79 +446,23 @@ private struct BatchSourcePicker: View {
         return .orderedSame
     }
 
-    /// 分段 + 只显示比队列新的版本：玻璃头，浮在列表上。
-    private var batchHeader: some View {
-        VStack(spacing: 8) {
-            Picker("", selection: $sourceSegment) {
-                Text("开源源").tag(0)
-                Text("Telegram").tag(1)
-            }
-            .pickerStyle(.segmented)
-            Toggle("只显示比队列新的版本", isOn: $onlyNewVersions)
-                .font(.caption)
-        }
-        .glassTopBar()
-    }
-
     var body: some View {
         NavigationStack {
-            List(filtered) { app in
-                HStack(spacing: 12) {
-                    Button {
-                        if app.downloadURL != nil {
-                            if selection.contains(app.id) {
-                                selection.remove(app.id)
-                            } else {
-                                selection.insert(app.id)
-                            }
-                        }
-                    } label: {
-                        Image(systemName: selection.contains(app.id) ? "checkmark.circle.fill" : "circle")
-                            .font(.title3)
-                            .foregroundStyle(selection.contains(app.id) ? .blue : .secondary)
+            List {
+                Section {
+                    Picker("", selection: $sourceSegment) {
+                        Text("开源源").tag(0)
+                        Text("Telegram").tag(1)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(app.downloadURL == nil)
-
-                    AsyncImage(url: app.iconURL) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        Color.gray.opacity(0.3)
-                    }
-                    .frame(width: 38, height: 38)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(app.name).textPrimary(.subheadline)
-                        Text(app.version).textMeta()
-                    }
-
-                    Spacer()
-
-                    if let existing = existingTasks
-                        .filter({ $0.name == app.name })
-                        .max(by: { compareVersions(versionNumber($0.version), versionNumber($1.version)) == .orderedAscending }) {
-                        Text("队列已有 \(existing.version)")
-                            .textSecondary(.caption)
-                    } else if app.downloadURL == nil {
-                        Text("无直链")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
+                    .pickerStyle(.segmented)
+                    Toggle("只显示比队列新的版本", isOn: $onlyNewVersions)
+                        .font(.subheadline)
                 }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    if app.downloadURL != nil {
-                        if selection.contains(app.id) {
-                            selection.remove(app.id)
-                        } else {
-                            selection.insert(app.id)
-                        }
-                    }
+
+                ForEach(filtered) { app in
+                    rowContent(app)
                 }
             }
-            // 分段与开关和「应用源」一样做成玻璃头，列表从它和标题下面滚过。
-            .safeAreaInset(edge: .top, spacing: 0) { batchHeader }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("选择应用")
             .searchable(text: $query, prompt: "搜索名称")

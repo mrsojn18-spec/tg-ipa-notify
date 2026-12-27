@@ -148,10 +148,12 @@ struct DialogSectionTitle: View {
 struct DialogField: View {
     let placeholder: String
     @Binding var text: String
+    var keyboardType: UIKeyboardType = .default
 
     var body: some View {
         TextField(placeholder, text: $text)
             .font(.subheadline)
+            .keyboardType(keyboardType)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .textFieldStyle(.plain)

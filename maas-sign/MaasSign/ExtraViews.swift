@@ -937,7 +937,6 @@ struct SignedIconView: View {
 struct FilesView: View {
     @ObservedObject var cert: CertStore
     @AppStorage("accent") private var accent = "red"
-    @FocusState private var searchFocused: Bool
     @State private var query = ""
     @State private var importing = false
     @State private var message = ""
@@ -1008,14 +1007,11 @@ struct FilesView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                searchBar
-                    .glassTopBar()
-            }
             .background(Color(.systemGroupedBackground))
             .keyboardDismissOnScroll()
             .keyboardDoneBar()
             .navigationTitle("文件")
+            .searchable(text: $query, prompt: "搜索文件")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 // 三点菜单放在导航栏右侧，和其他页面的按钮同一个位置。
@@ -1042,35 +1038,9 @@ struct FilesView: View {
             }
             .onAppear { reload() }
             .onChange(of: query) { _, _ in
-                if query.isEmpty { searchFocused = false }
                 search()
             }
         }
-    }
-
-    private var searchBar: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField("搜索文件", text: $query)
-                .focused($searchFocused)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .submitLabel(.search)
-                .onSubmit { searchFocused = false }
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(10)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private func folderLabel(_ folder: FolderRow) -> some View {
@@ -1659,19 +1629,21 @@ struct AppsTabView: View {
                     UnsignedAppsView(cert: cert)
                 }
             }
-            // 分段控件浮在列表上，列表从它和标题下面滚过。
-            .safeAreaInset(edge: .top, spacing: 0) {
-                Picker("", selection: $segment) {
-                    Text("未签名").tag(0)
-                    Text("已签名").tag(1)
-                    Text("批量").tag(2)
-                }
-                .pickerStyle(.segmented)
-                .glassTopBar()
-            }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("应用")
             .navigationBarTitleDisplayMode(.inline)
+            // 分段控件按系统规范放进导航栏（同「照片」的图库/相簿），
+            // 不再自建一条压在内容上的玻璃带。
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Picker("", selection: $segment) {
+                        Text("未签名").tag(0)
+                        Text("已签名").tag(1)
+                        Text("批量").tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 236)
+                }
+            }
         }
     }
 }
@@ -1798,33 +1770,35 @@ struct DownloadsView: View {
     @State private var percent = -1
     @State private var message = ""
     @State private var files: [URL] = []
+    @State private var showLinkDialog = false
     @State private var downloader = IPAFileDownloader()
 
     var body: some View {
         NavigationStack {
             List {
                 Section("通过链接下载") {
-                    TextField("粘贴 IPA 下载链接", text: $urlText)
-                        .autocapitalization(.none)
-                        .keyboardType(.URL)
                     Button {
-                        download()
+                        showLinkDialog = true
                     } label: {
-                        HStack {
-                            Spacer()
-                            Text(downloading ? downloadLabel : "开始下载").bold()
-                            Spacer()
-                        }
+                        Label("添加下载链接", systemImage: "link")
                     }
-                    .disabled(downloading || urlText.isEmpty)
+                    .disabled(downloading)
+
                     if downloading {
-                        Button(role: .destructive) {
-                            downloader.cancel()
-                        } label: {
-                            HStack {
+                        VStack(spacing: 10) {
+                            HStack(spacing: 8) {
+                                ProgressView()
+                                Text(downloadLabel).font(.subheadline)
                                 Spacer()
-                                Text("取消下载")
-                                Spacer()
+                            }
+                            Button(role: .destructive) {
+                                downloader.cancel()
+                            } label: {
+                                HStack {
+                                    Spacer()
+                                    Text("取消下载")
+                                    Spacer()
+                                }
                             }
                         }
                     }
@@ -1869,6 +1843,21 @@ struct DownloadsView: View {
             .onReceive(NotificationCenter.default.publisher(for: .filesChanged)) { _ in
                 reload()
             }
+            .centeredDialog(isPresented: $showLinkDialog) {
+                DialogPanel(
+                    title: "通过链接下载",
+                    subtitle: "粘贴 IPA 直链或分享短链",
+                    confirmTitle: "开始下载",
+                    confirmDisabled: urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    onCancel: { showLinkDialog = false },
+                    onConfirm: {
+                        showLinkDialog = false
+                        download()
+                    }
+                ) {
+                    DialogField(placeholder: "IPA 下载链接", text: $urlText, keyboardType: .URL)
+                }
+            }
         }
     }
     private func metaText(_ url: URL) -> String {
@@ -1894,6 +1883,16 @@ struct DownloadsView: View {
     }
 
     /// 「12.4 MB / 28.9 MB · 3.2 MB/s」
+    /// 短链（如 .../s/UX4JmGjZLe）没有扩展名，落盘时补成 .ipa，
+    /// 否则未签名/文件/批量按扩展名过滤时看不到这个文件。
+    private func localName(for url: URL) -> String {
+        var name = url.lastPathComponent
+        if name.isEmpty || name == "/" { name = "download" }
+        let ext = URL(fileURLWithPath: name).pathExtension.lowercased()
+        if !["ipa", "tipa"].contains(ext) { name += ".ipa" }
+        return name
+    }
+
     private func downloadLine(received: Int64, total: Int64, speed: Double) -> String {
         var line = ByteCountFormatter.string(fromByteCount: received, countStyle: .file)
         if total > 0 {
@@ -1911,12 +1910,12 @@ struct DownloadsView: View {
             message = "链接不对"
             return
         }
-        let guess = url.lastPathComponent.isEmpty ? "download.ipa" : url.lastPathComponent
+        let guess = localName(for: url)
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(guess)
         let dest = FileStore.downloads.appendingPathComponent(guess)
         downloading = true
-        percent = -1
-        message = "准备下载…"
+        percent = 0
+        message = "正在下载 0 B"
         Task {
             do {
                 _ = try await downloader.download(from: url, to: tmp) { received, total, speed in
