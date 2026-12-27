@@ -1,5 +1,29 @@
 [
   {
+    "name": "Madeira",
+    "subtitle": "Windows PC games on your iPhone",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
+    "version": "0.3.23",
+    "date": "2026-12-27T03:29:03Z",
+    "size": "425.8 MB",
+    "min_os": "17.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/willfaust/Madeira/releases/download/v0.3.23/Madeira-0.3.23.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/willfaust/Madeira",
+        ""
+      ]
+    ],
+    "search": "madeira"
+  },
+  {
     "name": "OpenParsec",
     "subtitle": "Open Parsec client for iOS/iPadOS",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/OpenParsec/icon.webp",
@@ -22,30 +46,6 @@
       ]
     ],
     "search": "openparsec"
-  },
-  {
-    "name": "Madeira",
-    "subtitle": "Windows PC games on your iPhone",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
-    "version": "0.3.19",
-    "date": "2026-12-26T22:30:52Z",
-    "size": "417.5 MB",
-    "min_os": "17.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/willfaust/Madeira/releases/download/v0.3.19/Madeira-0.3.19.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/willfaust/Madeira",
-        ""
-      ]
-    ],
-    "search": "madeira"
   },
   {
     "name": "Antunes",
