@@ -316,6 +316,7 @@ final class BatchQueue: ObservableObject {
     func removePlugin(_ name: String) {
         if let item = PluginManager.shared.plugins.first(where: { $0.fileName == name }) {
             PluginManager.shared.remove(item)
+        }
         TaskDiagnostics.shared.record(
             taskID: "batch",
             taskName: "批量设置",
