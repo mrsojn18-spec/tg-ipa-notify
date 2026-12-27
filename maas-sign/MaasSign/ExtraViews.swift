@@ -88,6 +88,59 @@ struct ProjectDetailView: View {
     }
 
     var body: some View {
+        pageState
+            .sheet(isPresented: $addingPlugin) {
+                DocumentPicker { urls in
+                    for url in urls where url.pathExtension.lowercased() == "dylib" {
+                        let scoped = url.startAccessingSecurityScopedResource()
+                        let dest = ProjectStore.pluginsDir(meta.id)
+                            .appendingPathComponent(url.lastPathComponent)
+                        try? FileManager.default.removeItem(at: dest)
+                        try? FileManager.default.copyItem(at: url, to: dest)
+                        if scoped { url.stopAccessingSecurityScopedResource() }
+                        if !meta.plugins.contains(url.lastPathComponent) {
+                            var updated = meta
+                            updated.plugins.append(url.lastPathComponent)
+                            metaStore.meta = updated
+                        }
+                    }
+                    save()
+                    TaskDiagnostics.shared.record(
+                        taskID: meta.id,
+                        taskName: meta.name,
+                        stage: "导入项目插件",
+                        message: urls.map(\.lastPathComponent).joined(separator: ", ")
+                    )
+                }
+            }
+            .sheet(isPresented: $showDeps) {
+                NavigationStack {
+                    List(deps, id: \.self) { Text($0).font(.caption).lineLimit(2) }
+                        .navigationTitle("主程序依赖")
+                        .navigationBarTitleDisplayMode(.inline)
+                }
+            }
+            .sheet(isPresented: $signLogShow) { SignLogView() }
+            .sheet(item: $editingField) { field in editSheet(field) }
+            .sheet(isPresented: $showSort) { sortSheet }
+            .sheet(isPresented: $showInstall) {
+                if let url = installer.installURL {
+                    SafariView(url: url).ignoresSafeArea()
+                }
+            }
+            .onChange(of: installer.payloadStarted) { started in
+                if started { showInstall = false }
+            }
+            .onChange(of: installer.needsSafari) { needed in
+                if needed { showInstall = true }
+            }
+            .onChange(of: installer.installStatus) { text in
+                if !text.isEmpty { status = text }
+            }
+    
+    }
+
+    private var pageContent: some View {
         ScrollView {
             VStack(spacing: 14) {
                 headerCard
@@ -110,95 +163,55 @@ struct ProjectDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("项目详情")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { detailToolbar }
-        .confirmationDialog("删除这个工作区？", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("删除", role: .destructive) {
-                ProjectStore.delete(metaStore.meta)
-                dismiss()
-            }
-            Button("取消", role: .cancel) {}
-        } message: {
-            Text("会删除解包目录、项目插件与项目元数据，不影响已签名 IPA。")
-        }
-        .confirmationDialog("删除插件？", isPresented: $confirmDeletePlugins, titleVisibility: .visible) {
-            Button(selectedPlugins.isEmpty ? "删除全部插件" : "删除选中的 \(selectedPlugins.count) 个",
-                   role: .destructive) {
-                deleteSelectedPlugins()
-            }
-            Button("取消", role: .cancel) {}
-        } message: {
-            Text("只删除项目里的插件文件，不影响主程序。")
-        }
-        .safeAreaInset(edge: .bottom) { actionBar }
-        .onChange(of: meta.name) { _, _ in save() }
-        .onChange(of: meta.bundleId) { _, _ in save() }
-        .onChange(of: meta.version) { _, _ in save() }
-        .onChange(of: meta.outputName) { _, _ in save() }
-        .onChange(of: meta.outputFormat) { _, _ in save() }
-        .onChange(of: meta.fastCompression) { _, _ in save() }
-        .onChange(of: meta.certSlotId) { _, _ in save() }
-        .onChange(of: meta.plugins) { _, _ in save() }
-        .onChange(of: meta.useGlobalPlugins) { _, enabled in
-            save()
-            TaskDiagnostics.shared.record(
-                taskID: meta.id,
-                taskName: meta.name,
-                stage: enabled ? "启用全局插件" : "启用项目插件",
-                message: enabled
-                    ? "签名将使用全局启用列表，项目内 \(meta.plugins.count) 个插件保留但不注入"
-                    : "签名将使用项目内 \(meta.plugins.count) 个插件"
-            )
-        }
-        .onChange(of: meta.injectIntoExtensions) { _, _ in save() }
-        .onChange(of: meta.removeExtensions) { _, _ in save() }
-        .sheet(isPresented: $addingPlugin) {
-            DocumentPicker { urls in
-                for url in urls where url.pathExtension.lowercased() == "dylib" {
-                    let scoped = url.startAccessingSecurityScopedResource()
-                    let dest = ProjectStore.pluginsDir(meta.id)
-                        .appendingPathComponent(url.lastPathComponent)
-                    try? FileManager.default.removeItem(at: dest)
-                    try? FileManager.default.copyItem(at: url, to: dest)
-                    if scoped { url.stopAccessingSecurityScopedResource() }
-                    if !meta.plugins.contains(url.lastPathComponent) {
-                        var updated = meta
-                        updated.plugins.append(url.lastPathComponent)
-                        metaStore.meta = updated
-                    }
+    }
+
+    /// 导航栏、弹窗与状态监听。
+    private var pageState: some View {
+        pageContent
+            .toolbar { detailToolbar }
+            .confirmationDialog("删除这个工作区？", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("删除", role: .destructive) {
+                    ProjectStore.delete(metaStore.meta)
+                    dismiss()
                 }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("会删除解包目录、项目插件与项目元数据，不影响已签名 IPA。")
+            }
+            .confirmationDialog("删除插件？", isPresented: $confirmDeletePlugins, titleVisibility: .visible) {
+                Button(deletePluginTitle, role: .destructive) {
+                    deleteSelectedPlugins()
+                }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("只删除项目里的插件文件，不影响主程序。")
+            }
+            .safeAreaInset(edge: .bottom) { actionBar }
+            .onChange(of: meta.name) { _, _ in save() }
+            .onChange(of: meta.bundleId) { _, _ in save() }
+            .onChange(of: meta.version) { _, _ in save() }
+            .onChange(of: meta.outputName) { _, _ in save() }
+            .onChange(of: meta.outputFormat) { _, _ in save() }
+            .onChange(of: meta.fastCompression) { _, _ in save() }
+            .onChange(of: meta.certSlotId) { _, _ in save() }
+            .onChange(of: meta.plugins) { _, _ in save() }
+            .onChange(of: meta.useGlobalPlugins) { _, enabled in
                 save()
                 TaskDiagnostics.shared.record(
                     taskID: meta.id,
                     taskName: meta.name,
-                    stage: "导入项目插件",
-                    message: urls.map(\.lastPathComponent).joined(separator: ", ")
+                    stage: enabled ? "启用全局插件" : "启用项目插件",
+                    message: enabled
+                        ? "签名将使用全局启用列表，项目内 \(meta.plugins.count) 个插件保留但不注入"
+                        : "签名将使用项目内 \(meta.plugins.count) 个插件"
                 )
             }
-        }
-        .sheet(isPresented: $showDeps) {
-            NavigationStack {
-                List(deps, id: \.self) { Text($0).font(.caption).lineLimit(2) }
-                    .navigationTitle("主程序依赖")
-                    .navigationBarTitleDisplayMode(.inline)
-            }
-        }
-        .sheet(isPresented: $signLogShow) { SignLogView() }
-        .sheet(item: $editingField) { field in editSheet(field) }
-        .sheet(isPresented: $showSort) { sortSheet }
-        .sheet(isPresented: $showInstall) {
-            if let url = installer.installURL {
-                SafariView(url: url).ignoresSafeArea()
-            }
-        }
-        .onChange(of: installer.payloadStarted) { started in
-            if started { showInstall = false }
-        }
-        .onChange(of: installer.needsSafari) { needed in
-            if needed { showInstall = true }
-        }
-        .onChange(of: installer.installStatus) { text in
-            if !text.isEmpty { status = text }
-        }
+            .onChange(of: meta.injectIntoExtensions) { _, _ in save() }
+            .onChange(of: meta.removeExtensions) { _, _ in save() }
+    }
+
+    private var deletePluginTitle: String {
+        selectedPlugins.isEmpty ? "删除全部插件" : "删除选中的 \(selectedPlugins.count) 个"
     }
 
     // MARK: - 卡片
