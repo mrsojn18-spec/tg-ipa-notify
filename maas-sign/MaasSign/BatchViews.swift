@@ -1,0 +1,476 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct BatchView: View {
+    @ObservedObject var queue = BatchQueue.shared
+    @ObservedObject var sourceStore = SourceStore.shared
+    @State private var showSourcePicker = false
+    @State private var showFilePicker = false
+    @State private var showPluginPicker = false
+    @State private var selectedSourceApps: Set<String> = []
+    @State private var showClearConfirm = false
+    @State private var showStopConfirm = false
+
+    var body: some View {
+        List {
+            queueHeader
+            if queue.tasks.isEmpty {
+                emptyState
+            } else {
+                ForEach(queue.tasks) { task in
+                    BatchTaskRow(task: task)
+                        .contextMenu {
+                            if task.status.canRetry {
+                                Button("重试") { queue.retry(task) }
+                            }
+                            if task.status.isActive {
+                                Button("取消任务", role: .destructive) { queue.cancel(task) }
+                            }
+                            if !task.status.isActive {
+                                Button("删除记录", role: .destructive) { queue.remove(task) }
+                            }
+                        }
+                }
+            }
+        }
+        .navigationTitle("批量任务")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("从应用源添加") { showSourcePicker = true }
+                    Button("从本地文件添加") { showFilePicker = true }
+                    Button("批量设置") { queue.showSettings = true }
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                }
+            }
+        }
+        .sheet(isPresented: $showSourcePicker) {
+            BatchSourcePicker(
+                sourceStore: sourceStore,
+                selection: $selectedSourceApps
+            ) { apps in
+                queue.addSourceApps(apps)
+                selectedSourceApps.removeAll()
+            }
+        }
+        .sheet(isPresented: $showFilePicker) {
+            DocumentPicker(types: [.item]) { urls in
+                queue.addLocalFiles(urls)
+            }
+        }
+        .sheet(isPresented: $queue.showSettings) {
+            BatchSettingsView(showPluginPicker: $showPluginPicker)
+        }
+        .sheet(isPresented: $showPluginPicker) {
+            DocumentPicker(types: [.item]) { urls in
+                queue.importPlugins(urls)
+            }
+        }
+        .alert("清空已结束任务？", isPresented: $showClearConfirm) {
+            Button("取消", role: .cancel) {}
+            Button("清空", role: .destructive) { queue.clearFinished() }
+        } message: {
+            Text("只会删除已完成、失败或取消的记录，不会删除已签名文件。")
+        }
+        .alert("停止整个队列？", isPresented: $showStopConfirm) {
+            Button("继续运行", role: .cancel) {}
+            Button("停止", role: .destructive) { queue.stopQueue() }
+        } message: {
+            Text("正在执行的任务会被标记为已取消，已完成的文件不会删除。")
+        }
+        .sheet(isPresented: $queue.showInstallSheet) {
+            NavigationStack {
+                VStack(spacing: 16) {
+                    Image(systemName: "iphone.radiowaves.left.and.right")
+                        .font(.system(size: 44))
+                        .foregroundStyle(.blue)
+                    Text("安装状态")
+                        .font(.headline)
+                    Text(queue.installMessage)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    if queue.installNeedsSafari, let url = queue.installURL {
+                        Link("在 Safari 中打开安装页", destination: url)
+                            .buttonStyle(.bordered)
+                    }
+                    Spacer()
+                    Button("关闭") {
+                        queue.showInstallSheet = false
+                    }
+                        .buttonStyle(.borderedProminent)
+                }
+                .padding()
+            }
+        }
+    }
+
+    private var queueHeader: some View {
+        Section {
+            HStack(spacing: 12) {
+                StatPill(title: "等待", value: queue.queuedCount, color: .orange)
+                StatPill(title: "进行", value: queue.activeCount, color: .blue)
+                StatPill(title: "成功", value: queue.succeededCount, color: .green)
+                StatPill(title: "失败", value: queue.failedCount, color: .red)
+            }
+            .padding(.vertical, 4)
+
+            HStack {
+                Button(queue.isPaused ? "继续队列" : (queue.isRunning ? "暂停队列" : "开始队列")) {
+                    if queue.isPaused {
+                        queue.resume()
+                    } else if queue.isRunning {
+                        queue.pause()
+                    } else {
+                        queue.startIfNeeded()
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!queue.canStart && !queue.isRunning)
+
+                Button("重试失败") { queue.retryFailed() }
+                    .buttonStyle(.bordered)
+                    .disabled(queue.failedCount == 0)
+
+                Spacer()
+
+                if queue.isRunning || queue.isPaused {
+                    Button("停止") { showStopConfirm = true }
+                        .buttonStyle(.bordered)
+                        .foregroundStyle(.red)
+                }
+
+                Button("清空") { showClearConfirm = true }
+                    .buttonStyle(.bordered)
+                    .disabled(queue.tasks.allSatisfy(\.status.isActive))
+            }
+        }
+    }
+
+    private var emptyState: some View {
+        Section {
+            VStack(spacing: 12) {
+                Image(systemName: "tray.full")
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
+                Text("还没有批量任务")
+                    .font(.headline)
+                Text("从应用源选择多个应用，或导入多个 IPA。任务会按顺序下载、签名，并保留每个文件的独立结果。")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("选择应用源") { showSourcePicker = true }
+                    .buttonStyle(.borderedProminent)
+                Button("导入本地 IPA") { showFilePicker = true }
+                    .buttonStyle(.bordered)
+            }
+            .padding(.vertical, 28)
+        }
+    }
+}
+
+private struct StatPill: View {
+    let title: String
+    let value: Int
+    let color: Color
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text("\(value)")
+                .font(.headline)
+                .foregroundStyle(color)
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+private struct BatchTaskRow: View {
+    @ObservedObject var queue = BatchQueue.shared
+    let task: BatchTask
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                AppIconView(url: task.iconURL, size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(task.name)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    Text(task.version.isEmpty ? "未填写版本" : "v\(task.version)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                StatusBadge(status: task.status)
+            }
+
+            if task.status.isActive || task.status == .succeeded {
+                ProgressView(value: task.progress)
+                    .tint(task.status == .succeeded ? .green : .blue)
+            }
+
+            Text(task.stageText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            if let error = task.error, !error.isEmpty {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .textSelection(.enabled)
+            }
+
+            HStack {
+                if task.status.canRetry {
+                    Button("重试") { queue.retry(task) }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                }
+                if task.status.isActive {
+                    Button(task.cancelRequested ? "取消中" : "取消") { queue.cancel(task) }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .disabled(task.cancelRequested)
+                }
+                if task.status == .succeeded, task.signedFileURL != nil {
+                    Button("安装") { queue.install(task) }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                    Button("导出") { exportTask(task) }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                }
+                Spacer()
+                if !task.status.isActive {
+                    Button("删除") { queue.remove(task) }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .foregroundStyle(.red)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func exportTask(_ task: BatchTask) {
+        guard let url = task.signedFileURL else { return }
+        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let root = scene.windows.first?.rootViewController {
+            controller.popoverPresentationController?.sourceView = root.view
+            root.present(controller, animated: true)
+        }
+    }
+}
+
+private struct StatusBadge: View {
+    let status: BatchTaskStatus
+
+    var body: some View {
+        Text(status.title)
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(color.opacity(0.12), in: Capsule())
+            .foregroundStyle(color)
+    }
+
+    private var color: Color {
+        switch status {
+        case .queued: return .orange
+        case .downloading, .signing, .packing, .installing: return .blue
+        case .succeeded: return .green
+        case .failed: return .red
+        case .cancelled: return .gray
+        }
+    }
+}
+
+private struct BatchSourcePicker: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var sourceStore: SourceStore
+    @Binding var selection: Set<String>
+    let onAdd: ([SourceApp]) -> Void
+    @State private var query = ""
+    @State private var sourceSegment = 0
+
+    var filtered: [SourceApp] {
+        let apps = sourceSegment == 0 ? sourceStore.apps : sourceStore.tgApps
+        guard !query.isEmpty else { return apps }
+        return apps.filter {
+            $0.name.localizedCaseInsensitiveContains(query) ||
+            $0.subtitle.localizedCaseInsensitiveContains(query)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Picker("", selection: $sourceSegment) {
+                    Text("开源源").tag(0)
+                    Text("Telegram").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+
+                List(filtered) { app in
+                    HStack(spacing: 12) {
+                        Button {
+                            if app.downloadURL != nil {
+                                if selection.contains(app.id) {
+                                    selection.remove(app.id)
+                                } else {
+                                    selection.insert(app.id)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: selection.contains(app.id) ? "checkmark.circle.fill" : "circle")
+                                .font(.title3)
+                                .foregroundStyle(selection.contains(app.id) ? .blue : .secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(app.downloadURL == nil)
+
+                        AsyncImage(url: app.iconURL) { image in
+                            image.resizable().scaledToFill()
+                        } placeholder: {
+                            Color.gray.opacity(0.3)
+                        }
+                        .frame(width: 38, height: 38)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(app.name).font(.subheadline)
+                            Text(app.version).font(.caption).foregroundStyle(.secondary)
+                        }
+
+                        Spacer()
+
+                        if app.downloadURL == nil {
+                            Text("无直链")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        if app.downloadURL != nil {
+                            if selection.contains(app.id) {
+                                selection.remove(app.id)
+                            } else {
+                                selection.insert(app.id)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("选择应用")
+            .searchable(text: $query, prompt: "搜索名称")
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Text("已选 \(selection.count) 个")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("清空选择") { selection.removeAll() }
+                        .disabled(selection.isEmpty)
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 10)
+                .background(.bar)
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("加入队列(\(selection.count))") {
+                        let selected = (sourceSegment == 0 ? sourceStore.apps : sourceStore.tgApps)
+                            .filter { selection.contains($0.id) }
+                        onAdd(selected)
+                        dismiss()
+                    }
+                    .disabled(selection.isEmpty)
+                }
+            }
+            .task {
+                if sourceStore.apps.isEmpty {
+                    await sourceStore.load()
+                }
+            }
+        }
+    }
+}
+
+struct BatchSettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var queue = BatchQueue.shared
+    @ObservedObject var certStore = CertStore.shared
+    @Binding var showPluginPicker: Bool
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("签名证书") {
+                    Picker("证书", selection: $queue.settings.certSlotId) {
+                        Text("未选择").tag("")
+                        ForEach(certStore.slots) { slot in
+                            Text(slot.name).tag(slot.id)
+                        }
+                    }
+                }
+
+                Section("统一修改") {
+                    TextField("应用名称（留空保留原名称）", text: $queue.settings.customName)
+                    TextField("Bundle ID（留空保留原 ID）", text: $queue.settings.customBundleId)
+                    TextField("版本号（留空保留原版本）", text: $queue.settings.customVersion)
+                    Toggle("移除扩展", isOn: $queue.settings.removeExtensions)
+                    Toggle("同时注入扩展", isOn: $queue.settings.injectIntoExtensions)
+                }
+
+                Section("注入插件") {
+                    ForEach(queue.settings.injectionFileNames, id: \.self) { name in
+                        HStack {
+                            Image(systemName: "puzzlepiece.extension")
+                            Text(name).font(.subheadline)
+                            Spacer()
+                            Button(role: .destructive) {
+                                queue.removePlugin(name)
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                        }
+                    }
+                    Button("添加 dylib") { showPluginPicker = true }
+                }
+
+                Section("输出与安装") {
+                    Picker("输出格式", selection: $queue.settings.outputFormat) {
+                        Text("IPA").tag("ipa")
+                        Text("TIPA").tag("tipa")
+                    }
+                    Toggle("快速压缩", isOn: $queue.settings.fastCompression)
+                    Toggle("签名完成后自动安装", isOn: $queue.settings.autoInstall)
+                    Text("批量安装会逐个唤起系统安装，避免同时打开多个安装服务。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("批量设置")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { dismiss() }
+                }
+            }
+        }
+    }
+}

@@ -926,6 +926,7 @@ struct AppsTabView: View {
                     Text("未签名").tag(0)
                     Text("工作区").tag(1)
                     Text("已签名").tag(2)
+                    Text("批量").tag(3)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
@@ -935,6 +936,8 @@ struct AppsTabView: View {
                     ProjectsView(cert: cert)
                 case 2:
                     SignedAppsView()
+                case 3:
+                    BatchView()
                 default:
                     UnsignedAppsView(cert: cert, tab: $tab, segment: $segment)
                 }
