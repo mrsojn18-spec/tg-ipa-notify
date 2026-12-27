@@ -173,10 +173,14 @@ final class CrashDiagnostics: ObservableObject {
         Self.installSignalHandler(SIGTRAP, name: "SIGTRAP")
     }
 
+    private static var signalNames: [Int32: String] = [:]
+
     private static func installSignalHandler(_ signal: Int32, name: String) {
+        signalNames[signal] = name
         var action = sigaction()
         action.__sigaction_u.__sa_handler = { receivedSignal in
-            persistSignal(name)
+            let signalName = CrashDiagnostics.signalNames[receivedSignal] ?? "SIG\(receivedSignal)"
+            CrashDiagnostics.persistSignal(signalName)
             _ = Darwin.signal(receivedSignal, SIG_DFL)
             raise(receivedSignal)
         }
