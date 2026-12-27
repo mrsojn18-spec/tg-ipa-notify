@@ -12,8 +12,7 @@ struct PluginManagerView: View {
         List {
             Section {
                 Text("启用的插件会按当前顺序注入。依赖缺失或架构不匹配只做提示，不会自动停用；请确认目标 App 支持后再签名。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textSecondary(.caption)
                 Button {
                     showPicker = true
                 } label: {
@@ -94,7 +93,7 @@ struct PluginManagerView: View {
 
             if !message.isEmpty {
                 Section {
-                    Text(message).font(.caption).foregroundStyle(.secondary)
+                    Text(message).textSecondary(.caption)
                 }
             }
         }
@@ -179,8 +178,7 @@ private struct PluginRow: View {
                                 .foregroundStyle(.orange)
                         }
                     }
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .textSecondary(.caption)
                 }
             }
             .buttonStyle(.plain)
@@ -218,8 +216,7 @@ private struct PluginDetailView: View {
                 Section("依赖") {
                     if plugin.dependencies.isEmpty {
                         Text("未读取到额外动态库依赖。")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .textSecondary(.caption)
                     } else {
                         ForEach(plugin.dependencies, id: \.self) { dependency in
                             HStack {

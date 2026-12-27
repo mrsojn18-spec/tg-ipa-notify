@@ -42,3 +42,15 @@ enum GlassChrome {
         bar.compactScrollEdgeAppearance = appearance
     }
 }
+
+extension View {
+    /// 顶部玻璃条：浮在滚动内容上，内容从它下面穿过时被模糊。
+    /// 用它替代「VStack 里塞一个不滚的头部」——那种头部会透出窗口白底，变成一条白条。
+    func glassTopBar() -> some View {
+        self
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+            .background(.ultraThinMaterial)
+    }
+}

@@ -26,7 +26,7 @@ struct CertDetailView: View {
             entitlementSections
             devicesSection
             if !copied.isEmpty {
-                Text(copied).font(.caption).foregroundStyle(.secondary)
+                Text(copied).textSecondary(.caption)
             }
         }
         .navigationTitle("证书详情")
@@ -183,12 +183,12 @@ struct CertDetailView: View {
                 .foregroundStyle(present ? .green : .gray)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
-                Text(item.detail).font(.caption).foregroundStyle(.secondary)
+                Text(item.detail).textSecondary(.caption)
                 if present {
                     Text(valueText(entitlements[item.key]))
                         .font(.caption)
                 }
-                Text(item.key).font(.caption2).foregroundStyle(.secondary)
+                Text(item.key).textSecondary(.caption)
             }
         }
     }
@@ -541,12 +541,10 @@ struct SignedInfoView: View {
                                    value: displayTeam.isEmpty ? "—" : displayTeam)
                     if displayCertName.isEmpty {
                         Text("这条记录是旧版本签的，当时没保存证书信息，重新签名一次就会显示。")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .textSecondary(.caption)
                     } else if certName.isEmpty {
                         Text("这些信息来自签名记录（包内没有描述文件）")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .textSecondary(.caption)
                     }
                 }
                 Section("应用信息") {
@@ -567,7 +565,7 @@ struct SignedInfoView: View {
                     }
                 }
                 if !copied.isEmpty {
-                    Text(copied).font(.caption).foregroundStyle(.secondary)
+                    Text(copied).textSecondary(.caption)
                 }
             }
             .navigationTitle("签名信息")

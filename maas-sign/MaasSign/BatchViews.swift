@@ -12,6 +12,7 @@ struct BatchView: View {
     @State private var showClearConfirm = false
     @State private var showStopConfirm = false
 
+
     var body: some View {
         List {
             queueHeader
@@ -73,12 +74,12 @@ struct BatchView: View {
                 queue.addLocalFiles(urls)
             }
         }
-        .sheet(isPresented: $queue.showSettings) {
-            BatchSettingsView(showPluginPicker: $showPluginPicker)
+        .centeredDialog(isPresented: $queue.showSettings) {
+            BatchSettingsDialog(showPluginPicker: $showPluginPicker)
         }
-        .sheet(isPresented: $queue.showTaskSettings) {
+        .centeredDialog(isPresented: $queue.showTaskSettings) {
             if let task = queue.tasks.first(where: { $0.id == queue.selectedTaskID }) {
-                BatchTaskSettingsView(task: task)
+                BatchTaskSettingsDialog(task: task)
             }
         }
         .sheet(isPresented: $showPluginPicker) {
@@ -205,8 +206,7 @@ private struct StatPill: View {
                 .font(.headline)
                 .foregroundStyle(color)
             Text(title)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+                .textSecondary(.caption)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
@@ -233,16 +233,15 @@ private struct BatchTaskRow: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                     Text(task.version.isEmpty ? "未填写版本" : "v\(task.version)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .textSecondary(.caption)
                     if let original = task.originalBundleId, let current = task.bundleId, original != current {
                         Text("\(original) → \(current)")
-                            .font(.caption2)
+                            .font(.caption)
                             .foregroundStyle(.tertiary)
                             .lineLimit(1)
                     } else if let bundleId = task.bundleId {
                         Text(bundleId)
-                            .font(.caption2)
+                            .font(.caption)
                             .foregroundStyle(.tertiary)
                             .lineLimit(1)
                     }
@@ -257,8 +256,7 @@ private struct BatchTaskRow: View {
             }
 
             Text(task.stageText)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .textSecondary(.caption)
 
             if let error = task.error, !error.isEmpty {
                 Text(error)
@@ -270,7 +268,7 @@ private struct BatchTaskRow: View {
             HStack {
                 if queue.override(for: task).hasChanges {
                     Text("单任务覆盖")
-                        .font(.caption2)
+                        .font(.caption)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
                         .background(Color.orange.opacity(0.12), in: Capsule())
@@ -324,7 +322,7 @@ private struct StatusBadge: View {
 
     var body: some View {
         Text(status.title)
-            .font(.caption2.weight(.semibold))
+            .font(.caption.weight(.semibold))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color.opacity(0.12), in: Capsule())
@@ -392,69 +390,25 @@ private struct BatchSourcePicker: View {
         return .orderedSame
     }
 
+    /// 分段 + 只显示比队列新的版本：玻璃头，浮在列表上。
+    private var batchHeader: some View {
+        VStack(spacing: 8) {
+            Picker("", selection: $sourceSegment) {
+                Text("开源源").tag(0)
+                Text("Telegram").tag(1)
+            }
+            .pickerStyle(.segmented)
+            Toggle("只显示比队列新的版本", isOn: $onlyNewVersions)
+                .font(.caption)
+        }
+        .glassTopBar()
+    }
+
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                Picker("", selection: $sourceSegment) {
-                    Text("开源源").tag(0)
-                    Text("Telegram").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.top, 8)
-
-                Toggle("只显示比队列新的版本", isOn: $onlyNewVersions)
-                    .font(.caption)
-                    .padding(.horizontal)
-                    .padding(.bottom, 8)
-
-                List(filtered) { app in
-                    HStack(spacing: 12) {
-                        Button {
-                            if app.downloadURL != nil {
-                                if selection.contains(app.id) {
-                                    selection.remove(app.id)
-                                } else {
-                                    selection.insert(app.id)
-                                }
-                            }
-                        } label: {
-                            Image(systemName: selection.contains(app.id) ? "checkmark.circle.fill" : "circle")
-                                .font(.title3)
-                                .foregroundStyle(selection.contains(app.id) ? .blue : .secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(app.downloadURL == nil)
-
-                        AsyncImage(url: app.iconURL) { image in
-                            image.resizable().scaledToFill()
-                        } placeholder: {
-                            Color.gray.opacity(0.3)
-                        }
-                        .frame(width: 38, height: 38)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(app.name).font(.subheadline)
-                            Text(app.version).font(.caption).foregroundStyle(.secondary)
-                        }
-
-                        Spacer()
-
-                        if let existing = existingTasks
-                            .filter({ $0.name == app.name })
-                            .max(by: { compareVersions(versionNumber($0.version), versionNumber($1.version)) == .orderedAscending }) {
-                            Text("队列已有 \(existing.version)")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        } else if app.downloadURL == nil {
-                            Text("无直链")
-                                .font(.caption2)
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
+            List(filtered) { app in
+                HStack(spacing: 12) {
+                    Button {
                         if app.downloadURL != nil {
                             if selection.contains(app.id) {
                                 selection.remove(app.id)
@@ -462,16 +416,60 @@ private struct BatchSourcePicker: View {
                                 selection.insert(app.id)
                             }
                         }
+                    } label: {
+                        Image(systemName: selection.contains(app.id) ? "checkmark.circle.fill" : "circle")
+                            .font(.title3)
+                            .foregroundStyle(selection.contains(app.id) ? .blue : .secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(app.downloadURL == nil)
+
+                    AsyncImage(url: app.iconURL) { image in
+                        image.resizable().scaledToFill()
+                    } placeholder: {
+                        Color.gray.opacity(0.3)
+                    }
+                    .frame(width: 38, height: 38)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(app.name).textPrimary(.subheadline)
+                        Text(app.version).textMeta()
+                    }
+
+                    Spacer()
+
+                    if let existing = existingTasks
+                        .filter({ $0.name == app.name })
+                        .max(by: { compareVersions(versionNumber($0.version), versionNumber($1.version)) == .orderedAscending }) {
+                        Text("队列已有 \(existing.version)")
+                            .textSecondary(.caption)
+                    } else if app.downloadURL == nil {
+                        Text("无直链")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if app.downloadURL != nil {
+                        if selection.contains(app.id) {
+                            selection.remove(app.id)
+                        } else {
+                            selection.insert(app.id)
+                        }
                     }
                 }
             }
+            // 分段与开关和「应用源」一样做成玻璃头，列表从它和标题下面滚过。
+            .safeAreaInset(edge: .top, spacing: 0) { batchHeader }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("选择应用")
             .searchable(text: $query, prompt: "搜索名称")
             .safeAreaInset(edge: .bottom) {
                 HStack {
                     Text("已选 \(selection.count) 个")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .textSecondary(.caption)
                     Spacer()
                     Button("全选当前") {
                         selection.formUnion(filtered.filter { $0.downloadURL != nil }.map(\.id))
@@ -508,8 +506,7 @@ private struct BatchSourcePicker: View {
     }
 }
 
-struct BatchTaskSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
+struct BatchTaskSettingsDialog: View {
     @ObservedObject var queue = BatchQueue.shared
     let task: BatchTask
     @State private var override: BatchTaskOverride
@@ -520,58 +517,51 @@ struct BatchTaskSettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("应用") {
-                    LabeledContent("名称", value: task.name)
-                    LabeledContent("版本", value: task.version)
-                    if let original = task.originalBundleId {
-                        LabeledContent("原 Bundle ID", value: original)
-                    }
-                    LabeledContent("当前 Bundle ID", value: task.bundleId ?? "签名后显示")
-                }
-
-                Section {
-                    TextField("应用名称（留空跟随批量设置）", text: $override.customName)
-                        .textInputAutocapitalization(.never)
-                    TextField("Bundle ID（留空跟随批量设置）", text: $override.customBundleId)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    TextField("版本号（留空跟随批量设置）", text: $override.customVersion)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    Toggle("移除扩展", isOn: binding(for: \.removeExtensions, defaultValue: queue.settings.removeExtensions))
-                    Toggle("同时注入扩展", isOn: binding(for: \.injectIntoExtensions, defaultValue: queue.settings.injectIntoExtensions))
-                } footer: {
-                    Text("留空的文本项会使用批量设置；开关关闭表示沿用批量设置，打开或关闭表示单独覆盖。")
-                }
-
-                Section {
-                    Button("恢复跟随批量设置", role: .destructive) {
-                        queue.clearOverride(for: task)
-                        override = BatchTaskOverride()
-                    }
-                }
+        DialogPanel(
+            title: "单任务设置",
+            subtitle: "\(task.name) · \(task.version)",
+            onCancel: { queue.showTaskSettings = false },
+            onConfirm: {
+                queue.saveOverride(override, for: task)
+                queue.showTaskSettings = false
             }
-            .keyboardDismissOnScroll()
-            .keyboardDoneBar()
-            .navigationTitle("单任务设置")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+        ) {
+            VStack(alignment: .leading, spacing: 10) {
+                DialogSectionTitle("覆盖应用信息（留空跟随批量设置）")
+                DialogField(placeholder: "应用名称", text: $override.customName)
+                DialogField(placeholder: "Bundle ID", text: $override.customBundleId)
+                DialogField(placeholder: "版本号", text: $override.customVersion)
+
+                DialogSectionTitle("覆盖选项")
+                    .padding(.top, 4)
+                Toggle("移除扩展", isOn: binding(for: \.removeExtensions,
+                                              defaultValue: queue.settings.removeExtensions))
+                    .font(.subheadline)
+                Toggle("同时注入扩展", isOn: binding(for: \.injectIntoExtensions,
+                                                defaultValue: queue.settings.injectIntoExtensions))
+                    .font(.subheadline)
+                Text("留空的文本沿用批量设置；开关改动即单独覆盖。")
+                    .textSecondary(.caption)
+
+                Button(role: .destructive) {
+                    queue.clearOverride(for: task)
+                    override = BatchTaskOverride()
+                } label: {
+                    Text("恢复跟随批量设置")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 40)
+                        .background(Color(.secondarySystemBackground),
+                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
-                        queue.saveOverride(override, for: task)
-                        dismiss()
-                    }
-                }
+                .buttonStyle(.plain)
+                .padding(.top, 6)
             }
         }
     }
 
-    private func binding(for keyPath: WritableKeyPath<BatchTaskOverride, Bool?>, defaultValue: Bool) -> Binding<Bool> {
+    private func binding(for keyPath: WritableKeyPath<BatchTaskOverride, Bool?>,
+                         defaultValue: Bool) -> Binding<Bool> {
         Binding(
             get: { override[keyPath: keyPath] ?? defaultValue },
             set: { override[keyPath: keyPath] = $0 }
@@ -579,91 +569,118 @@ struct BatchTaskSettingsView: View {
     }
 }
 
-struct BatchSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
+struct BatchSettingsDialog: View {
     @ObservedObject var queue = BatchQueue.shared
     @StateObject private var certStore = CertStore()
     @Binding var showPluginPicker: Bool
+    @State private var showPluginManager = false
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("签名证书") {
-                    Picker("证书", selection: $queue.settings.certSlotId) {
-                        Text("未选择").tag("")
-                        ForEach(certStore.slots) { slot in
-                            Text(slot.name).oneLineFit().tag(slot.id)
-                        }
-                    }
-                }
+        DialogPanel(
+            title: "批量设置",
+            subtitle: "队列默认参数，单个任务可单独覆盖",
+            confirmTitle: "完成",
+            showsCancel: false,
+            onCancel: { queue.showSettings = false },
+            onConfirm: { queue.showSettings = false }
+        ) {
+            VStack(alignment: .leading, spacing: 10) {
+                certSection
+                fieldSection
+                pluginSection
+                outputSection
+            }
+        }
+        .sheet(isPresented: $showPluginManager) {
+            NavigationStack { PluginManagerView() }
+        }
+    }
 
-                Section {
-                    TextField("应用名称（留空保留原名称）", text: $queue.settings.customName)
-                        .textInputAutocapitalization(.never)
-                    TextField("Bundle ID（留空保留原 ID）", text: $queue.settings.customBundleId)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    TextField("版本号（留空保留原版本）", text: $queue.settings.customVersion)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    Toggle("移除扩展", isOn: $queue.settings.removeExtensions)
-                    Toggle("同时注入扩展", isOn: $queue.settings.injectIntoExtensions)
-                } footer: {
-                    Text("这里是所有任务的默认值。单个任务可在任务行的“设置”中单独覆盖。")
+    private var certSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            DialogSectionTitle("签名证书")
+            Picker("证书", selection: $queue.settings.certSlotId) {
+                Text("未选择").tag("")
+                ForEach(certStore.slots) { slot in
+                    Text(slot.name).oneLineFit().tag(slot.id)
                 }
+            }
+            .pickerStyle(.menu)
+            .font(.subheadline)
+            .labelsHidden()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 10)
+            .frame(height: 40)
+            .background(Color(.secondarySystemBackground),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+    }
 
-                Section("插件") {
-                    NavigationLink { PluginManagerView() } label: {
-                        LabeledContent("全局插件", value: "\(PluginManager.shared.enabledPlugins.count) 个启用")
-                    }
-                    Text("插件会应用到队列中的全部任务；启用、排序、依赖和架构检查在插件管理中统一维护。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+    private var fieldSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            DialogSectionTitle("覆盖应用信息").padding(.top, 4)
+            DialogField(placeholder: "应用名称（留空保留原名称）", text: $queue.settings.customName)
+            DialogField(placeholder: "Bundle ID（留空保留原 ID）", text: $queue.settings.customBundleId)
+            DialogField(placeholder: "版本号（留空保留原版本）", text: $queue.settings.customVersion)
+            Toggle("移除扩展", isOn: $queue.settings.removeExtensions)
+                .font(.subheadline)
+            Toggle("同时注入扩展", isOn: $queue.settings.injectIntoExtensions)
+                .font(.subheadline)
+        }
+    }
 
-                Section("当前注入") {
-                    if queue.pluginURLs().isEmpty {
-                        Text("暂无启用插件。")
+    private var pluginSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                DialogSectionTitle("插件")
+                Spacer()
+                Button("管理") { showPluginManager = true }
+                    .font(.caption.weight(.medium))
+            }
+            .padding(.top, 4)
+
+            if queue.pluginURLs().isEmpty {
+                Text("暂无启用插件").textSecondary(.caption)
+            } else {
+                ForEach(queue.pluginURLs(), id: \.self) { url in
+                    HStack(spacing: 8) {
+                        Image(systemName: "puzzlepiece.extension")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(queue.pluginURLs(), id: \.self) { url in
-                            HStack {
-                                Image(systemName: "puzzlepiece.extension")
-                                Text(url.lastPathComponent).font(.subheadline)
-                                Spacer()
-                                Button(role: .destructive) {
-                                    queue.removePlugin(url.lastPathComponent)
-                                } label: {
-                                    Image(systemName: "trash")
-                                }
-                            }
+                        Text(url.lastPathComponent)
+                            .font(.subheadline)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Button {
+                            queue.removePlugin(url.lastPathComponent)
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.caption)
+                                .foregroundStyle(.red)
                         }
+                        .buttonStyle(.plain)
                     }
-                    Button("添加 dylib") { showPluginPicker = true }
                 }
+            }
+            Button("添加 dylib") { showPluginPicker = true }
+                .font(.caption.weight(.medium))
+        }
+    }
 
-                Section("输出与安装") {
-                    Picker("输出格式", selection: $queue.settings.outputFormat) {
-                        Text("IPA").tag("ipa")
-                        Text("TIPA").tag("tipa")
-                    }
-                    Toggle("快速压缩", isOn: $queue.settings.fastCompression)
-                    Toggle("签名完成后自动安装", isOn: $queue.settings.autoInstall)
-                    Text("批量安装会逐个唤起系统安装，避免同时打开多个安装服务。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+    private var outputSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            DialogSectionTitle("输出与安装").padding(.top, 4)
+            Picker("输出格式", selection: $queue.settings.outputFormat) {
+                Text("IPA").tag("ipa")
+                Text("TIPA").tag("tipa")
             }
-            .keyboardDismissOnScroll()
-            .keyboardDoneBar()
-            .navigationTitle("批量设置")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
-                }
-            }
+            .pickerStyle(.segmented)
+            Toggle("快速压缩", isOn: $queue.settings.fastCompression)
+                .font(.subheadline)
+            Toggle("签名完成后自动安装", isOn: $queue.settings.autoInstall)
+                .font(.subheadline)
+            Text("批量安装会逐个唤起系统安装，避免同时打开多个安装服务。")
+                .textSecondary(.caption)
         }
     }
 }

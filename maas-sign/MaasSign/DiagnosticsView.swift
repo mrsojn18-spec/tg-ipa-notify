@@ -14,8 +14,7 @@ struct TaskDiagnosticsView: View {
                 Section("任务") {
                     if queue.tasks.isEmpty {
                         Text("暂无批量任务；项目、插件和工作区操作也会记录在这里。")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .textSecondary(.caption)
                     } else {
                         ForEach(queue.tasks) { task in
                             Button {
@@ -24,7 +23,7 @@ struct TaskDiagnosticsView: View {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(task.name).font(.subheadline)
-                                        Text(task.stageText).font(.caption).foregroundStyle(.secondary)
+                                        Text(task.stageText).textSecondary(.caption)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right")
@@ -42,8 +41,7 @@ struct TaskDiagnosticsView: View {
                     }
                     if otherEvents.isEmpty {
                         Text("暂无项目、插件或工作区操作记录。")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .textSecondary(.caption)
                     } else {
                         ForEach(otherEvents.prefix(50)) { event in
                             Button {
@@ -55,16 +53,13 @@ struct TaskDiagnosticsView: View {
                                             .font(.caption.weight(.semibold))
                                         Spacer()
                                         Text(event.at.formatted(date: .omitted, time: .standard))
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
+                                            .textSecondary(.caption)
                                     }
                                     Text(event.stage)
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
+                                        .textSecondary(.caption)
                                     if !event.message.isEmpty {
                                         Text(event.message)
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
+                                            .textSecondary(.caption)
                                             .lineLimit(2)
                                     }
                                 }
@@ -78,8 +73,7 @@ struct TaskDiagnosticsView: View {
                     Section("阶段记录") {
                         if diagnostics.events(for: task.id).isEmpty {
                             Text("暂无阶段记录，重新执行任务后会生成。")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .textSecondary(.caption)
                         } else {
                             ForEach(diagnostics.events(for: task.id)) { event in
                                 VStack(alignment: .leading, spacing: 3) {
@@ -88,13 +82,11 @@ struct TaskDiagnosticsView: View {
                                             .font(.caption.weight(.semibold))
                                         Spacer()
                                         Text(event.at.formatted(date: .omitted, time: .standard))
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
+                                            .textSecondary(.caption)
                                     }
                                     if !event.message.isEmpty {
                                         Text(event.message)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                            .textSecondary(.caption)
                                             .textSelection(.enabled)
                                     }
                                 }
@@ -125,46 +117,12 @@ struct TaskDiagnosticsView: View {
                         .disabled(diagnostics.events.isEmpty)
                 }
             }
-            .sheet(item: $selectedOtherEvent) { event in
-                NavigationStack {
-                    Form {
-                        LabeledContent("对象", value: event.taskName)
-                        LabeledContent("阶段", value: event.stage)
-                        LabeledContent("时间", value: event.at.formatted(date: .abbreviated, time: .standard))
-                        if !event.message.isEmpty {
-                            Section("详情") {
-                                Text(event.message)
-                                    .font(.caption)
-                                    .textSelection(.enabled)
-                            }
-                        }
-                        Section {
-                            Button {
-                                UIPasteboard.general.string = """
-                                MaasSign 操作诊断
-                                对象：\(event.taskName)
-                                阶段：\(event.stage)
-                                时间：\(event.at.formatted(date: .abbreviated, time: .standard))
-                                详情：\(event.message)
-                                """
-                                copied = true
-                            } label: {
-                                Label("复制这条记录", systemImage: "doc.on.doc")
-                            }
-                            if copied {
-                                Text("已复制")
-                                    .font(.caption)
-                                    .foregroundStyle(.green)
-                            }
-                        }
-                    }
-                    .navigationTitle("操作记录")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("完成") { selectedOtherEvent = nil }
-                        }
-                    }
+            .centeredDialog(isPresented: Binding(
+                get: { selectedOtherEvent != nil },
+                set: { if !$0 { selectedOtherEvent = nil } }
+            )) {
+                if let event = selectedOtherEvent {
+                    DiagnosticEventDialog(event: event) { selectedOtherEvent = nil }
                 }
             }
             .alert("清空全部任务诊断？", isPresented: $showClearConfirm) {
@@ -191,8 +149,7 @@ struct CrashDiagnosticsView: View {
             List {
                 Section {
                     Text("崩溃记录只保存在本机，不会自动上传。可复制后发给开发者排查。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .textSecondary(.caption)
                     Button {
                         UIPasteboard.general.string = diagnostics.exportText()
                         copied = true
@@ -223,10 +180,9 @@ struct CrashDiagnosticsView: View {
                             LabeledContent("系统", value: report.osVersion)
                             LabeledContent("异常", value: report.exception)
                             Text(report.reason)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .textSecondary(.caption)
                             Text(report.stack)
-                                .font(.caption2.monospaced())
+                                .font(.caption.monospaced())
                                 .textSelection(.enabled)
                         }
                     }
@@ -246,6 +202,73 @@ struct CrashDiagnosticsView: View {
             } message: {
                 Text("只删除本机保存的崩溃记录，不影响签名和安装。")
             }
+        }
+    }
+}
+
+/// 单条操作记录：居中弹窗查看，不再从底部滑出一片表单。
+struct DiagnosticEventDialog: View {
+    let event: TaskStageEvent
+    let onClose: () -> Void
+    @State private var copied = false
+
+    var body: some View {
+        DialogPanel(
+            title: "操作记录",
+            subtitle: event.taskName,
+            confirmTitle: "完成",
+            showsCancel: false,
+            onCancel: onClose,
+            onConfirm: onClose
+        ) {
+            VStack(alignment: .leading, spacing: 10) {
+                row("阶段", event.stage)
+                row("时间", event.at.formatted(date: .abbreviated, time: .standard))
+                if !event.message.isEmpty {
+                    Divider()
+                    Text(event.message)
+                        .font(.subheadline)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Button {
+                    UIPasteboard.general.string = exportText
+                    copied = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "doc.on.doc").font(.caption)
+                        Text(copied ? "已复制" : "复制这条记录")
+                            .font(.subheadline.weight(.medium))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 40)
+                    .background(Color(.secondarySystemBackground),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+            }
+        }
+    }
+
+    private var exportText: String {
+        """
+        MaasSign 操作诊断
+        对象：\(event.taskName)
+        阶段：\(event.stage)
+        时间：\(event.at.formatted(date: .abbreviated, time: .standard))
+        详情：\(event.message)
+        """
+    }
+
+    private func row(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).textSecondary(.caption)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.subheadline)
+                .multilineTextAlignment(.trailing)
         }
     }
 }

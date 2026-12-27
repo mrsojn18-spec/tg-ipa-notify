@@ -139,8 +139,7 @@ struct SignLogView: View {
                 Text(log.state.isEmpty ? "进行中" : log.state)
                     .font(.headline)
                 Text(log.fileName.isEmpty ? log.title : log.fileName)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textSecondary(.caption)
                     .lineLimit(2)
             }
             Spacer()
@@ -195,8 +194,7 @@ struct SignLogView: View {
         if let file = log.signedFile {
             HStack(spacing: 12) {
                 Text(file.lastPathComponent)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textSecondary(.caption)
                     .lineLimit(1)
                 Spacer()
                 ShareLink(item: file) {

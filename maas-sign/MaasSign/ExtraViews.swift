@@ -121,7 +121,17 @@ struct ProjectDetailView: View {
                 }
             }
             .sheet(isPresented: $signLogShow) { SignLogView() }
-            .sheet(item: $editingField) { field in editSheet(field) }
+            .alert(editingField?.title ?? "编辑", isPresented: Binding(
+                get: { editingField != nil },
+                set: { if !$0 { editingField = nil } }
+            )) {
+                TextField(editingField?.title ?? "", text: $editText)
+                Button("取消", role: .cancel) { editingField = nil }
+                Button("保存") {
+                    if let field = editingField { applyEdit(field) }
+                    editingField = nil
+                }
+            }
             .sheet(isPresented: $showSort) { sortSheet }
             .sheet(isPresented: $showInstall) {
                 if let url = installer.installURL {
@@ -150,8 +160,7 @@ struct ProjectDetailView: View {
                 depsCard
                 if !status.isEmpty {
                     Text(status)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .textSecondary(.caption)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 4)
                 }
@@ -231,10 +240,9 @@ struct ProjectDetailView: View {
             HStack(spacing: 14) {
                 ProjectIconView(meta: meta)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(meta.name).font(.title3.bold()).lineLimit(1)
+                    Text(meta.name).font(.title2.bold()).lineLimit(1)
                     Text(meta.bundleId.isEmpty ? "未设置包名" : meta.bundleId)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .textMeta()
                         .lineLimit(1)
                 }
                 Spacer()
@@ -252,7 +260,7 @@ struct ProjectDetailView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text("v\(meta.version)")
-                        Image(systemName: "pencil").font(.caption2)
+                        Image(systemName: "pencil").font(.caption)
                     }
                     .font(.caption)
                     .padding(.horizontal, 10)
@@ -354,8 +362,7 @@ struct ProjectDetailView: View {
                 .font(.callout)
             if meta.useGlobalPlugins {
                 Text("签名只使用插件管理里的全局启用列表，项目内 \(meta.plugins.count) 个插件保留但不注入。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textSecondary(.caption)
                 NavigationLink {
                     PluginManagerView()
                 } label: {
@@ -372,8 +379,7 @@ struct ProjectDetailView: View {
                 }
             } else if meta.plugins.isEmpty {
                 Text("还没有插件，点右上角「添加」导入 dylib。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textSecondary(.caption)
             } else {
                 ForEach(meta.plugins, id: \.self) { name in
                     pluginRow(name)
@@ -394,13 +400,12 @@ struct ProjectDetailView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).lineLimit(1)
                 Text("通过主程序")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .textSecondary(.caption)
                 if mismatch || !missing.isEmpty {
                     Text(mismatch
                          ? "架构可能不匹配（\(arch)）"
                          : "缺少依赖：\(missing.joined(separator: ", "))")
-                        .font(.caption2)
+                        .font(.caption)
                         .foregroundStyle(.orange)
                         .lineLimit(2)
                 }
@@ -468,13 +473,11 @@ struct ProjectDetailView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(currentCertName).font(.callout).oneLineFit()
                         Text(meta.certSlotId.isEmpty ? "跟随设置里的当前证书" : "已固定该证书")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .textSecondary(.caption)
                     }
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .textSecondary(.caption)
                 }
                 .padding(12)
                 .background(Color(.tertiarySystemGroupedBackground),
@@ -496,13 +499,12 @@ struct ProjectDetailView: View {
                 .opacity(deps.isEmpty ? 0.4 : 1)
             }
             Text(deps.isEmpty ? "未解析到依赖，可能不是标准 Mach-O 包" : "\(deps.count) 条依赖项")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .textSecondary(.caption)
             if depsExpanded {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(deps.prefix(20), id: \.self) { item in
                         Text(item)
-                            .font(.caption2.monospaced())
+                            .font(.caption.monospaced())
                             .lineLimit(1)
                             .foregroundStyle(.secondary)
                     }
@@ -579,31 +581,6 @@ struct ProjectDetailView: View {
         }
         metaStore.meta = updated
         save()
-    }
-
-    private func editSheet(_ field: EditField) -> some View {
-        NavigationStack {
-            Form {
-                TextField(field.title, text: $editText)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-            }
-            .keyboardDismissOnScroll()
-            .keyboardDoneBar()
-            .navigationTitle(field.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { editingField = nil }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
-                        applyEdit(field)
-                        editingField = nil
-                    }
-                }
-            }
-        }
     }
 
     private var sortSheet: some View {
@@ -886,18 +863,15 @@ struct SignedAppsView: View {
                            remoteURL: record.iconURL.flatMap(URL.init))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(record.name).font(.headline).lineLimit(1)
-                    Text(record.version).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(record.name).textPrimary().lineLimit(1)
+                    Text(record.version).textSecondary(.subheadline.weight(.semibold)).lineLimit(1)
                     TagPill(text: "已签名")
                 }
                 HStack(spacing: 8) {
-                    Text(record.bundleId).font(.caption)
-                        .foregroundStyle(.secondary).lineLimit(1)
-                    Text(sizeText(record)).font(.caption)
-                        .foregroundStyle(.tertiary).lineLimit(1)
+                    Text(record.bundleId).textMeta().lineLimit(1)
+                    Text(sizeText(record)).textMeta().lineLimit(1)
                 }
-                Text(Stamp.date(record.date))
-                    .font(.caption2).foregroundStyle(.tertiary)
+                Text(Stamp.date(record.date)).textMeta()
             }
             Spacer(minLength: 8)
             if withInfo {
@@ -994,49 +968,51 @@ struct FilesView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                searchBar
-                List {
-                    if query.isEmpty {
-                        ForEach(folders) { folder in
-                            NavigationLink {
-                                FileBrowserView(root: folder.root, title: folder.name, cert: cert)
-                            } label: {
-                                folderLabel(folder)
+            List {
+                if query.isEmpty {
+                    ForEach(folders) { folder in
+                        NavigationLink {
+                            FileBrowserView(root: folder.root, title: folder.name, cert: cert)
+                        } label: {
+                            folderLabel(folder)
+                        }
+                    }
+                    if !loose.isEmpty {
+                        Section("根目录文件") {
+                            ForEach(loose, id: \.path) { url in
+                                looseRow(url)
                             }
                         }
-                        if !loose.isEmpty {
-                            Section("根目录文件") {
-                                ForEach(loose, id: \.path) { url in
-                                    looseRow(url)
-                                }
-                            }
+                    }
+                    if !message.isEmpty {
+                        Text(message).textSecondary(.caption)
+                    }
+                } else {
+                    if results.isEmpty {
+                        Text("没有匹配的文件").foregroundStyle(.secondary)
+                    }
+                    ForEach(results, id: \.path) { url in
+                        NavigationLink {
+                            let parent = url.deletingLastPathComponent()
+                            FileBrowserView(root: parent,
+                                            title: parent.lastPathComponent,
+                                            cert: cert)
+                        } label: {
+                            fileLabel(url, subtitle: relativePath(url))
                         }
-                        if !message.isEmpty {
-                            Text(message).font(.caption).foregroundStyle(.secondary)
-                        }
-                    } else {
-                        if results.isEmpty {
-                            Text("没有匹配的文件").foregroundStyle(.secondary)
-                        }
-                        ForEach(results, id: \.path) { url in
-                            NavigationLink {
-                                let parent = url.deletingLastPathComponent()
-                                FileBrowserView(root: parent,
-                                                title: parent.lastPathComponent,
-                                                cert: cert)
-                            } label: {
-                                fileLabel(url, subtitle: relativePath(url))
-                            }
-                            .swipeDelete {
-                                try? FileManager.default.removeItem(at: url)
-                                SignedLibrary.shared.load()
-                                reload()
-                            }
+                        .swipeDelete {
+                            try? FileManager.default.removeItem(at: url)
+                            SignedLibrary.shared.load()
+                            reload()
                         }
                     }
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                searchBar
+                    .glassTopBar()
+            }
+            .background(Color(.systemGroupedBackground))
             .keyboardDismissOnScroll()
             .keyboardDoneBar()
             .navigationTitle("文件")
@@ -1095,8 +1071,6 @@ struct FilesView: View {
         .padding(10)
         .background(Color(.secondarySystemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .padding(.horizontal)
-        .padding(.vertical, 8)
     }
 
     private func folderLabel(_ folder: FolderRow) -> some View {
@@ -1110,8 +1084,7 @@ struct FilesView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(folder.name)
                 Text(folderNote(folder.root))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textSecondary(.caption)
             }
         }
     }
@@ -1126,10 +1099,9 @@ struct FilesView: View {
                     .frame(width: 44, height: 44)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(url.lastPathComponent).lineLimit(1)
+                Text(url.lastPathComponent).textPrimary().lineLimit(1)
                 Text(subtitle ?? metaText(url))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textMeta()
                     .lineLimit(2)
             }
         }
@@ -1267,7 +1239,7 @@ struct FileBrowserView: View {
                     }
             }
             if !message.isEmpty {
-                Text(message).font(.caption).foregroundStyle(.secondary)
+                Text(message).textSecondary(.caption)
             }
         }
         .keyboardDismissOnScroll()
@@ -1355,9 +1327,9 @@ struct FileBrowserView: View {
                     .frame(width: 48, height: 48)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(url.lastPathComponent).lineLimit(1)
+                Text(url.lastPathComponent).textPrimary().lineLimit(1)
                 Text(detail(url, isDir: isDir))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .textMeta()
                     .lineLimit(2)
             }
         }
@@ -1403,7 +1375,7 @@ struct RecordDetailView: View {
                     HStack { Spacer(); Text("导出 IPA"); Spacer() }
                 }
                 if !status.isEmpty {
-                    Text(status).font(.caption).foregroundStyle(.secondary)
+                    Text(status).textSecondary(.caption)
                 }
             }
             Section {
@@ -1496,22 +1468,19 @@ struct StorageView: View {
                     Text("本应用 \(sizeText(appTotal))")
                     Text("剩余 \(sizeText(deviceFree))")
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .textSecondary(.caption)
                 ForEach(categories, id: \.key) { cat in
                     HStack(spacing: 10) {
                         Circle().fill(cat.color).frame(width: 10, height: 10)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(cat.title)
                             Text(cat.detail)
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .textSecondary(.caption)
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
                             Text("\(sizeText(sizes[cat.key] ?? 0)) · \(percentText(sizes[cat.key] ?? 0))")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .textSecondary(.caption)
                             Button("清理") { confirm = cat.key }
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
@@ -1534,7 +1503,7 @@ struct StorageView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 if !message.isEmpty {
-                    Text(message).font(.caption).foregroundStyle(.secondary)
+                    Text(message).textSecondary(.caption)
                 }
                 Text("建议项目只清缓存和临时文件；证书和密码不会被删。")
                     .font(.caption).foregroundStyle(.secondary)
@@ -1680,15 +1649,7 @@ struct AppsTabView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                Picker("", selection: $segment) {
-                    Text("未签名").tag(0)
-                    Text("已签名").tag(1)
-                    Text("批量").tag(2)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
+            Group {
                 switch segment {
                 case 1:
                     SignedAppsView()
@@ -1698,6 +1659,17 @@ struct AppsTabView: View {
                     UnsignedAppsView(cert: cert)
                 }
             }
+            // 分段控件浮在列表上，列表从它和标题下面滚过。
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Picker("", selection: $segment) {
+                    Text("未签名").tag(0)
+                    Text("已签名").tag(1)
+                    Text("批量").tag(2)
+                }
+                .pickerStyle(.segmented)
+                .glassTopBar()
+            }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("应用")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -1721,7 +1693,7 @@ struct UnsignedAppsView: View {
                         .foregroundStyle(.secondary)
                     Text("还没有未签名的应用").font(.headline)
                     if !message.isEmpty {
-                        Text(message).font(.caption).foregroundStyle(.secondary)
+                        Text(message).textSecondary(.caption)
                     }
                 }
                 .padding()
@@ -1740,11 +1712,10 @@ struct UnsignedAppsView: View {
                                 SignedIconView(url: url)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(url.lastPathComponent)
-                                        .font(.headline).lineLimit(1)
-                                    Text(ipaSize(url)).font(.caption)
-                                        .foregroundStyle(.secondary)
-                                    Text(ipaDate(url)).font(.caption2)
-                                        .foregroundStyle(.tertiary)
+                                        .textPrimary()
+                                        .lineLimit(1)
+                                    Text(ipaSize(url)).textMeta()
+                                    Text(ipaDate(url)).textMeta()
                                 }
                                 Spacer(minLength: 8)
                             }
@@ -1756,7 +1727,7 @@ struct UnsignedAppsView: View {
                         }
                     }
                     if !message.isEmpty {
-                        Text(message).font(.caption).foregroundStyle(.secondary)
+                        Text(message).textSecondary(.caption)
                     }
                 }
             }
@@ -1858,7 +1829,7 @@ struct DownloadsView: View {
                         }
                     }
                     if !message.isEmpty {
-                        Text(message).font(.caption).foregroundStyle(.secondary)
+                        Text(message).textSecondary(.caption)
                     }
                 }
                 Section("已下载") {
@@ -1877,10 +1848,8 @@ struct DownloadsView: View {
                             HStack(spacing: 12) {
                                 SignedIconView(url: url)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(url.lastPathComponent).lineLimit(1)
-                                    Text(metaText(url)).font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(2)
+                                    Text(url.lastPathComponent).textPrimary().lineLimit(1)
+                                    Text(metaText(url)).textMeta().lineLimit(2)
                                 }
                             }
                         }

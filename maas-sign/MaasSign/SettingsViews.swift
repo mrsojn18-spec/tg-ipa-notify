@@ -99,7 +99,7 @@ struct SettingsView: View {
                                   trailing: "chevron.right")
                     }
                     if !copied.isEmpty {
-                        Text(copied).font(.caption).foregroundStyle(.secondary)
+                        Text(copied).textSecondary(.caption)
                     }
                     VStack(spacing: 4) {
                         Text("Version: \(version)")
@@ -126,7 +126,7 @@ struct SettingsView: View {
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.headline).foregroundStyle(.primary)
-                Text(subtitle).font(.caption2).foregroundStyle(.secondary)
+                Text(subtitle).textSecondary(.caption)
                     .lineLimit(2)
             }
             Spacer()
@@ -189,7 +189,7 @@ struct ThemeView: View {
                                                 .font(.headline)
                                         }
                                     }
-                                Text(icon.1).font(.caption2)
+                                Text(icon.1).font(.caption)
                                     .foregroundStyle(.primary)
                             }
                         }
@@ -277,7 +277,7 @@ struct SoftwareSettingsView: View {
                 .disabled(checking)
                 if checking { ProgressView() }
                 if !updateText.isEmpty {
-                    Text(updateText).font(.caption).foregroundStyle(.secondary)
+                    Text(updateText).textSecondary(.caption)
                 }
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -384,7 +384,7 @@ struct SoftwareSettingsView: View {
             Image(systemName: icon).foregroundStyle(AccentColor.color(accent)).frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).foregroundStyle(.primary)
-                Text(subtitle).font(.caption2).foregroundStyle(.secondary)
+                Text(subtitle).textSecondary(.caption)
             }
         }
     }
@@ -533,7 +533,7 @@ struct URLSchemeView: View {
                     copied = "已复制"
                 }
                 if !copied.isEmpty {
-                    Text(copied).font(.caption).foregroundStyle(.secondary)
+                    Text(copied).textSecondary(.caption)
                 }
             }
         }
@@ -631,7 +631,7 @@ struct BackupView: View {
                 }
                 Button("导入备份还原") { importing = true }
                 if !message.isEmpty {
-                    Text(message).font(.caption).foregroundStyle(.secondary)
+                    Text(message).textSecondary(.caption)
                 }
                 Text("备份包含工作区、导入文件、已签名包和下载文件，不含证书和密码。")
                     .font(.caption).foregroundStyle(.secondary)

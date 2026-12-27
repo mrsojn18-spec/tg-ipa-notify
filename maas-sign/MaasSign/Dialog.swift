@@ -1,0 +1,163 @@
+import SwiftUI
+
+/// 居中弹窗：所有「改参数 / 编辑字段」都在屏幕中央的小卡片里完成，
+/// 不再从底部滑出一整片 sheet。
+extension View {
+    func centeredDialog<C: View>(
+        isPresented: Binding<Bool>,
+        @ViewBuilder content: @escaping () -> C
+    ) -> some View {
+        modifier(CenteredDialogModifier(isPresented: isPresented, dialogContent: content))
+    }
+}
+
+private struct CenteredDialogModifier<DialogContent: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let dialogContent: () -> DialogContent
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            ZStack {
+                if isPresented {
+                    Color.black.opacity(0.32)
+                        .ignoresSafeArea()
+                        .transition(.opacity)
+                        .onTapGesture { isPresented = false }
+                    dialogContent()
+                        .transition(.scale(scale: 0.94).combined(with: .opacity))
+                }
+            }
+            .animation(.easeOut(duration: 0.16), value: isPresented)
+        }
+    }
+}
+
+private struct DialogHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+/// 弹窗容器：标题 +（可选）说明 + 可滚动内容 + 底部并排按钮。
+struct DialogPanel<Content: View>: View {
+    let title: String
+    var subtitle: String?
+    var confirmTitle: String = "保存"
+    var confirmDisabled: Bool = false
+    var showsCancel: Bool = true
+    var maxContentHeight: CGFloat = 360
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+    let content: Content
+
+    @State private var contentHeight: CGFloat = 0
+
+    init(
+        title: String,
+        subtitle: String? = nil,
+        confirmTitle: String = "保存",
+        confirmDisabled: Bool = false,
+        showsCancel: Bool = true,
+        maxContentHeight: CGFloat = 360,
+        onCancel: @escaping () -> Void,
+        onConfirm: @escaping () -> Void,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.confirmTitle = confirmTitle
+        self.confirmDisabled = confirmDisabled
+        self.showsCancel = showsCancel
+        self.maxContentHeight = maxContentHeight
+        self.onCancel = onCancel
+        self.onConfirm = onConfirm
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).textPrimary()
+                if let subtitle {
+                    Text(subtitle).textSecondary(.caption)
+                }
+            }
+
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        GeometryReader { proxy in
+                            Color.clear.preference(key: DialogHeightKey.self,
+                                                   value: proxy.size.height)
+                        }
+                    )
+            }
+            .frame(height: min(max(contentHeight, 1), maxContentHeight))
+            .scrollBounceBehavior(.basedOnSize)
+            .onPreferenceChange(DialogHeightKey.self) { contentHeight = $0 }
+
+            HStack(spacing: 10) {
+                if showsCancel {
+                    Button(action: onCancel) {
+                        Text("取消")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 44)
+                            .background(Color(.secondarySystemBackground), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Button(action: onConfirm) {
+                    Text(confirmTitle)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                        .background(confirmDisabled ? Color.blue.opacity(0.35) : Color.blue,
+                                    in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(confirmDisabled)
+            }
+        }
+        .padding(18)
+        .frame(width: 330)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.18), radius: 30, y: 12)
+    }
+}
+
+/// 弹窗内的小节标题。
+struct DialogSectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text).textSecondary(.caption)
+    }
+}
+
+/// 弹窗内的输入框。
+struct DialogField: View {
+    let placeholder: String
+    @Binding var text: String
+
+    var body: some View {
+        TextField(placeholder, text: $text)
+            .font(.subheadline)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .textFieldStyle(.plain)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color(.secondarySystemBackground),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}

@@ -134,108 +134,67 @@ struct ContentView: View {
     }
 
     private var sourceListContent: some View {
-        VStack(spacing: 0) {
-            Picker("", selection: $sourceSegment) {
-                Text("开源源").tag(0)
-                Text("Telegram").tag(1)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
-            .padding(.vertical, 8)
-            // 搜索框常驻挂载：只改高度与透明度，绝不销毁 TextField，
-            // 否则聚焦时一旦被移除，焦点丢失、键盘闪退。
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-                TextField("搜索 App", text: $query)
-                    .focused($searchFocused)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .submitLabel(.search)
-                    .onSubmit { searchFocused = false }
-                if !query.isEmpty {
-                    Button {
-                        query = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
+        ScrollView {
+            LazyVStack(spacing: 12) {
+                if filtered.isEmpty && !query.isEmpty {
+                    VStack(spacing: 10) {
+                        Text("没有匹配的 App")
+                            .font(.subheadline)
                             .foregroundStyle(.secondary)
+                        Button("清除搜索") { query = "" }
+                            .buttonStyle(.bordered)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 30)
+                }
+                ForEach(filtered) { app in
+                    NavigationLink {
+                        if sourceSegment == 0 {
+                            AppDetailView(app: app, cert: cert)
+                        } else {
+                            TelegramAppDetailView(app: app)
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
+                            AsyncImage(url: app.iconURL) { img in
+                                img.resizable().scaledToFill()
+                            } placeholder: {
+                                Color.gray.opacity(0.3)
+                            }
+                            .frame(width: 48, height: 48)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(app.name).textPrimary().lineLimit(1)
+                                Text(app.subtitle).textSecondary()
+                                    .lineLimit(2)
+                                Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+").textMeta()
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption).foregroundStyle(.tertiary)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                        .contentShape(Rectangle())
+                    }
+                    .simultaneousGesture(TapGesture().onEnded {
+                        searchFocused = false
+                    })
                     .buttonStyle(.plain)
                 }
             }
-            .padding(10)
-            .background(Color(.secondarySystemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
-            .padding(.bottom, 8)
-            .frame(height: searchCollapsed ? 0 : nil, alignment: .top)
-            .opacity(searchCollapsed ? 0 : 1)
-            .clipped()
-            .allowsHitTesting(!searchCollapsed)
-            .animation(.easeInOut(duration: 0.2), value: searchCollapsed)
-            ScrollView {
-                LazyVStack(spacing: 12) {
-                    if filtered.isEmpty && !query.isEmpty {
-                        VStack(spacing: 10) {
-                            Text("没有匹配的 App")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            Button("清除搜索") { query = "" }
-                                .buttonStyle(.bordered)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 30)
-                    }
-                    ForEach(filtered) { app in
-                        NavigationLink {
-                            if sourceSegment == 0 {
-                                AppDetailView(app: app, cert: cert)
-                            } else {
-                                TelegramAppDetailView(app: app)
-                            }
-                        } label: {
-                            HStack(spacing: 12) {
-                                AsyncImage(url: app.iconURL) { img in
-                                    img.resizable().scaledToFill()
-                                } placeholder: {
-                                    Color.gray.opacity(0.3)
-                                }
-                                .frame(width: 48, height: 48)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(app.name).font(.headline).lineLimit(1)
-                                        .foregroundStyle(.primary)
-                                    Text(app.subtitle)
-                                        .font(.caption).foregroundStyle(.secondary)
-                                        .lineLimit(2)
-                                    Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+")
-                                        .font(.caption2).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption).foregroundStyle(.tertiary)
-                            }
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
-                            .contentShape(Rectangle())
-                        }
-                        .simultaneousGesture(TapGesture().onEnded {
-                            searchFocused = false
-                        })
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal)
-                .padding(.bottom, 12)
-            }
-            .scrollDismissesKeyboard(.immediately)
-            .simultaneousGesture(TapGesture().onEnded {
-                searchFocused = false
-            })
-            .onDisappear { searchFocused = false }
-            .refreshable { await store.load() }
+            .padding(.bottom, 12)
         }
+        .scrollDismissesKeyboard(.immediately)
+        .simultaneousGesture(TapGesture().onEnded {
+            searchFocused = false
+        })
+        .onDisappear { searchFocused = false }
+        .refreshable { await store.load() }
+        .safeAreaInset(edge: .top, spacing: 0) { sourceHeader }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -275,6 +234,48 @@ struct ContentView: View {
         }
     }
 
+    /// 分段 + 搜索框：浮在列表上的玻璃头，列表从它和标题下面滚过。
+    private var sourceHeader: some View {
+        VStack(spacing: 0) {
+            Picker("", selection: $sourceSegment) {
+                Text("开源源").tag(0)
+                Text("Telegram").tag(1)
+            }
+            .pickerStyle(.segmented)
+            .padding(.bottom, 8)
+            // 搜索框常驻挂载：只改高度与透明度，绝不销毁 TextField，
+            // 否则聚焦时一旦被移除，焦点丢失、键盘闪退。
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("搜索 App", text: $query)
+                    .focused($searchFocused)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.search)
+                    .onSubmit { searchFocused = false }
+                if !query.isEmpty {
+                    Button {
+                        query = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(10)
+            .background(Color(.secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .frame(height: searchCollapsed ? 0 : nil, alignment: .top)
+            .opacity(searchCollapsed ? 0 : 1)
+            .clipped()
+            .allowsHitTesting(!searchCollapsed)
+            .animation(.easeInOut(duration: 0.2), value: searchCollapsed)
+        }
+        .glassTopBar()
+    }
+
     /// 只要不是打字（滚列表、点空白、点卡片、切分段、切 Tab、键盘收起）
     /// 都会失去焦点，统一在这里把搜索框收回导航栏，并清掉输入内容，
     /// 下次展开要重新输入。
@@ -307,7 +308,7 @@ struct AppDetailView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(app.name).font(.title3.bold())
-                        Text(app.subtitle).font(.caption).foregroundStyle(.secondary)
+                        Text(app.subtitle).textSecondary()
                     }
                 }
             }
@@ -320,33 +321,37 @@ struct AppDetailView: View {
             // 这里只负责下载并打开项目；签名参数与签名动作都在「项目详情」里，
             // 不再重复一份表单，也不再直接签名安装。
             Section {
-                Button {
-                    Task { await openProject() }
-                } label: {
-                    HStack(spacing: 8) {
-                        Spacer()
-                        if busy { ProgressView() }
-                        Text(busy ? busyLabel : "下载并打开项目").bold()
-                        Spacer()
-                    }
-                }
-                .disabled(busy || app.downloadURL == nil)
-                if busy {
-                    Button(role: .destructive) {
-                        downloader.cancel()
+                // 下载按钮和取消按钮放在同一行里上下排开，
+                // 避免条件插入的第二行把列表分隔线切成两段。
+                VStack(spacing: 12) {
+                    Button {
+                        Task { await openProject() }
                     } label: {
                         HStack(spacing: 8) {
                             Spacer()
-                            Text("取消下载")
+                            if busy { ProgressView() }
+                            Text(busy ? busyLabel : "下载并打开项目").bold()
                             Spacer()
                         }
                     }
+                    .disabled(busy || app.downloadURL == nil)
+                    if busy {
+                        Button(role: .destructive) {
+                            downloader.cancel()
+                        } label: {
+                            HStack(spacing: 8) {
+                                Spacer()
+                                Text("取消下载")
+                                Spacer()
+                            }
+                        }
+                    }
                 }
+                .listRowSeparator(.hidden)
             } footer: {
                 if !status.isEmpty {
                     Text(status)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .textSecondary(.caption)
                 } else {
                     Text("下载后自动解包成项目，在项目详情里改名称/包名/版本、注入插件，再点签名安装。")
                 }
@@ -483,7 +488,7 @@ struct CertView: View {
                     Button("保存并校验") { saveAndValidate() }
                 }
                 if !message.isEmpty {
-                    Text(message).font(.caption).foregroundStyle(.secondary)
+                    Text(message).textSecondary(.caption)
                 }
             }
             .keyboardDismissOnScroll()
@@ -549,11 +554,9 @@ struct TelegramAppDetailView: View {
                     .frame(width: 64, height: 64)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(app.name).font(.headline)
-                        Text(app.subtitle).font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text("v\(app.version) · \(app.size)")
-                            .font(.caption).foregroundStyle(.secondary)
+                        Text(app.name).textPrimary()
+                        Text(app.subtitle).textSecondary()
+                        Text("v\(app.version) · \(app.size)").textMeta()
                     }
                 }
             }
