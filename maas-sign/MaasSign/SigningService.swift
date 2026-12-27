@@ -110,16 +110,15 @@ final class StdoutCapture {
 }
 
 final class SigningService {
-    func downloadSignPack(app: SourceApp, cert: CertStore,
-                          options: SignOptions = SignOptions(),
-                          progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
+    /// 只下载应用源里的 IPA 到本地，不签名；落地成项目由调用方负责。
+    func download(app: SourceApp) async throws -> URL {
         guard let url = app.downloadURL else { throw SignError.noApp }
-        _ = try cert.validate()
-        progress(.downloading)
         let (tmp, _) = try await URLSession.shared.download(from: url)
-        return try await signIPA(at: tmp, fallbackName: app.name,
-                                 fallbackVersion: app.version, icon: app.icon,
-                                 cert: cert, options: options, progress: progress)
+        let dest = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(app.name)-\(app.version).ipa")
+        try? FileManager.default.removeItem(at: dest)
+        try FileManager.default.moveItem(at: tmp, to: dest)
+        return dest
     }
 
     func signLocalPack(file: URL, cert: CertStore,

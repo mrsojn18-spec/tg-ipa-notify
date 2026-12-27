@@ -394,12 +394,16 @@ struct ProjectDetailView: View {
             Menu {
                 Button("当前证书") { metaBinding.certSlotId.wrappedValue = "" }
                 ForEach(cert.slots) { slot in
-                    Button(slot.name) { metaBinding.certSlotId.wrappedValue = slot.id }
+                    Button {
+                        metaBinding.certSlotId.wrappedValue = slot.id
+                    } label: {
+                        Text(slot.name).oneLineFit()
+                    }
                 }
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(currentCertName).font(.callout)
+                        Text(currentCertName).font(.callout).oneLineFit()
                         Text(meta.certSlotId.isEmpty ? "跟随设置里的当前证书" : "已固定该证书")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
@@ -425,8 +429,10 @@ struct ProjectDetailView: View {
                     withAnimation(.easeInOut(duration: 0.2)) { depsExpanded.toggle() }
                 }
                 .font(.caption)
+                .disabled(deps.isEmpty)
+                .opacity(deps.isEmpty ? 0.4 : 1)
             }
-            Text("\(deps.count) 条依赖项")
+            Text(deps.isEmpty ? "未解析到依赖，可能不是标准 Mach-O 包" : "\(deps.count) 条依赖项")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if depsExpanded {
@@ -456,7 +462,7 @@ struct ProjectDetailView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
-            .buttonStyle(.bordered)
+            .glassButtonStyle()
             Button {
                 sign()
             } label: {
@@ -467,12 +473,12 @@ struct ProjectDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .glassButtonStyle(prominent: true)
             .disabled(busy)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.ultraThinMaterial)
+        .glassBar()
     }
 
     // MARK: - 编辑与排序

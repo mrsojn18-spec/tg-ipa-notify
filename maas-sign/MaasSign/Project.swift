@@ -157,50 +157,71 @@ enum MachODeps {
         list(executableURL: dylibURL)
     }
 
+    /// 读取 Mach-O 的 dylib 加载命令。
+    /// 单架构包（绝大多数 IPA）是小端，fat 包头是大端，这里两种都认，
+    /// 否则 arm64 单架构包会被误判成「0 条依赖」。
     private static func list(executableURL: URL) -> [String] {
         guard let data = try? Data(contentsOf: executableURL) else { return [] }
         let bytes = [UInt8](data.prefix(2 * 1024 * 1024))
-        func u32(_ off: Int, bigEndian: Bool = false) -> UInt32 {
-            guard off + 4 <= bytes.count else { return 0 }
+
+        func u32(_ off: Int, big: Bool) -> UInt32 {
+            guard off >= 0, off + 4 <= bytes.count else { return 0 }
             let b = Array(bytes[off..<off + 4])
-            return bigEndian
+            return big
                 ? (UInt32(b[0]) << 24) | (UInt32(b[1]) << 16) | (UInt32(b[2]) << 8) | UInt32(b[3])
                 : (UInt32(b[3]) << 24) | (UInt32(b[2]) << 16) | (UInt32(b[1]) << 8) | UInt32(b[0])
         }
-        var bases: [Int] = []
-        let magic = u32(0, bigEndian: true)
-        if magic == 0xcafebabe {
-            let count = Int(u32(4, bigEndian: true))
+
+        let magicLE = u32(0, big: false)
+        let magicBE = u32(0, big: true)
+        // (起始偏移, 该架构头是否大端)
+        var slices: [(base: Int, big: Bool)] = []
+
+        if magicBE == 0xcafebabe {
+            // fat 头字段固定大端；里面的单个架构一般是小端。
+            let count = Int(u32(4, big: true))
             for i in 0..<min(count, 32) {
                 let off = 8 + i * 8
-                let cputype = u32(off, bigEndian: true)
-                if cputype == 0x0100000c || cputype == 0x01000007 {
-                    bases.append(Int(u32(off + 8, bigEndian: true)))
-                }
+                slices.append((Int(u32(off + 8, big: true)), false))
             }
-        } else if magic == 0xfeedfacf || magic == 0xfeedface {
-            bases = [0]
+        } else if magicLE == 0xfeedfacf || magicLE == 0xfeedface {
+            slices = [(0, false)]
+        } else if magicBE == 0xfeedfacf || magicBE == 0xfeedface {
+            slices = [(0, true)]
         }
+
         var deps: [String] = []
-        let loadCmds: Set<UInt32> = [0xc, 0x80000018, 0x1f, 0x80000023, 0x8000001c]
-        for base in bases {
-            guard base + 32 <= bytes.count else { continue }
-            guard u32(base) == 0xfeedfacf || u32(base) == 0xfeedface else { continue }
-            let ncmds = Int(u32(base + 16))
-            var cursor = base + 32
+        let loadCmds: Set<UInt32> = [
+            0xc,          // LC_LOAD_DYLIB
+            0x80000018,   // LC_LOAD_WEAK_DYLIB
+            0x1f, 0x8000001f, // LC_REEXPORT_DYLIB
+            0x20, 0x80000020, // LC_LAZY_LOAD_DYLIB
+            0x80000023    // LC_LOAD_UPWARD_DYLIB
+        ]
+
+        for slice in slices {
+            let base = slice.base
+            let big = slice.big
+            guard base + 28 <= bytes.count else { continue }
+            let magic = u32(base, big: big)
+            guard magic == 0xfeedfacf || magic == 0xfeedface else { continue }
+            let headerSize = magic == 0xfeedfacf ? 32 : 28
+            let ncmds = Int(u32(base + 16, big: big))
+            var cursor = base + headerSize
             for _ in 0..<ncmds {
                 guard cursor + 8 <= bytes.count else { break }
-                let cmd = u32(cursor)
-                let size = Int(u32(cursor + 4))
+                let cmd = u32(cursor, big: big)
+                let size = Int(u32(cursor + 4, big: big))
                 guard size > 0, cursor + size <= bytes.count else { break }
                 if loadCmds.contains(cmd) {
-                    let nameOff = Int(u32(cursor + 8))
+                    let nameOff = Int(u32(cursor + 8, big: big))
                     var end = cursor + nameOff
                     var chars: [UInt8] = []
                     while end < bytes.count, bytes[end] != 0 {
                         chars.append(bytes[end]); end += 1
                     }
-                    if let s = String(bytes: chars, encoding: .utf8), !deps.contains(s) {
+                    if let s = String(bytes: chars, encoding: .utf8),
+                       !s.isEmpty, !deps.contains(s) {
                         deps.append(s)
                     }
                 }

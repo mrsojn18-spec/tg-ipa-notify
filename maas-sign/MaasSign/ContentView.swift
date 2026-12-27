@@ -51,7 +51,10 @@ struct ContentView: View {
     private static func applyTabBarTint(_ name: String) {
         let color = UIColor(AccentColor.color(name))
         let appearance = UITabBarAppearance()
-        appearance.configureWithDefaultBackground()
+        // 底栏保持玻璃：背景透明 + 超薄模糊，列表内容能透出来。
+        appearance.configureWithTransparentBackground()
+        appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
+        appearance.backgroundColor = .clear
         let item = UITabBarItemAppearance()
         item.selected.iconColor = color
         item.selected.titleTextAttributes = [.foregroundColor: color]
@@ -282,16 +285,11 @@ struct ContentView: View {
 }
 
 struct AppDetailView: View {
-    @State private var signLogShow = false
     let app: SourceApp
     @ObservedObject var cert: CertStore
     @State private var status = ""
     @State private var busy = false
-    @StateObject private var installer = Installer()
-    @State private var showInstall = false
-    @AppStorage("auto-install") private var autoInstall = true
-    @State private var options = SignOptions()
-    @State private var showDylibPicker = false
+    @State private var openedProject: ProjectMeta?
 
     var body: some View {
         List {
@@ -314,31 +312,16 @@ struct AppDetailView: View {
                 LabeledContent("最低系统", value: "iOS \(app.min_os)+")
                 LabeledContent("更新", value: String(app.date.prefix(10)))
             }
-            Section("签名选项（留空用原值）") {
-                TextField("自定义名称", text: $options.customName)
-                TextField("自定义包名 Bundle ID", text: $options.customBundleId)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                TextField("自定义版本号", text: $options.customVersion)
-                    .autocorrectionDisabled()
-                Toggle("移除扩展（PlugIns/Watch）", isOn: $options.removeExtensions)
-            }
-            Section("注入 dylib") {
-                ForEach(options.injectionFiles, id: \.path) { file in
-                    Text(file.lastPathComponent)
-                }
-                .onDelete { options.injectionFiles.remove(atOffsets: $0) }
-                Button("添加 dylib 文件") { showDylibPicker = true }
-                Toggle("同时注入扩展", isOn: $options.injectIntoExtensions)
-            }
+            // 这里只负责下载并打开项目；签名参数与签名动作都在「项目详情」里，
+            // 不再重复一份表单，也不再直接签名安装。
             Section {
                 Button {
-                    Task { await downloadAndSign() }
+                    Task { await openProject() }
                 } label: {
                     HStack {
                         Spacer()
                         if busy { ProgressView() }
-                        Text(busy ? "处理中…" : "签名安装").bold()
+                        Text(busy ? "下载中…" : "下载并打开项目").bold()
                         Spacer()
                     }
                 }
@@ -346,6 +329,8 @@ struct AppDetailView: View {
                 if !status.isEmpty {
                     Text(status).font(.caption).foregroundStyle(.secondary)
                 }
+            } footer: {
+                Text("下载后自动解包成项目，在项目详情里改名称/包名/版本、注入插件，再点签名安装。")
             }
             if let repo = app.repoURL {
                 Section {
@@ -353,71 +338,32 @@ struct AppDetailView: View {
                 }
             }
         }
-        .keyboardDismissOnScroll()
-        .keyboardDoneBar()
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showInstall) {
-            if let url = installer.installURL {
-                SafariView(url: url)
-                    .ignoresSafeArea()
-            }
-        }
-        .sheet(isPresented: $showDylibPicker) {
-            DocumentPicker { urls in
-                options.injectionFiles.append(contentsOf:
-                    urls.filter { $0.pathExtension.lowercased() == "dylib" })
-            }
-        }
-        .onChange(of: installer.payloadStarted) { started in
-            if started { showInstall = false }
-        }
-        .onChange(of: installer.needsSafari) { needed in
-            if needed { showInstall = true }
-        }
-        .onChange(of: installer.installStatus) { text in
-            if !text.isEmpty { status = text }
-        }
-        .sheet(isPresented: $signLogShow) { SignLogView() }
-        .onChange(of: SignLog.shared.show) { show in
-            if show { signLogShow = true }
+        .navigationDestination(item: $openedProject) { meta in
+            ProjectDetailView(meta: meta, cert: cert)
         }
     }
 
-    private func downloadAndSign() async {
-        guard cert.hasP12, cert.hasProfile else {
-            status = "先在「设置 → 签名证书」导入证书（p12 + 描述文件）"
-            return
-        }
+    /// 下载源里的 IPA、落地到 Downloads、解包成项目，然后直接进项目详情。
+    private func openProject() async {
         busy = true
+        status = "下载中…"
         defer { busy = false }
-        SignLog.shared.begin(app.name)
-        SignLog.shared.log("System", "版本 \(app.version)")
         do {
-            let signed = try await SigningService().downloadSignPack(
-                app: app, cert: cert, options: options) { stage in
-                Task { @MainActor in
-                    status = stage.rawValue + "…"
-                    SignLog.shared.log("Signer", stage.rawValue)
-                }
-            }
-            SignLog.shared.log("Signer", "签名完成 \(signed.name) \(signed.version)")
-            SignLog.shared.installAction = { [installer] in
-                try? installer.prepare(signed)
-            }
-            if autoInstall {
-                SignLog.shared.log("Install", "唤起系统安装…")
-                try installer.prepare(signed)
-                status = installer.installStatus
-            } else {
-                status = "已签名，已存入「应用-已签名」"
-            }
-            SignLog.shared.finish(ok: true, file: signed.ipaURL)
+            let tmp = try await SigningService().download(app: app)
+            let name = "\(app.name)-\(app.version).ipa"
+            let dest = FileStore.downloads.appendingPathComponent(name)
+            try? FileManager.default.removeItem(at: dest)
+            try FileManager.default.copyItem(at: tmp, to: dest)
+            try? FileManager.default.removeItem(at: tmp)
+            status = "解包中…"
+            let meta = try ProjectStore.create(from: dest)
+            status = ""
+            openedProject = meta
         } catch {
             status = "失败：\(error.localizedDescription)"
-            SignLog.shared.log("System", "失败：\(error.localizedDescription)")
-            SignLog.shared.finish(ok: false)
-            LogStore.append("签名失败 \(app.name)：\(error.localizedDescription)")
+            LogStore.append("下载创建项目失败 \(app.name)：\(error.localizedDescription)")
         }
     }
 }
@@ -440,7 +386,7 @@ struct CertView: View {
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(slot.name).foregroundStyle(.primary)
+                                    Text(slot.name).foregroundStyle(.primary).oneLineFit()
                                     Text(cert.slotSummary(slot))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
@@ -461,7 +407,13 @@ struct CertView: View {
                     LabeledContent("p12 证书", value: cert.hasP12 ? "已导入" : "未导入")
                     LabeledContent("描述文件", value: cert.hasProfile ? "已导入" : "未导入")
                     if let name = cert.certName {
-                        LabeledContent("证书名称", value: name)
+                        HStack(spacing: 12) {
+                            Text("证书名称")
+                            Spacer(minLength: 8)
+                            Text(name)
+                                .foregroundStyle(.secondary)
+                                .oneLineFit()
+                        }
                     }
                     if let summary = cert.profileSummary {
                         LabeledContent("描述文件信息", value: summary)

@@ -519,6 +519,7 @@ struct SignedInfoView: View {
                         Text(displayCertName.isEmpty
                              ? "旧版本签的名，没有记录证书"
                              : displayCertName)
+                            .oneLineFit()
                             .textSelection(.enabled)
                         Spacer()
                         if !displayCertName.isEmpty {
@@ -529,8 +530,13 @@ struct SignedInfoView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    LabeledContent("描述文件",
-                                   value: displayProfileName.isEmpty ? "—" : displayProfileName)
+                    HStack(spacing: 12) {
+                        Text("描述文件")
+                        Spacer(minLength: 8)
+                        Text(displayProfileName.isEmpty ? "—" : displayProfileName)
+                            .foregroundStyle(.secondary)
+                            .oneLineFit()
+                    }
                     LabeledContent("团队",
                                    value: displayTeam.isEmpty ? "—" : displayTeam)
                     if displayCertName.isEmpty {

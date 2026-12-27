@@ -592,7 +592,7 @@ struct BatchSettingsView: View {
                     Picker("证书", selection: $queue.settings.certSlotId) {
                         Text("未选择").tag("")
                         ForEach(certStore.slots) { slot in
-                            Text(slot.name).tag(slot.id)
+                            Text(slot.name).oneLineFit().tag(slot.id)
                         }
                     }
                 }
