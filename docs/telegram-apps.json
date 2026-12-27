@@ -1,5 +1,29 @@
 [
   {
+    "name": "WQFiles",
+    "subtitle": "WQFiles-0.9.94_秋名山.ipa",
+    "icon": "",
+    "version": "0.9.94",
+    "date": "2026-12-27T17:22:01+00:00",
+    "size": "4.2 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/kolbicz/WQFiles",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6914",
+        ""
+      ]
+    ],
+    "search": "wqfiles-0.9.94_秋名山.ipa"
+  },
+  {
     "name": "语音计算器",
     "subtitle": "语音计算器-1.4.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c2/2f/78/c22f7892-f94a-eb15-75c9-596af50a8c86/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/100x100bb.jpg",
@@ -84,30 +108,6 @@
       ]
     ],
     "search": "fpsync_1.0.7(6)_i4授权.ipa"
-  },
-  {
-    "name": "WQFiles",
-    "subtitle": "WQFiles_0.9.93_秋名山.ipa",
-    "icon": "",
-    "version": "0.9.93",
-    "date": "2026-12-27T08:34:03+00:00",
-    "size": "4.2 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/kolbicz/WQFiles",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6898",
-        ""
-      ]
-    ],
-    "search": "wqfiles_0.9.93_秋名山.ipa"
   },
   {
     "name": "FilzaJailed",
