@@ -1,5 +1,29 @@
 [
   {
+    "name": "lara f2",
+    "subtitle": "lara-f2_1.0.21_秋名山.ipa",
+    "icon": "",
+    "version": "1.0.21",
+    "date": "2026-12-27T09:27:02+00:00",
+    "size": "6.4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6900",
+        ""
+      ]
+    ],
+    "search": "lara-f2_1.0.21_秋名山.ipa"
+  },
+  {
     "name": "WQFiles",
     "subtitle": "WQFiles_0.9.93_秋名山.ipa",
     "icon": "",
@@ -41,30 +65,6 @@
       ]
     ],
     "search": "filzajailed27_3.4_秋名山.ipa"
-  },
-  {
-    "name": "lara f2",
-    "subtitle": "lara-f2_1.0.16_秋名山.ipa",
-    "icon": "",
-    "version": "1.0.16",
-    "date": "2026-12-27T06:37:37+00:00",
-    "size": "5.9 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/Ping-2o/lara-f2",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6896",
-        ""
-      ]
-    ],
-    "search": "lara-f2_1.0.16_秋名山.ipa"
   },
   {
     "name": "Cyanide",
