@@ -1,5 +1,29 @@
 [
   {
+    "name": "lara f2",
+    "subtitle": "lara-f2_1.0.24_秋名山.ipa",
+    "icon": "",
+    "version": "1.0.24",
+    "date": "2026-12-27T10:42:03+00:00",
+    "size": "6.8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6904",
+        ""
+      ]
+    ],
+    "search": "lara-f2_1.0.24_秋名山.ipa"
+  },
+  {
     "name": "FPSync (6) i4授权",
     "subtitle": "FPSync_1.0.7(6)_i4授权.ipa",
     "icon": "",
@@ -17,30 +41,6 @@
       ]
     ],
     "search": "fpsync_1.0.7(6)_i4授权.ipa"
-  },
-  {
-    "name": "lara f2",
-    "subtitle": "lara-f2_1.0.21_秋名山.ipa",
-    "icon": "",
-    "version": "1.0.21",
-    "date": "2026-12-27T09:27:02+00:00",
-    "size": "6.4 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/Ping-2o/lara-f2",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6900",
-        ""
-      ]
-    ],
-    "search": "lara-f2_1.0.21_秋名山.ipa"
   },
   {
     "name": "WQFiles",
@@ -155,7 +155,7 @@
   {
     "name": "快手 赛博版",
     "subtitle": "快手_14.11.40_赛博版_秋名山.ipa",
-    "icon": "https://cdn5.telesco.pe/file/Mvk5ZAa6C9KBZCfuiH3r44_Ea51oRf7c_8i1keauZ4zxrGxmmDNDKnO7p6bUU9MtAzOfVMDORN4TgfQbyhslvfzu6T7X9kcVyKj4OjqHGscmUPoDuvqiWlf9rZ8qshGUDIpj-RAoxLhtzo84vNh_t0GE69Oo1IKQ9K6e5QgJVt5LUpW94SGLu615Ahb8q8razFGTwI7_zoYLG1Nv0H1XzkOUHoaDOa00NCmmx8EqVUFJySt0CVn0LNKH97Zl_HX6yB1shJ9LSWQthiIRDH5exh6L1z8jnub3Cur2rgJ226KLfL-h50qPzbhqwdXfHHosBtLUvG94nmrqUVP5k6Uduw.jpg",
+    "icon": "",
     "version": "14.11.40",
     "date": "2026-12-25T23:11:58+00:00",
     "size": "304.8 MB",
