@@ -1,16 +1,13 @@
 import SwiftUI
 
-/// 液态玻璃胶囊：iOS 26 用系统玻璃（内容从下面滑过时会被折射、模糊、带高光），
-/// 低版本退回超薄材质兜底。
+/// 玻璃胶囊：配方和底栏完全一致——底栏用的是
+/// `UIBlurEffect(style: .systemUltraThinMaterial)` + 透明底，
+/// 这里也只用 `.ultraThinMaterial`，内容从下面滑过时会被模糊透出。
+/// 早前用 `.glassEffect(.clear/.regular)`，在浅灰底上会渲染成一整块实心白，
+/// 既不透出内容、也吃掉选中块，所以不再用。
 extension View {
-    @ViewBuilder
     func glassCapsule() -> some View {
-        if #available(iOS 26.0, *) {
-            // 和底栏同一档通透度：用 clear 变体，后面的内容能透出来。
-            self.glassEffect(.clear, in: .capsule)
-        } else {
-            self.background(.ultraThinMaterial, in: Capsule(style: .continuous))
-        }
+        self.background(.ultraThinMaterial, in: Capsule(style: .continuous))
     }
 }
 
@@ -24,8 +21,8 @@ struct GlassSegmentPicker: View {
     @Namespace private var pill
     @AppStorage("accent") private var accent = "red"
 
-    /// 选中块：半透明白色高亮，和底栏选中项一个性质，后面的卡片能隐约透出。
-    private var pillColor: Color { Color.white.opacity(0.55) }
+    /// 选中块：跟底栏选中项一样是半透明灰白高亮（不是实心白），玻璃上看得出来、又不挡透。
+    private var pillColor: Color { Color(.tertiarySystemFill) }
     /// 选中文字：跟底栏一样用主题色。
     private var selectedColor: Color { AccentColor.color(accent) }
 
