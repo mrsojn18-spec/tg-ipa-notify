@@ -25,14 +25,18 @@ struct GlassSegmentPicker: View {
     @AppStorage("segment-style") private var style = "A"
 
     var body: some View {
-        if style == "B", #available(iOS 26.0, *) {
-            GlassCapsuleSegments(selection: $selection, titles: titles)
-        } else {
-            NativeSegmented(selection: $selection,
-                            titles: titles,
-                            accent: UIColor(AccentColor.color(accent)))
-                .frame(maxWidth: .infinity)
+        Group {
+            if style == "B", #available(iOS 26.0, *) {
+                GlassCapsuleSegments(selection: $selection, titles: titles)
+            } else {
+                NativeSegmented(selection: $selection,
+                                titles: titles,
+                                accent: UIColor(AccentColor.color(accent)))
+                    .frame(maxWidth: .infinity)
+            }
         }
+        // 极轻的一层投影：让它像浮在卡片之上，而不是贴上去。
+        .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
     }
 }
 
@@ -124,10 +128,11 @@ private struct NativeSegmented: UIViewRepresentable {
 struct FloatingSegmentHeader: View {
     @Binding var selection: Int
     let titles: [String]
-    /// 控件上沿到导航栏/搜索框玻璃下沿的留白。带搜索框的页面传 0，避免露出清晰内容带。
-    var topPadding: CGFloat = 6
-    /// 控件下沿留白。
-    var bottomPadding: CGFloat = 6
+    /// 控件上沿到导航栏/搜索框玻璃下沿的留白。默认 0：贴住上方玻璃，滚动时内容从控件下穿过，
+    /// 不会在控件上方留下一条清晰的卡片边，也不会显得“贴在卡片上”。
+    var topPadding: CGFloat = 0
+    /// 控件下沿留白。默认 0，让下面的卡片紧贴控件，看起来是浮在内容上的一层。
+    var bottomPadding: CGFloat = 0
 
     var body: some View {
         GlassSegmentPicker(selection: $selection, titles: titles)
