@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 页内搜索胶囊：点导航栏放大镜后出现，独立固定在标题下沿。
 /// 背景走 glassCapsule()：iOS 26 是系统液态玻璃，内容从它底下滑过时会被折射/模糊。
@@ -71,77 +72,120 @@ struct InlineSearchButton: View {
     }
 }
 
-/// 顶部玻璃搜索栏，自己控制开关状态。
-/// 不用系统 `.searchable` + `.searchToolbarBehavior(.minimize)`：
-/// iOS 27 在 TabView 里关搜索时系统状态不同步，第二次起 X 关不掉。
-/// 外观照系统那种：右上角放大镜，点开整条玻璃搜索框占标题位，右边 X 收起。
+/// 顶部搜索：直接用系统 UISearchController，不再手绘。
+/// 手绘版和原生的差距在固定宽度、没有放大镜展开成搜索框的形变动画、
+/// X 是独立按钮不和搜索框融合、字号偏小。系统搜索控制器这些全是原生的：
+/// 工具栏里的放大镜玻璃钮点开展开、右边 X 收起、键盘和取消行为都跟系统走。
+/// 之前关不掉的是 SwiftUI `.searchable` + 最小化工具栏那一层的状态 bug，
+/// UIKit 的 searchController 不走那条路。
 struct ControlledTopSearch: ViewModifier {
     @Binding var text: String
     var placeholder: String
-    var fieldWidth: CGFloat
-    @State private var presented = false
-    @FocusState private var focused: Bool
+    /// 旧手绘版的固定宽度参数，系统搜索栏自适应宽度，不再使用。
+    var fieldWidth: CGFloat = 240
 
     func body(content: Content) -> some View {
-        content
-            .toolbar {
-                if presented {
-                    ToolbarItem(placement: .principal) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            TextField(placeholder, text: $text)
-                                .textFieldStyle(.plain)
-                                .font(.subheadline)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .submitLabel(.search)
-                                .focused($focused)
-                                .onSubmit { focused = false }
-                            if !text.isEmpty {
-                                Button {
-                                    text = ""
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.tertiary)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel("清空搜索")
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .frame(width: fieldWidth)
-                        .glassCapsule()
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        if presented {
-                            focused = false
-                            withAnimation(.snappy(duration: 0.2)) {
-                                presented = false
-                                text = ""
-                            }
-                        } else {
-                            withAnimation(.snappy(duration: 0.2)) {
-                                presented = true
-                            }
-                        }
-                    } label: {
-                        Image(systemName: presented ? "xmark" : "magnifyingglass")
-                    }
-                    .accessibilityLabel(presented ? "关闭搜索" : "搜索")
-                }
+        content.background {
+            NativeSearchInstaller(text: $text, placeholder: placeholder)
+                .frame(width: 0, height: 0)
+        }
+    }
+}
+
+private struct NativeSearchInstaller: UIViewControllerRepresentable {
+    @Binding var text: String
+    var placeholder: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
+
+    func makeUIViewController(context: Context) -> InstallerViewController {
+        let vc = InstallerViewController()
+        vc.coordinator = context.coordinator
+        vc.placeholder = placeholder
+        return vc
+    }
+
+    func updateUIViewController(_ vc: InstallerViewController, context: Context) {
+        vc.placeholder = placeholder
+        let searchBar = context.coordinator.searchController.searchBar
+        if searchBar.placeholder != placeholder {
+            searchBar.placeholder = placeholder
+        }
+        if searchBar.text != text {
+            searchBar.text = text
+        }
+    }
+
+    static func dismantleUIViewController(_ vc: InstallerViewController,
+                                          coordinator: Coordinator) {
+        vc.uninstall()
+    }
+
+    final class Coordinator: NSObject, UISearchResultsUpdating, UISearchBarDelegate {
+        private let text: Binding<String>
+        let searchController = UISearchController(searchResultsController: nil)
+
+        init(text: Binding<String>) {
+            self.text = text
+            super.init()
+            searchController.searchResultsUpdater = self
+            searchController.searchBar.delegate = self
+            searchController.obscuresBackgroundDuringPresentation = false
+            searchController.hidesNavigationBarDuringPresentation = false
+            searchController.searchBar.autocapitalizationType = .none
+            searchController.searchBar.autocorrectionType = .no
+        }
+
+        func updateSearchResults(for searchController: UISearchController) {
+            let value = searchController.searchBar.text ?? ""
+            if text.wrappedValue != value {
+                text.wrappedValue = value
             }
-            .onChange(of: presented) { _, isPresented in
-                guard isPresented else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                    if presented { focused = true }
-                }
+        }
+
+        func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
+            text.wrappedValue = ""
+        }
+    }
+
+    final class InstallerViewController: UIViewController {
+        var coordinator: Coordinator?
+        var placeholder = ""
+        private weak var installedItem: UINavigationItem?
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            install()
+        }
+
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            if parent != nil { install() }
+        }
+
+        private func install() {
+            guard let coordinator, installedItem == nil else { return }
+            // SwiftUI 页面对应的宿主控制器在父链上，它的 navigationItem
+            // 就是导航栏用的那一份。
+            var target = parent
+            while let vc = target, vc.navigationController == nil {
+                target = vc.parent
             }
+            guard let item = target?.navigationItem else { return }
+            coordinator.searchController.searchBar.placeholder = placeholder
+            item.searchController = coordinator.searchController
+            // inline = 放进工具栏，iOS 26/27 收起时是放大镜玻璃钮。
+            item.preferredSearchBarPlacement = .inline
+            item.hidesSearchBarWhenScrolling = false
+            installedItem = item
+        }
+
+        func uninstall() {
+            if installedItem?.searchController === coordinator?.searchController {
+                installedItem?.searchController = nil
+            }
+            installedItem = nil
+        }
     }
 }
 
