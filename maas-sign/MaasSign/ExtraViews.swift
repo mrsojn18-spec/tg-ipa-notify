@@ -811,7 +811,7 @@ struct SignedAppsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .softTopEdge()
+        .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -1022,7 +1022,7 @@ struct FilesView: View {
             .background(Color(.systemGroupedBackground))
             .keyboardDismissOnScroll()
             .keyboardDoneBar()
-            .softTopEdge()
+            .topEdgeBlur()
             .safeAreaInset(edge: .top, spacing: 0) {
                 if searching {
                     FixedSearchBar(text: $query, placeholder: "搜索文件")
@@ -1236,7 +1236,7 @@ struct FileBrowserView: View {
         }
         .keyboardDismissOnScroll()
         .keyboardDoneBar()
-        .softTopEdge()
+        .topEdgeBlur()
         .safeAreaInset(edge: .top, spacing: 0) {
             if searching {
                 FixedSearchBar(text: $query, placeholder: "搜索文件")
@@ -1730,7 +1730,7 @@ struct UnsignedAppsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .softTopEdge()
+        .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -1858,7 +1858,7 @@ struct DownloadsView: View {
             }
             .keyboardDismissOnScroll()
             .keyboardDoneBar()
-            .softTopEdge()
+            .topEdgeBlur()
             .navigationTitle("下载")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

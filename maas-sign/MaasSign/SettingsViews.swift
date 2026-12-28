@@ -112,7 +112,7 @@ struct SettingsView: View {
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
-            .softTopEdge()
+            .topEdgeBlur()
             .navigationTitle("设置")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { cert.refresh() }

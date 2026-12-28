@@ -203,7 +203,7 @@ struct ContentView: View {
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load() }
         .background(Color(.systemGroupedBackground))
-        .softTopEdge()
+        .topEdgeBlur()
         .safeAreaInset(edge: .top, spacing: 0) {
             if searching {
                 FixedSearchBar(text: $query, placeholder: "搜索 App")

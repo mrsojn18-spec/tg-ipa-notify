@@ -44,12 +44,12 @@ enum GlassChrome {
 }
 
 extension View {
-    /// 顶部滚动边缘效果改成「软」：内容从导航栏底下经过时是渐变模糊淡出，
-    /// 不再出现系统的那条 1px 硬分隔线/色差硬边。低版本无副作用。
+    /// 顶部滚动边缘交给系统默认：内容从导航栏底下经过时会被真正模糊掉，
+    /// 而不是之前 `.soft` 那种只做淡出、字还读得出来。低版本无副作用。
     @ViewBuilder
-    func softTopEdge() -> some View {
+    func topEdgeBlur() -> some View {
         if #available(iOS 26.0, *) {
-            self.scrollEdgeEffectStyle(.soft, for: .top)
+            self.scrollEdgeEffectStyle(.automatic, for: .top)
         } else {
             self
         }

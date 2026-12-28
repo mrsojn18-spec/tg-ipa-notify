@@ -54,7 +54,7 @@ struct BatchView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
-        .softTopEdge()
+        .topEdgeBlur()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -491,7 +491,7 @@ private struct BatchSourcePicker: View {
                 }
             }
             .background(Color(.systemGroupedBackground))
-            .softTopEdge()
+            .topEdgeBlur()
             .safeAreaInset(edge: .top, spacing: 0) {
                 if searching {
                     FixedSearchBar(text: $query, placeholder: "搜索名称")
