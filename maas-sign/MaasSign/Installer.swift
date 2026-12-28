@@ -39,6 +39,7 @@ final class Installer: ObservableObject {
     }
 
     func prepare(_ signed: SignedApp) throws {
+        // onFinish 由调用方在 prepare 前绑定；这里不清除，只保证只触发一次。
         payloadStarted = false
         installStatus = "已签名，正在唤起系统安装…"
         emit("IPA \(signed.ipaURL.lastPathComponent)")
@@ -53,9 +54,12 @@ final class Installer: ObservableObject {
         }
         server.onPayloadFinish = { [weak self] in
             DispatchQueue.main.async {
-                self?.installStatus = "安装包已交给系统，正在安装。装完回桌面看图标。"
-                self?.emit("安装包已交给系统，正在安装")
-                self?.onFinish?()
+                guard let self else { return }
+                self.installStatus = "安装包已交给系统，正在安装。装完回桌面看图标。"
+                self.emit("安装包已交给系统，正在安装")
+                let finish = self.onFinish
+                self.onFinish = nil
+                finish?()
             }
         }
         try server.start()
