@@ -29,6 +29,7 @@ struct CertDetailView: View {
                 Text(copied).textSecondary(.caption)
             }
         }
+        .topEdgeBlur()
         .navigationTitle("证书详情")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { load() }
@@ -568,6 +569,7 @@ struct SignedInfoView: View {
                     Text(copied).textSecondary(.caption)
                 }
             }
+            .topEdgeBlur()
             .navigationTitle("签名信息")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

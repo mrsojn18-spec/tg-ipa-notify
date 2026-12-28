@@ -116,6 +116,7 @@ struct ProjectDetailView: View {
             .sheet(isPresented: $showDeps) {
                 NavigationStack {
                     List(deps, id: \.self) { Text($0).font(.caption).lineLimit(2) }
+                        .topEdgeBlur()
                         .navigationTitle("主程序依赖")
                         .navigationBarTitleDisplayMode(.inline)
                 }
@@ -605,6 +606,7 @@ struct ProjectDetailView: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
+            .topEdgeBlur()
             .navigationTitle("插件顺序")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1035,6 +1037,7 @@ struct FilesView: View {
                         .transition(.opacity)
                 }
             }
+            .topEdgeBlur()
             .navigationTitle("文件")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1249,6 +1252,7 @@ struct FileBrowserView: View {
                     .transition(.opacity)
             }
         }
+        .topEdgeBlur()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -1392,6 +1396,7 @@ struct RecordDetailView: View {
                 }
             }
         }
+        .topEdgeBlur()
         .navigationTitle(record.name)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showInstall) {
@@ -1516,6 +1521,7 @@ struct StorageView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+        .topEdgeBlur()
         .navigationTitle("清理空间")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { reload() }
@@ -1669,6 +1675,7 @@ struct AppsTabView: View {
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
             // 标题留在导航栏；分段条做成吸顶的悬浮玻璃胶囊，和应用源一致。
+            .topEdgeBlur()
             .navigationTitle("应用")
         }
     }

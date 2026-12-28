@@ -97,6 +97,7 @@ struct PluginManagerView: View {
                 }
             }
         }
+        .topEdgeBlur()
         .navigationTitle("插件管理")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -242,6 +243,7 @@ private struct PluginDetailView: View {
                     }
                 }
             }
+            .topEdgeBlur()
             .navigationTitle("插件详情")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

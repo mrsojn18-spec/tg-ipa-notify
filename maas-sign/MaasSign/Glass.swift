@@ -49,7 +49,7 @@ extension View {
     @ViewBuilder
     func topEdgeBlur() -> some View {
         if #available(iOS 26.0, *) {
-            self.scrollEdgeEffectStyle(.automatic, for: .top)
+            self.scrollEdgeEffectStyle(.soft, for: .top)
         } else {
             self
         }

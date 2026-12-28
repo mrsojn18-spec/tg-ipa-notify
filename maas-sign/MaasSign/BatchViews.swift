@@ -498,6 +498,7 @@ private struct BatchSourcePicker: View {
                         .transition(.opacity)
                 }
             }
+            .topEdgeBlur()
             .navigationTitle("选择应用")
             .keyboardAwareBottomBar { pickerBottomBar }
             .toolbar {

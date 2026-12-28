@@ -220,6 +220,7 @@ struct ThemeView: View {
                 }
             }
         }
+        .topEdgeBlur()
         .navigationTitle("软件主题")
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -243,6 +244,7 @@ struct AppConfigView: View {
             Text("关掉自动安装后签名只存入已签名列表，手动安装或导出。")
                 .font(.caption).foregroundStyle(.secondary)
         }
+        .topEdgeBlur()
         .navigationTitle("应用配置")
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -259,6 +261,7 @@ struct FeedbackView: View {
                 }
             }
         }
+        .topEdgeBlur()
         .navigationTitle("工单反馈")
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -346,6 +349,7 @@ struct SoftwareSettingsView: View {
                 }
             }
         }
+        .topEdgeBlur()
         .navigationTitle("软件设置")
             .navigationBarTitleDisplayMode(.inline)
         .alert("发现新版本 v\(newVersion)", isPresented: $showUpdateAlert) {
@@ -529,6 +533,7 @@ struct TextPageView: View {
             Text(text).frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
         }
+        .topEdgeBlur()
         .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -549,6 +554,7 @@ struct URLSchemeView: View {
                 }
             }
         }
+        .topEdgeBlur()
         .navigationTitle("URL Scheme")
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -563,6 +569,7 @@ struct LogView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
         }
+        .topEdgeBlur()
         .navigationTitle("日志")
             .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -621,6 +628,7 @@ struct GitHubTokenView: View {
         }
         .keyboardDismissOnScroll()
         .keyboardDoneBar()
+        .topEdgeBlur()
         .navigationTitle("GitHub 令牌")
             .navigationBarTitleDisplayMode(.inline)
         .onAppear { saved = GitHubToken.load() != nil }
@@ -649,6 +657,7 @@ struct BackupView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+        .topEdgeBlur()
         .navigationTitle("备份与还原")
             .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $importing) {
@@ -717,6 +726,7 @@ struct TabOrderView: View {
             }
         }
         .environment(\.editMode, .constant(.active))
+        .topEdgeBlur()
         .navigationTitle("导航栏调整")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

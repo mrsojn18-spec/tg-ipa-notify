@@ -109,6 +109,7 @@ struct TaskDiagnosticsView: View {
                     }
                 }
             }
+            .topEdgeBlur()
             .navigationTitle("任务诊断")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -188,6 +189,7 @@ struct CrashDiagnosticsView: View {
                     }
                 }
             }
+            .topEdgeBlur()
             .navigationTitle("崩溃诊断")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

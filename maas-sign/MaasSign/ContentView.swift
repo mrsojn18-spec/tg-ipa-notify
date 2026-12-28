@@ -210,6 +210,7 @@ struct ContentView: View {
                     .transition(.opacity)
             }
         }
+        .topEdgeBlur()
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -303,6 +304,7 @@ struct AppDetailView: View {
                 }
             }
         }
+        .topEdgeBlur()
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $openedProject) { meta in
@@ -434,6 +436,7 @@ struct CertView: View {
             }
             .keyboardDismissOnScroll()
             .keyboardDoneBar()
+            .topEdgeBlur()
             .navigationTitle("签名证书")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $importing) {
@@ -518,6 +521,7 @@ struct TelegramAppDetailView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+        .topEdgeBlur()
         .navigationTitle(app.name)
             .navigationBarTitleDisplayMode(.inline)
     }
