@@ -31,7 +31,7 @@ struct GlassSegmentPicker: View {
 
     var body: some View {
         Group {
-            if style == "B", #available(iOS 26.0, *) {
+            if #available(iOS 26.0, *) {
                 GlassCapsuleSegments(selection: $selection, titles: titles)
             } else {
                 NativeSegmented(selection: $selection,
@@ -56,6 +56,7 @@ private struct GlassCapsuleSegments: View {
     @AppStorage("accent") private var accent = "red"
     /// 整条实测宽度，拖动时用它换算每段宽度。
     @State private var trackWidth: CGFloat = 0
+    @Namespace private var pill
 
     var body: some View {
         HStack(spacing: 0) {
@@ -79,6 +80,7 @@ private struct GlassCapsuleSegments: View {
                                         .strokeBorder(Color.white.opacity(0.85), lineWidth: 1)
                                 }
                                 .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
+                                .matchedGeometryEffect(id: "pill", in: pill)
                         }
                     }
                     .contentShape(Capsule())
