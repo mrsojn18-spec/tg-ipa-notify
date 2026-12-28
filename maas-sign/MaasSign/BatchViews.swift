@@ -359,6 +359,24 @@ private struct BatchSourcePicker: View {
     @State private var searching = false
     @State private var sourceSegment = 0
 
+    /// 底部批量选择条，键盘弹出时由 keyboardAwareBottomBar 自动隐藏。
+    private var pickerBottomBar: some View {
+        HStack {
+            Text("已选 \(selection.count) 个")
+                .textSecondary(.caption)
+            Spacer()
+            Button("全选当前") {
+                selection.formUnion(filtered.filter { $0.downloadURL != nil }.map(\.id))
+            }
+            .disabled(filtered.allSatisfy { $0.downloadURL == nil })
+            Button("清空选择") { selection.removeAll() }
+                .disabled(selection.isEmpty)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
     var filtered: [SourceApp] {
         let apps = sourceSegment == 0 ? sourceStore.apps : sourceStore.tgApps
         var result = apps
@@ -481,22 +499,7 @@ private struct BatchSourcePicker: View {
                 }
             }
             .navigationTitle("选择应用")
-            .safeAreaInset(edge: .bottom) {
-                HStack {
-                    Text("已选 \(selection.count) 个")
-                        .textSecondary(.caption)
-                    Spacer()
-                    Button("全选当前") {
-                        selection.formUnion(filtered.filter { $0.downloadURL != nil }.map(\.id))
-                    }
-                    .disabled(filtered.allSatisfy { $0.downloadURL == nil })
-                    Button("清空选择") { selection.removeAll() }
-                        .disabled(selection.isEmpty)
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 10)
-                .background(.bar)
-            }
+            .keyboardAwareBottomBar { pickerBottomBar }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     InlineSearchButton(searching: $searching, query: $query)
