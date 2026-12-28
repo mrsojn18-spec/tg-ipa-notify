@@ -70,3 +70,87 @@ struct InlineSearchButton: View {
         .accessibilityLabel(searching ? "关闭搜索" : "搜索")
     }
 }
+
+/// 顶部玻璃搜索栏，自己控制开关状态。
+/// 不用系统 `.searchable` + `.searchToolbarBehavior(.minimize)`：
+/// iOS 27 在 TabView 里关搜索时系统状态不同步，第二次起 X 关不掉。
+/// 外观照系统那种：右上角放大镜，点开整条玻璃搜索框占标题位，右边 X 收起。
+struct ControlledTopSearch: ViewModifier {
+    @Binding var text: String
+    var placeholder: String
+    var fieldWidth: CGFloat
+    @State private var presented = false
+    @FocusState private var focused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                if presented {
+                    ToolbarItem(placement: .principal) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "magnifyingglass")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            TextField(placeholder, text: $text)
+                                .textFieldStyle(.plain)
+                                .font(.subheadline)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .submitLabel(.search)
+                                .focused($focused)
+                                .onSubmit { focused = false }
+                            if !text.isEmpty {
+                                Button {
+                                    text = ""
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.tertiary)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("清空搜索")
+                            }
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .frame(width: fieldWidth)
+                        .glassCapsule()
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        if presented {
+                            focused = false
+                            withAnimation(.snappy(duration: 0.2)) {
+                                presented = false
+                                text = ""
+                            }
+                        } else {
+                            withAnimation(.snappy(duration: 0.2)) {
+                                presented = true
+                            }
+                        }
+                    } label: {
+                        Image(systemName: presented ? "xmark" : "magnifyingglass")
+                    }
+                    .accessibilityLabel(presented ? "关闭搜索" : "搜索")
+                }
+            }
+            .onChange(of: presented) { _, isPresented in
+                guard isPresented else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    if presented { focused = true }
+                }
+            }
+    }
+}
+
+extension View {
+    func controlledTopSearch(text: Binding<String>,
+                             placeholder: String,
+                             fieldWidth: CGFloat = 240) -> some View {
+        modifier(ControlledTopSearch(text: text,
+                                     placeholder: placeholder,
+                                     fieldWidth: fieldWidth))
+    }
+}
