@@ -80,11 +80,12 @@ struct DialogPanel<Content: View>: View {
         VStack(spacing: 16) {
             VStack(spacing: 4) {
                 Text(title)
-                    .textPrimary()
+                    .font(.system(size: 17, weight: .semibold))
                     .multilineTextAlignment(.center)
                 if let subtitle {
                     Text(subtitle)
-                        .textSecondary(.caption)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
             }
@@ -108,22 +109,24 @@ struct DialogPanel<Content: View>: View {
                 if showsCancel {
                     Button(action: onCancel) {
                         Text("取消")
-                            .font(.subheadline.weight(.medium))
+                            .font(.system(size: 17))
                             .foregroundStyle(.primary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 46)
-                            .background(Color(.secondarySystemBackground), in: Capsule())
+                            .background(Color(.systemFill), in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
 
                 Button(action: onConfirm) {
                     Text(confirmTitle)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(confirmDisabled ? .secondary : .primary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 46)
-                        .background(confirmDisabled ? Color.blue.opacity(0.35) : Color.blue,
+                        .background(confirmDisabled
+                                    ? Color(.systemFill).opacity(0.6)
+                                    : Color(.systemBackground).opacity(0.92),
                                     in: Capsule())
                 }
                 .buttonStyle(.plain)
@@ -131,14 +134,20 @@ struct DialogPanel<Content: View>: View {
             }
         }
         .padding(20)
-        .frame(width: 320)
-        .background(Color(.secondarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
+        .frame(width: 316)
+        .background {
+            RoundedRectangle(cornerRadius: 34, style: .continuous)
+                .fill(.regularMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 34, style: .continuous)
+                        .fill(Color(.secondarySystemGroupedBackground).opacity(0.72))
+                }
         }
-        .shadow(color: .black.opacity(0.22), radius: 34, y: 14)
+        .overlay {
+            RoundedRectangle(cornerRadius: 34, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.5), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.18), radius: 40, y: 18)
     }
 }
 
@@ -159,14 +168,14 @@ struct DialogField: View {
 
     var body: some View {
         TextField(placeholder, text: $text)
-            .font(.subheadline)
+            .font(.system(size: 17))
             .keyboardType(keyboardType)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .textFieldStyle(.plain)
             .padding(.horizontal, 12)
-            .frame(height: 40)
-            .background(Color(.secondarySystemBackground),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(height: 44)
+            .background(Color(.systemFill),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }

@@ -569,11 +569,11 @@ struct BatchTaskSettingsDialog: View {
                     override = BatchTaskOverride()
                 } label: {
                     Text("恢复跟随批量设置")
-                        .font(.subheadline.weight(.medium))
+                        .font(.system(size: 17, weight: .medium))
                         .frame(maxWidth: .infinity)
-                        .frame(height: 40)
-                        .background(Color(.secondarySystemBackground),
-                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .frame(height: 44)
+                        .background(Color(.systemFill),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 6)
@@ -631,9 +631,9 @@ struct BatchSettingsDialog: View {
             .labelsHidden()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10)
-            .frame(height: 40)
-            .background(Color(.secondarySystemBackground),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(height: 44)
+            .background(Color(.systemFill),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
     }
 
