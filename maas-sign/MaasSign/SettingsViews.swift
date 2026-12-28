@@ -230,14 +230,8 @@ struct AppConfigView: View {
     @AppStorage("auto-install") private var autoInstall = true
     @AppStorage("default-remove-extensions") private var removeExtensions = false
     @AppStorage("default-inject-extensions") private var injectExtensions = false
-    @AppStorage("segment-style") private var segmentStyle = "A"
     var body: some View {
         Form {
-            Picker("顶部切换条", selection: $segmentStyle) {
-                Text("A｜系统分段控件").tag("A")
-                Text("B｜整条玻璃胶囊").tag("B")
-            }
-            .pickerStyle(.menu)
             Toggle("签名后自动安装", isOn: $autoInstall)
             Toggle("默认移除扩展", isOn: $removeExtensions)
             Toggle("注入时默认同时注入扩展", isOn: $injectExtensions)
@@ -627,7 +621,6 @@ struct GitHubTokenView: View {
             }
         }
         .keyboardDismissOnScroll()
-        .keyboardDoneBar()
         .topEdgeBlur()
         .navigationTitle("GitHub 令牌")
             .navigationBarTitleDisplayMode(.inline)

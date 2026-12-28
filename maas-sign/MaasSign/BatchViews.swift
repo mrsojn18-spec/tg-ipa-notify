@@ -356,7 +356,6 @@ private struct BatchSourcePicker: View {
     let existingTasks: [BatchTask]
     let onAdd: ([SourceApp]) -> Void
     @State private var query = ""
-    @State private var searching = false
     @State private var sourceSegment = 0
 
     /// 底部批量选择条，键盘弹出时由 keyboardAwareBottomBar 自动隐藏。
@@ -492,19 +491,13 @@ private struct BatchSourcePicker: View {
             }
             .background(Color(.systemGroupedBackground))
             .topEdgeBlur()
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if searching {
-                    FixedSearchBar(text: $query, placeholder: "搜索名称")
-                        .transition(.opacity)
-                }
-            }
+            .searchable(text: $query, prompt: "搜索名称")
+
+            .searchToolbarBehavior(.minimize)
             .topEdgeBlur()
             .navigationTitle("选择应用")
             .keyboardAwareBottomBar { pickerBottomBar }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    InlineSearchButton(searching: $searching, query: $query)
-                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") { dismiss() }
                 }

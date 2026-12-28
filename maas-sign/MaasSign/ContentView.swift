@@ -34,7 +34,6 @@ struct ContentView: View {
     @StateObject private var store = SourceStore()
     @StateObject private var cert = CertStore()
     @State private var query = ""
-    @State private var searching = false
     @AppStorage("default-tab") private var tab = 0
     @AppStorage("accent") private var accent = "red"
     @AppStorage("tab-order") private var tabOrder = "0,1,2,3,4"
@@ -195,7 +194,7 @@ struct ContentView: View {
                         .listRowBackground(Color.clear)
                     }
                 } header: {
-                    if !searching { sourceSegmentHeader }
+                    sourceSegmentHeader
                 }
         }
         .listStyle(.plain)
@@ -204,20 +203,11 @@ struct ContentView: View {
         .refreshable { await store.load() }
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if searching {
-                FixedSearchBar(text: $query, placeholder: "搜索 App")
-                    .transition(.opacity)
-            }
-        }
         .topEdgeBlur()
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                InlineSearchButton(searching: $searching, query: $query)
-            }
-        }
+        .searchable(text: $query, prompt: "搜索 App")
+        .searchToolbarBehavior(.minimize)
         .task { if store.apps.isEmpty { await store.load() } }
         .overlay {
             if store.loading && store.apps.isEmpty {
@@ -380,7 +370,27 @@ struct CertView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("证书列表（点选当前使用）") {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 8) {
+                            Image(systemName: cert.hasP12 && cert.hasProfile ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                                .foregroundStyle(cert.hasP12 && cert.hasProfile ? .green : .orange)
+                            Text(cert.certName ?? "尚未导入证书")
+                                .font(.headline)
+                                .oneLineFit()
+                        }
+                        if let summary = cert.profileSummary {
+                            Text(summary).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Text("p12 \(cert.hasP12 ? "已导入" : "未导入") · 描述文件 \(cert.hasProfile ? "已导入" : "未导入") · 密码 \(cert.passwordSaved ? "已保存" : "未保存")")
+                            .font(.caption).foregroundStyle(.secondary)
+                        if !message.isEmpty {
+                            Text(message).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                Section("证书列表") {
                     ForEach(cert.slots) { slot in
                         Button {
                             cert.selectSlot(slot.id)
@@ -405,37 +415,17 @@ struct CertView: View {
                     }
                     Button("新增一张证书") { cert.addSlot() }
                 }
-                Section("当前证书文件") {
-                    LabeledContent("p12 证书", value: cert.hasP12 ? "已导入" : "未导入")
-                    LabeledContent("描述文件", value: cert.hasProfile ? "已导入" : "未导入")
-                    if let name = cert.certName {
-                        HStack(spacing: 12) {
-                            Text("证书名称")
-                            Spacer(minLength: 8)
-                            Text(name)
-                                .foregroundStyle(.secondary)
-                                .oneLineFit()
-                        }
-                    }
-                    if let summary = cert.profileSummary {
-                        LabeledContent("描述文件信息", value: summary)
-                    }
+                Section("操作") {
                     Button("导入 p12 / 描述文件") { importing = true }
+                    SecureField(cert.passwordSaved ? "p12 密码已保存，重新输入可更换" : "p12 密码（存钥匙串）",
+                                text: $password)
+                    Button("保存密码并校验") { saveAndValidate() }
                     if cert.hasProfile {
                         NavigationLink("证书详情") { CertDetailView(cert: cert) }
                     }
                 }
-                Section("p12 密码") {
-                    SecureField(cert.passwordSaved ? "已保存，重新输入可更换" : "密码（存钥匙串）",
-                                text: $password)
-                    Button("保存并校验") { saveAndValidate() }
-                }
-                if !message.isEmpty {
-                    Text(message).textSecondary(.caption)
-                }
             }
             .keyboardDismissOnScroll()
-            .keyboardDoneBar()
             .topEdgeBlur()
             .navigationTitle("签名证书")
             .navigationBarTitleDisplayMode(.inline)
@@ -477,7 +467,7 @@ struct CertView: View {
         }
         do {
             let info = try cert.validate()
-            message = prefix + "校验通过：\(info.name)，包名范围 \(info.bundleScope)，可以签名。"
+            message = prefix + "校验通过，可以签名。"
         } catch {
             message = prefix + "校验没过：\(error.localizedDescription)"
         }
