@@ -29,6 +29,30 @@
     "search": "serverbox"
   },
   {
+    "name": "Ghost Remote",
+    "subtitle": "Open terminals on your other iGhostVT devices",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
+    "version": "1.7.7-479",
+    "date": "2026-12-28T16:31:25Z",
+    "size": "6.8 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.7-479/GhostRemote-1.7.7-479.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/owngoal-dev/iGhostVT",
+        ""
+      ]
+    ],
+    "search": "ghost remote"
+  },
+  {
     "name": "APP",
     "subtitle": "iOS 应用下载与签名工具",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
@@ -210,30 +234,6 @@
       ]
     ],
     "search": "wrappin"
-  },
-  {
-    "name": "Ghost Remote",
-    "subtitle": "Open terminals on your other iGhostVT devices",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
-    "version": "1.7.5-476",
-    "date": "2026-12-28T03:16:47Z",
-    "size": "6.8 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.5-476/GhostRemote-1.7.5-476.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/owngoal-dev/iGhostVT",
-        ""
-      ]
-    ],
-    "search": "ghost remote"
   },
   {
     "name": "Mornye",
