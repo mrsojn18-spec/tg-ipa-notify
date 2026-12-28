@@ -1,5 +1,29 @@
 [
   {
+    "name": "FPSync",
+    "subtitle": "3uFPSync-iOS-1.0.9-unsigned.ipa",
+    "icon": "",
+    "version": "1.0.9-unsigned.ipa",
+    "date": "2026-12-28T17:45:00+00:00",
+    "size": "9.4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/arokem/fpsync",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6940",
+        ""
+      ]
+    ],
+    "search": "3ufpsync-ios-1.0.9-unsigned.ipa"
+  },
+  {
     "name": "抖音 折腾版",
     "subtitle": "抖音_41.7.0_折腾版1228_秋名山.ipa",
     "icon": "",
@@ -41,30 +65,6 @@
       ]
     ],
     "search": "awe_1.1.1.ipa"
-  },
-  {
-    "name": "FPSync",
-    "subtitle": "3uFPSync-iOS-1.0.8-unsigned.ipa",
-    "icon": "",
-    "version": "1.0.8-unsigned.ipa",
-    "date": "2026-12-28T13:25:00+00:00",
-    "size": "10 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/arokem/fpsync",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6932",
-        ""
-      ]
-    ],
-    "search": "3ufpsync-ios-1.0.8-unsigned.ipa"
   },
   {
     "name": "IPCCWatch",
@@ -218,7 +218,7 @@
   {
     "name": "微信 大礼包20261228",
     "subtitle": "微信_8.0.81_大礼包20261228_秋名山.ipa",
-    "icon": "https://cdn5.telesco.pe/file/UnnfeULBshPanh0FNdDixp2O-jnw4LnukXJDzBW7ox4ClvADf6RmWWeC4TFS1jKxZKyQDiBp-UhszQaZcCh7eiJmYtDi1JpUU4vOYjnCCeJKYLTQ_zUdtj2hvzyqwtMcnElac31x6PkfL6zsiF5BwQgkXxM9RuG63TQtaZPkS30-4Lu565yFDUDiCRBNnXrcOGDm54OiVQqEUaAxrflieRpVWsNwCtXNhKL_Q2kQcaNp11XDRmDh2AV-InsdMWZcG_yyOzhuFXDUfHMFvXz6zGvycZkSMVlaOREIJgB0sEjSqN3EOIrhFucn_2Q8pnDZ6L1YkACRuyh3y5P-wJZYOQ.jpg",
+    "icon": "",
     "version": "8.0.81",
     "date": "2026-12-27T23:45:16+00:00",
     "size": "479 MB",
