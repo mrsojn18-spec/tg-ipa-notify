@@ -1,5 +1,29 @@
 [
   {
+    "name": "BiliSail",
+    "subtitle": "BiliSail-1.3.4+8-ios-arm64-unsigned.ipa",
+    "icon": "",
+    "version": "1.3.4+8-ios-arm64-unsigned.ipa",
+    "date": "2026-12-28T02:08:01+00:00",
+    "size": "47 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/CKopoer/BiliSail",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6922",
+        ""
+      ]
+    ],
+    "search": "bilisail-1.3.4+8-ios-arm64-unsigned.ipa"
+  },
+  {
     "name": "微信 大礼包20261228",
     "subtitle": "微信_8.0.81_大礼包20261228_秋名山.ipa",
     "icon": "https://cdn5.telesco.pe/file/UnnfeULBshPanh0FNdDixp2O-jnw4LnukXJDzBW7ox4ClvADf6RmWWeC4TFS1jKxZKyQDiBp-UhszQaZcCh7eiJmYtDi1JpUU4vOYjnCCeJKYLTQ_zUdtj2hvzyqwtMcnElac31x6PkfL6zsiF5BwQgkXxM9RuG63TQtaZPkS30-4Lu565yFDUDiCRBNnXrcOGDm54OiVQqEUaAxrflieRpVWsNwCtXNhKL_Q2kQcaNp11XDRmDh2AV-InsdMWZcG_yyOzhuFXDUfHMFvXz6zGvycZkSMVlaOREIJgB0sEjSqN3EOIrhFucn_2Q8pnDZ6L1YkACRuyh3y5P-wJZYOQ.jpg",
@@ -399,30 +423,6 @@
       ]
     ],
     "search": "filza_hidden_5.0.1_b8原版_秋名山.ipa"
-  },
-  {
-    "name": "BiliSail",
-    "subtitle": "BiliSail-1.3.4+2-ios-arm64-unsigned.ipa",
-    "icon": "https://cdn5.telesco.pe/file/M3tFKKAh9Yw3uYONEpXbsV6eA1IJ2RzN2QzMAyrcoJ4-IPpcAwoWGXe9ynaihAQNfDNvmByzIu_gN9_brLWoW0cnYhuAVl2Az0MEdV6SK-xXGPB5nlvqCKee7OW3m-MnvROhFMe80bMu4v9C__vVPyOVRtE7owN7ATrDsGx_nVBc7jzdI3w3h8OpaaJF3WzPXf1kp5D7f4sMuwpgMHh1iRNfoQLrhxJK8TOlhNybLvi8Q0dUa9BT8xDWEQw3IuqiXljHfEqwJ4X7SV81FO0yokkPkHvOgIffSvS_eiS3IWvlORUyxQAUCe937J8X61icTCWiZIBaqya8dbPgRjg-xg.jpg",
-    "version": "1.3.4+2-ios-arm64-unsigned.ipa",
-    "date": "2026-12-24T22:16:58+00:00",
-    "size": "46.8 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/CKopoer/BiliSail",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6862",
-        ""
-      ]
-    ],
-    "search": "bilisail-1.3.4+2-ios-arm64-unsigned.ipa"
   },
   {
     "name": "LoonuFPSync",
