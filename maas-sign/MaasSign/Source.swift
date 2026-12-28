@@ -13,20 +13,22 @@ struct SourceApp: Identifiable, Decodable {
     let buttons: [[String]]
 
     var downloadURL: URL? {
-        for b in buttons where b.first == "下载 IPA" {
+        for b in buttons where b.count > 1 && b.first == "下载 IPA" {
             return URL(string: b[1])
         }
         return nil
     }
     var repoURL: URL? {
-        for b in buttons where b.first == "作者仓库" {
+        for b in buttons where b.count > 1 && b.first == "作者仓库" {
             return URL(string: b[1])
         }
         return nil
     }
     var iconURL: URL? { URL(string: icon) }
     var telegramURL: URL? {
-        for b in buttons where b.first == "Telegram" { return URL(string: b[1]) }
+        for b in buttons where b.count > 1 && b.first == "Telegram" {
+            return URL(string: b[1])
+        }
         return nil
     }
     var officialURL: URL? {
