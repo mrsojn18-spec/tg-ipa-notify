@@ -118,6 +118,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Color(.systemGroupedBackground))
             .topEdgeBlur()
+            .navigationLinkIndicatorVisibility(.hidden)
             .navigationTitle("设置")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { cert.refresh() }
@@ -476,7 +477,12 @@ struct SoftwareSettingsView: View {
             throw NSError(domain: "MaasSignUpdate", code: 0,
                           userInfo: [NSLocalizedDescriptionKey: "Release 页面未找到版本标签"])
         }
-        return ["tag_name": tag, "assets": []]
+        // 网页兜底拿不到 assets 列表，按固定命名拼 Release 直链，
+        // 否则只提示有新版、点更新却没包可下。
+        let assetURL = "https://github.com/mrsojn18-spec/tg-ipa-notify/releases/download/maas-sign-v\(tag)/MaasSign-unsigned.ipa"
+        return ["tag_name": tag,
+                "assets": [["name": "MaasSign-unsigned.ipa",
+                            "browser_download_url": assetURL]]]
     }
 
     private func normalizedVersion(_ raw: String) -> String? {
