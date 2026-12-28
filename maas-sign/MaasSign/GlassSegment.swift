@@ -6,7 +6,8 @@ extension View {
     @ViewBuilder
     func glassCapsule() -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular, in: .capsule)
+            // 和底栏同一档通透度：用 clear 变体，后面的内容能透出来。
+            self.glassEffect(.clear, in: .capsule)
         } else {
             self.background(.ultraThinMaterial, in: Capsule(style: .continuous))
         }
@@ -21,26 +22,35 @@ struct GlassSegmentPicker: View {
     @Binding var selection: Int
     let titles: [String]
     @Namespace private var pill
+    @AppStorage("accent") private var accent = "red"
+
+    /// 选中块：半透明白色高亮，和底栏选中项一个性质，后面的卡片能隐约透出。
+    private var pillColor: Color { Color.white.opacity(0.55) }
+    /// 选中文字：跟底栏一样用主题色。
+    private var selectedColor: Color { AccentColor.color(accent) }
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                 Button {
                     guard selection != index else { return }
-                    withAnimation(.snappy(duration: 0.22)) { selection = index }
+                    // 和底栏一致的弹簧，而不是单独的 snappy。
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                        selection = index
+                    }
                 } label: {
                     Text(title)
                         .font(.subheadline.weight(selection == index ? .semibold : .regular))
-                        .foregroundStyle(selection == index ? Color.primary : Color.secondary)
+                        .foregroundStyle(selection == index ? selectedColor : Color.secondary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
                         .background {
                             if selection == index {
                                 Capsule(style: .continuous)
-                                    .fill(Color(.secondarySystemGroupedBackground))
+                                    .fill(pillColor)
                                     .matchedGeometryEffect(id: "pill", in: pill)
-                                    .shadow(color: .black.opacity(0.10), radius: 3, y: 1)
+                                    .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
                             }
                         }
                         .contentShape(Capsule(style: .continuous))
