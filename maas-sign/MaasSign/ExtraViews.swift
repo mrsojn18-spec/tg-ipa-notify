@@ -152,7 +152,7 @@ struct ProjectDetailView: View {
     }
 
     private var pageContent: some View {
-        List {
+        ScrollView {
             VStack(spacing: 14) {
                 headerCard
                 outputCard
@@ -169,12 +169,7 @@ struct ProjectDetailView: View {
             .padding(.horizontal, 16)
             .padding(.top, 12)
             .padding(.bottom, 12)
-            .listRowInsets(EdgeInsets())
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
         .navigationTitle("项目详情")
