@@ -44,6 +44,8 @@ struct ProjectDetailView: View {
         self.cert = cert
     }
     @StateObject private var installer = Installer()
+    /// 键盘弹出时把底部操作条藏起来，不让它压在键盘上方挡内容。
+    @State private var keyboardUp = false
     @State private var signLogShow = false
     @State private var addingPlugin = false
     @State private var showInstall = false
@@ -195,7 +197,19 @@ struct ProjectDetailView: View {
             } message: {
                 Text("只删除项目里的插件文件，不影响主程序。")
             }
-            .safeAreaInset(edge: .bottom) { actionBar }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !keyboardUp {
+                    actionBar.transition(.opacity)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(
+                for: UIResponder.keyboardWillShowNotification)) { _ in
+                withAnimation(.snappy(duration: 0.2)) { keyboardUp = true }
+            }
+            .onReceive(NotificationCenter.default.publisher(
+                for: UIResponder.keyboardWillHideNotification)) { _ in
+                withAnimation(.snappy(duration: 0.2)) { keyboardUp = false }
+            }
             .onChange(of: meta.name) { _, _ in save() }
             .onChange(of: meta.bundleId) { _, _ in save() }
             .onChange(of: meta.version) { _, _ in save() }
