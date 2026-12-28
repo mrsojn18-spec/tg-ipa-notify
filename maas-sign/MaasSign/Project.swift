@@ -15,8 +15,11 @@ struct ProjectMeta: Codable, Identifiable, Hashable {
     var injectIntoExtensions: Bool = false
     var removeExtensions: Bool = false
     var date: Date = Date()
-    /// 由哪个 IPA 解出来的（只记文件名），用于重复点击时复用项目而不是再解一份。
+    /// 由哪个 IPA 解出来的。复用项目时同时核对文件名、大小和修改时间，
+    /// 同名新包不会再误打开旧工作区。
     var sourceFile: String?
+    var sourceSize: Int64?
+    var sourceModifiedAt: Date?
 }
 
 enum FileStore {
@@ -27,6 +30,24 @@ enum FileStore {
     static var output: URL { SignedLibrary.shared.dir }
     static var projects: URL { ensure(docs.appendingPathComponent("Projects", isDirectory: true)) }
     static var downloads: URL { ensure(docs.appendingPathComponent("Downloads", isDirectory: true)) }
+
+    /// 导入/下载落盘时不覆盖同名旧文件：同名就加 -2、-3。
+    static func uniqueDestination(in dir: URL, preferredName: String) -> URL {
+        let safe = preferredName.isEmpty ? "download.ipa" : preferredName
+        var candidate = dir.appendingPathComponent(safe)
+        guard FileManager.default.fileExists(atPath: candidate.path) else {
+            return candidate
+        }
+        let ext = candidate.pathExtension
+        let base = candidate.deletingPathExtension().lastPathComponent
+        var index = 2
+        while FileManager.default.fileExists(atPath: candidate.path) {
+            let name = ext.isEmpty ? "\(base)-\(index)" : "\(base)-\(index).\(ext)"
+            candidate = dir.appendingPathComponent(name)
+            index += 1
+        }
+        return candidate
+    }
 
     /// 应用自身状态（批量队列、批量设置、插件配置、运行日志、任务诊断、插件目录）。
     /// 放在 Application Support 里，用户可见的 Documents 根目录只留真正的文件。
@@ -100,13 +121,25 @@ enum ProjectStore {
             try? data.write(to: dir(meta.id).appendingPathComponent("meta.json"), options: .atomic)
         }
     }
-    /// 同一个 IPA 已经解过就直接复用，避免每点一次多出一份项目目录。
-    static func existing(source: String) -> ProjectMeta? {
-        list().first { $0.sourceFile == source }
+    private static func sourceSignature(_ file: URL) -> (size: Int64, modified: Date)? {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: file.path),
+              let size = attrs[.size] as? NSNumber,
+              let modified = attrs[.modificationDate] as? Date else { return nil }
+        return (size.int64Value, modified)
+    }
+
+    /// 同一个 IPA 已经解过就直接复用；同名但大小/修改时间不同的是新包，重新解。
+    static func existing(for file: URL) -> ProjectMeta? {
+        guard let sig = sourceSignature(file) else { return nil }
+        return list().first {
+            $0.sourceFile == file.lastPathComponent
+                && $0.sourceSize == sig.size
+                && $0.sourceModifiedAt == sig.modified
+        }
     }
 
     static func create(from file: URL) throws -> ProjectMeta {
-        if let reused = existing(source: file.lastPathComponent) {
+        if let reused = existing(for: file) {
             NotificationCenter.default.post(name: .filesChanged, object: nil)
             return reused
         }
@@ -133,12 +166,18 @@ enum ProjectStore {
             ?? (info["CFBundleName"] as? String)
             ?? file.deletingPathExtension().lastPathComponent
         let version = (info["CFBundleShortVersionString"] as? String) ?? "1.0"
-        let meta = ProjectMeta(
+        let sig = sourceSignature(file)
+        var meta = ProjectMeta(
             id: id, name: name,
             bundleId: (info["CFBundleIdentifier"] as? String) ?? "",
             version: version,
             outputName: "\(name)-\(version)-signed",
-            sourceFile: file.lastPathComponent)
+            sourceFile: file.lastPathComponent,
+            sourceSize: sig?.size,
+            sourceModifiedAt: sig?.modified)
+        // 应用配置里的两个默认开关在新建项目时生效；已有项目保留自己的设置。
+        meta.removeExtensions = UserDefaults.standard.bool(forKey: "default-remove-extensions")
+        meta.injectIntoExtensions = UserDefaults.standard.bool(forKey: "default-inject-extensions")
         _ = pluginsDir(id)
         save(meta)
         LogStore.append("创建项目 \(name) \(version)")
@@ -186,7 +225,8 @@ enum MachODeps {
             // fat 头字段固定大端；里面的单个架构一般是小端。
             let count = Int(u32(4, big: true))
             for i in 0..<min(count, 32) {
-                let off = 8 + i * 8
+                // fat_arch 每条 20 字节：cputype/cpusubtype/offset/size/align。
+                let off = 8 + i * 20
                 slices.append((Int(u32(off + 8, big: true)), false))
             }
         } else if magicLE == 0xfeedfacf || magicLE == 0xfeedface {
