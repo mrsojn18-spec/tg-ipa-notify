@@ -176,7 +176,7 @@ private struct NativeSearchInstaller: UIViewControllerRepresentable {
             item.searchController = coordinator.searchController
             // inline = 放进工具栏，iOS 26/27 收起时是放大镜玻璃钮。
             item.preferredSearchBarPlacement = .inline
-            item.hidesSearchBarWhenScrolling = false
+            item.hidesSearchBarWhenScrolling = true
             installedItem = item
         }
 
