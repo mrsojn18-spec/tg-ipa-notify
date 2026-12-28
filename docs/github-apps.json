@@ -1,5 +1,29 @@
 [
   {
+    "name": "Hackers",
+    "subtitle": "A native Hacker News reader for iPhone and iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Hackers/icon.webp",
+    "version": "5.7.0+183",
+    "date": "2026-12-28T11:33:24Z",
+    "size": "11.8 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/weiran/Hackers/releases/download/v5.7.0%2B183/Hackers.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/weiran/Hackers",
+        ""
+      ]
+    ],
+    "search": "hackers"
+  },
+  {
     "name": "TwinDesk",
     "subtitle": "Use your iPhone and your computers as one desk",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
@@ -566,30 +590,6 @@
       ]
     ],
     "search": "anibaka"
-  },
-  {
-    "name": "Hackers",
-    "subtitle": "A native Hacker News reader for iPhone and iPad",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Hackers/icon.webp",
-    "version": "5.7.0+181",
-    "date": "2026-12-26T10:48:13Z",
-    "size": "11.8 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/weiran/Hackers/releases/download/v5.7.0%2B181/Hackers.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/weiran/Hackers",
-        ""
-      ]
-    ],
-    "search": "hackers"
   },
   {
     "name": "Kazumi-Swift",
