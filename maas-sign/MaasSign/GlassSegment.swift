@@ -40,16 +40,17 @@ struct GlassSegmentPicker: View {
     }
 }
 
-/// B 方案：整条连续的系统玻璃胶囊 + 内部一块选中高亮胶囊。
+/// B 方案：整条连续的系统玻璃胶囊 + 内侧一块淡白选中胶囊，支持按住左右拖动切换。
 /// 玻璃只在外层铺一次（.regular），所以是一条连起来的，不像逐段玻璃那样中间断开；
-/// 选中块是压在整条玻璃之上的第二层玻璃胶囊（和底栏选中指示器同一套），
-/// 玻璃叠玻璃才会折出水滴状的边缘高光。
+/// 选中块用淡白半透明 + 亮边（和底栏选中指示器同一档观感），不是叠一层 clear 玻璃。
 /// 整个类型只存在于 iOS 26（glassEffect 的最低版本），低版本由调用方退回系统分段控件。
 @available(iOS 26.0, *)
 private struct GlassCapsuleSegments: View {
     @Binding var selection: Int
     let titles: [String]
     @AppStorage("accent") private var accent = "red"
+    /// 整条实测宽度，拖动时用它换算每段宽度。
+    @State private var trackWidth: CGFloat = 0
 
     var body: some View {
         HStack(spacing: 0) {
@@ -64,10 +65,15 @@ private struct GlassCapsuleSegments: View {
                     .padding(.vertical, 9)
                     .background {
                         if selection == index {
-                            // 第二层玻璃：压在整条玻璃之上，和底栏的选中指示器同一套做法，
-                            // 玻璃叠玻璃才会在边缘折出水滴感，白色填充出不来。
+                            // 和底栏选中项同一档：淡白半透明白胶囊 + 一圈亮边 + 极轻投影。
+                            // 不能用 Glass.clear 叠玻璃——那档玻璃是把背景压暗，在浅色底上会发灰。
                             Capsule(style: .continuous)
-                                .glassEffect(.clear, in: Capsule(style: .continuous))
+                                .fill(Color.white.opacity(0.55))
+                                .overlay {
+                                    Capsule(style: .continuous)
+                                        .strokeBorder(Color.white.opacity(0.85), lineWidth: 1)
+                                }
+                                .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
                         }
                     }
                     .contentShape(Capsule())
@@ -82,6 +88,30 @@ private struct GlassCapsuleSegments: View {
         .padding(2)
         // 整条只铺一层玻璃：连续、不中断，选中高亮在它内侧。
         .glassEffect(.regular, in: Capsule())
+        .background {
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { trackWidth = geo.size.width }
+                    .onChange(of: geo.size.width) { _, width in trackWidth = width }
+            }
+        }
+        // 按住左右拖动切换：位移占优才算拖动，竖直方向留给列表滚动。
+        .gesture(
+            DragGesture(minimumDistance: 12)
+                .onEnded { value in
+                    let dx = value.translation.width
+                    let dy = value.translation.height
+                    guard abs(dx) > abs(dy), trackWidth > 0, !titles.isEmpty else { return }
+                    let segmentWidth = trackWidth / CGFloat(titles.count)
+                    guard segmentWidth > 0 else { return }
+                    let steps = Int((dx / segmentWidth).rounded())
+                    let target = min(max(selection + steps, 0), titles.count - 1)
+                    guard target != selection else { return }
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                        selection = target
+                    }
+                }
+        )
     }
 }
 
