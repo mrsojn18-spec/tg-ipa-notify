@@ -1,5 +1,29 @@
 [
   {
+    "name": "FPSync",
+    "subtitle": "3uFPSync-iOS-1.0.8-unsigned.ipa",
+    "icon": "",
+    "version": "1.0.8-unsigned.ipa",
+    "date": "2026-12-28T13:25:00+00:00",
+    "size": "10 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/arokem/fpsync",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6932",
+        ""
+      ]
+    ],
+    "search": "3ufpsync-ios-1.0.8-unsigned.ipa"
+  },
+  {
     "name": "IPCCWatch",
     "subtitle": "IPCCWatch-5.4.0.ipa",
     "icon": "",
