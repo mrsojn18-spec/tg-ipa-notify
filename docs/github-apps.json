@@ -1,5 +1,29 @@
 [
   {
+    "name": "Ghost Remote",
+    "subtitle": "Open terminals on your other iGhostVT devices",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
+    "version": "1.7.5-476",
+    "date": "2026-12-28T03:16:47Z",
+    "size": "6.8 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.5-476/GhostRemote-1.7.5-476.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/owngoal-dev/iGhostVT",
+        ""
+      ]
+    ],
+    "search": "ghost remote"
+  },
+  {
     "name": "Mornye",
     "subtitle": "Hi-res music player with downloads",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Mornye/icon.webp",
@@ -595,30 +619,6 @@
       ]
     ],
     "search": "twindesk"
-  },
-  {
-    "name": "Ghost Remote",
-    "subtitle": "Open terminals on your other iGhostVT devices",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
-    "version": "1.7.5-475",
-    "date": "2026-12-25T19:43:02Z",
-    "size": "6.8 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.5-475/GhostRemote-1.7.5-475.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/owngoal-dev/iGhostVT",
-        ""
-      ]
-    ],
-    "search": "ghost remote"
   },
   {
     "name": "Andarium",
