@@ -25,9 +25,6 @@ struct GlassSegmentPicker: View {
     @Binding var selection: Int
     let titles: [String]
     @AppStorage("accent") private var accent = "red"
-    /// 设置里可选两套实现，装一个包就能对比：
-    /// A = 系统 UISegmentedControl；B = 每段各自一块系统玻璃胶囊。
-    @AppStorage("segment-style") private var style = "A"
 
     var body: some View {
         Group {
@@ -45,10 +42,13 @@ struct GlassSegmentPicker: View {
     }
 }
 
-/// B 方案：整条连续的系统玻璃胶囊 + 内侧一块淡白选中胶囊，支持按住左右拖动切换。
-/// 玻璃只在外层铺一次（.regular），所以是一条连起来的，不像逐段玻璃那样中间断开；
-/// 选中块用淡白半透明 + 亮边（和底栏选中指示器同一档观感），不是叠一层 clear 玻璃。
-/// 整个类型只存在于 iOS 26（glassEffect 的最低版本），低版本由调用方退回系统分段控件。
+/// 按 Telegram 的做法重做：玻璃容器 + 独立的选中玻璃气泡。
+/// Telegram 的 GlassBackgroundView 在 iOS 26 上把多个玻璃元素放进
+/// UIGlassContainerEffect，靠近时像水滴一样融合形变；按压有 TouchEffect
+/// （弹簧放大、沿拖动方向拉伸、手指处径向高光）。SwiftUI 对应
+/// GlassEffectContainer，这里照这个结构做：整条轨道一块玻璃，选中气泡是
+/// 另一块带白色调的交互玻璃，拖动时连续跟手而不是一格一格跳。
+/// 整个类型只存在于 iOS 26，低版本由调用方退回系统分段控件。
 @available(iOS 26.0, *)
 private struct GlassCapsuleSegments: View {
     @Binding var selection: Int
@@ -57,68 +57,115 @@ private struct GlassCapsuleSegments: View {
     /// 整条实测宽度，拖动时用它换算每段宽度。
     @State private var trackWidth: CGFloat = 0
     @State private var dragging = false
-    @Namespace private var pill
+    /// 拖动中气泡中心相对选中段中心的偏移，松手弹簧归零。
+    @State private var dragOffset: CGFloat = 0
+    /// 手指当前位置，给径向高光定位。
+    @State private var touchX: CGFloat = 0
+    /// 拖动速度换算的拉伸量，停手自动回落。
+    @State private var stretch: CGFloat = 0
+    @State private var lastDragX: CGFloat?
+    @State private var lastDragTime: Date?
+
+    private var segmentWidth: CGFloat {
+        trackWidth > 0 && !titles.isEmpty ? trackWidth / CGFloat(titles.count) : 0
+    }
+
+    /// 气泡当前压住的段：拖动中按气泡位置算，静止时就是选中段。
+    private var highlightedIndex: Int {
+        guard segmentWidth > 0 else { return selection }
+        let center = segmentWidth * (CGFloat(selection) + 0.5) + dragOffset
+        return min(max(Int(center / segmentWidth), 0), titles.count - 1)
+    }
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
-                Text(title)
-                    .font(.subheadline.weight(selection == index ? .semibold : .regular))
-                    .foregroundStyle(selection == index
-                                     ? AccentColor.color(accent)
-                                     : Color.secondary)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .background {
-                        if selection == index {
-                            // 和底栏选中项同一档：淡白半透明白胶囊 + 一圈亮边 + 极轻投影。
-                            // 不能用 Glass.clear 叠玻璃——那档玻璃是把背景压暗，在浅色底上会发灰。
-                            Capsule(style: .continuous)
-                                .fill(Color.white.opacity(0.55))
-                                .overlay {
-                                    Capsule(style: .continuous)
-                                        .strokeBorder(Color.white.opacity(0.85), lineWidth: 1)
-                                }
-                                .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
-                                .matchedGeometryEffect(id: "pill", in: pill)
-                                .scaleEffect(dragging ? 1.12 : 1.0)
+        GeometryReader { geo in
+            let width = geo.size.width
+            let segW = titles.isEmpty ? width : width / CGFloat(titles.count)
+            GlassEffectContainer(spacing: 24) {
+                ZStack {
+                    // 轨道：一块连续玻璃。
+                    Capsule(style: .continuous)
+                        .fill(.clear)
+                        .glassEffect(.regular, in: Capsule())
+                    // 选中气泡：独立的交互玻璃，带一点白色调和轨道区分，
+                    // 在容器里和轨道靠近时融合形变，不再是白填充贴片。
+                    Capsule(style: .continuous)
+                        .fill(.clear)
+                        .frame(width: max(segW - 4, 0), height: 38)
+                        .glassEffect(.regular.tint(.white.opacity(0.35)).interactive(),
+                                     in: Capsule())
+                        .scaleEffect(x: (dragging ? 1.06 : 1.0) + stretch,
+                                     y: dragging ? 1.10 : 1.0)
+                        .offset(x: -width / 2 + segW * (CGFloat(selection) + 0.5) + dragOffset)
+                    HStack(spacing: 0) {
+                        ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
+                            Text(title)
+                                .font(.subheadline.weight(highlightedIndex == index ? .semibold : .regular))
+                                .foregroundStyle(highlightedIndex == index
+                                                 ? AccentColor.color(accent)
+                                                 : Color.secondary)
+                                .lineLimit(1)
+                                .frame(width: segW)
                         }
                     }
-                    .contentShape(Capsule())
-                    .onTapGesture {
-                        guard selection != index else { return }
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-                            selection = index
-                        }
+                    // TouchEffect 的径向高光：跟着手指走，松手淡出。
+                    if dragging {
+                        RadialGradient(colors: [.white.opacity(0.45), .clear],
+                                       center: .center,
+                                       startRadius: 0, endRadius: 70)
+                            .frame(width: 140, height: 84)
+                            .offset(x: touchX - width / 2)
+                            .allowsHitTesting(false)
                     }
+                }
+                .clipShape(Capsule(style: .continuous))
+                .contentShape(Capsule())
             }
+            .onAppear { trackWidth = width }
+            .onChange(of: width) { _, newWidth in trackWidth = newWidth }
         }
-        .padding(2)
-        // 整条只铺一层玻璃：连续、不中断，选中高亮在它内侧。
-        .glassEffect(.regular.interactive(), in: Capsule())
-        .background {
-            GeometryReader { geo in
-                Color.clear
-                    .onAppear { trackWidth = geo.size.width }
-                    .onChange(of: geo.size.width) { _, width in trackWidth = width }
-            }
-        }
+        .frame(height: 42)
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    if !dragging { withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { dragging = true } }
-                    guard trackWidth > 0, !titles.isEmpty else { return }
-                    let segmentWidth = trackWidth / CGFloat(titles.count)
                     guard segmentWidth > 0 else { return }
-                    let target = min(max(Int(value.location.x / segmentWidth), 0), titles.count - 1)
-                    guard target != selection else { return }
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-                        selection = target
+                    if !dragging {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            dragging = true
+                        }
+                        lastDragX = value.location.x
+                        lastDragTime = value.time
                     }
+                    touchX = value.location.x
+                    // 气泡连续跟手，夹在第一段和最后一段中心之间。
+                    let center = segmentWidth * (CGFloat(selection) + 0.5)
+                    let minOffset = segmentWidth * 0.5 - center
+                    let maxOffset = trackWidth - segmentWidth * 0.5 - center
+                    dragOffset = min(max(value.location.x - center, minOffset), maxOffset)
+                    // 速度越快拉伸越多，模拟水滴被拖长的形变。
+                    if let lastX = lastDragX, let lastTime = lastDragTime {
+                        let dt = max(value.time.timeIntervalSince(lastTime), 0.001)
+                        let velocity = abs(value.location.x - lastX) / CGFloat(dt)
+                        stretch = min(velocity / 6000, 0.14)
+                    }
+                    lastDragX = value.location.x
+                    lastDragTime = value.time
                 }
-                .onEnded { _ in
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { dragging = false }
+                .onEnded { value in
+                    guard segmentWidth > 0 else {
+                        dragging = false
+                        return
+                    }
+                    let target = min(max(Int(value.location.x / segmentWidth), 0),
+                                     titles.count - 1)
+                    lastDragX = nil
+                    lastDragTime = nil
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                        selection = target
+                        dragOffset = 0
+                        stretch = 0
+                        dragging = false
+                    }
                 }
         )
     }
