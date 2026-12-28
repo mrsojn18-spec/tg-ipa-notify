@@ -220,24 +220,29 @@ enum MachOInspector {
         guard let data = try? Data(contentsOf: url) else { return "" }
         let bytes = [UInt8](data.prefix(4096))
         guard bytes.count >= 8 else { return "" }
-        let magic = UInt32(bytes[0]) << 24 | UInt32(bytes[1]) << 16 | UInt32(bytes[2]) << 8 | UInt32(bytes[3])
-        if magic == 0xcafebabe {
-            guard bytes.count >= 32 else { return "" }
-            let count = Int(UInt32(bytes[4]) << 24 | UInt32(bytes[5]) << 16 | UInt32(bytes[6]) << 8 | UInt32(bytes[7]))
+        func be32(_ off: Int) -> UInt32 {
+            UInt32(bytes[off]) << 24 | UInt32(bytes[off + 1]) << 16
+                | UInt32(bytes[off + 2]) << 8 | UInt32(bytes[off + 3])
+        }
+        func le32(_ off: Int) -> UInt32 {
+            UInt32(bytes[off]) | UInt32(bytes[off + 1]) << 8
+                | UInt32(bytes[off + 2]) << 16 | UInt32(bytes[off + 3]) << 24
+        }
+        // fat 头固定大端；fat_arch 每条 20 字节，cputype 在每条开头。
+        if be32(0) == 0xcafebabe {
+            let count = Int(be32(4))
             var architectures: [String] = []
             for index in 0..<min(count, 32) {
-                let offset = 8 + index * 8
-                guard offset + 8 <= bytes.count else { break }
-                let cputype = UInt32(bytes[offset]) << 24 | UInt32(bytes[offset + 1]) << 16
-                    | UInt32(bytes[offset + 2]) << 8 | UInt32(bytes[offset + 3])
-                if let name = cpuName(cputype) { architectures.append(name) }
+                let offset = 8 + index * 20
+                guard offset + 4 <= bytes.count else { break }
+                if let name = cpuName(be32(offset)) { architectures.append(name) }
             }
             return architectures.isEmpty ? "unknown" : architectures.joined(separator: ", ")
         }
+        // 单架构 Mach-O 是小端：magic 和 cputype 都按小端读。
+        let magic = le32(0)
         guard magic == 0xfeedfacf || magic == 0xfeedface else { return "" }
-        let cputype = UInt32(bytes[4]) << 24 | UInt32(bytes[5]) << 16
-            | UInt32(bytes[6]) << 8 | UInt32(bytes[7])
-        return cpuName(cputype) ?? "unknown"
+        return cpuName(le32(4)) ?? "unknown"
     }
 
     private static func cpuName(_ cputype: UInt32) -> String? {
