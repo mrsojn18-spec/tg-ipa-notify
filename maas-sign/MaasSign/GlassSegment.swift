@@ -8,7 +8,7 @@ extension View {
     @ViewBuilder
     func glassCapsule() -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular, in: Capsule())
+            self.glassEffect(.regular.interactive(), in: Capsule())
         } else {
             self.background(.ultraThinMaterial, in: Capsule(style: .continuous))
         }
@@ -56,6 +56,7 @@ private struct GlassCapsuleSegments: View {
     @AppStorage("accent") private var accent = "red"
     /// 整条实测宽度，拖动时用它换算每段宽度。
     @State private var trackWidth: CGFloat = 0
+    @State private var dragging = false
     @Namespace private var pill
 
     var body: some View {
@@ -81,6 +82,7 @@ private struct GlassCapsuleSegments: View {
                                 }
                                 .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
                                 .matchedGeometryEffect(id: "pill", in: pill)
+                                .scaleEffect(dragging ? 1.12 : 1.0)
                         }
                     }
                     .contentShape(Capsule())
@@ -94,7 +96,7 @@ private struct GlassCapsuleSegments: View {
         }
         .padding(2)
         // 整条只铺一层玻璃：连续、不中断，选中高亮在它内侧。
-        .glassEffect(.regular, in: Capsule())
+        .glassEffect(.regular.interactive(), in: Capsule())
         .background {
             GeometryReader { geo in
                 Color.clear
@@ -102,21 +104,21 @@ private struct GlassCapsuleSegments: View {
                     .onChange(of: geo.size.width) { _, width in trackWidth = width }
             }
         }
-        // 按住左右拖动切换：位移占优才算拖动，竖直方向留给列表滚动。
         .gesture(
-            DragGesture(minimumDistance: 12)
-                .onEnded { value in
-                    let dx = value.translation.width
-                    let dy = value.translation.height
-                    guard abs(dx) > abs(dy), trackWidth > 0, !titles.isEmpty else { return }
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    if !dragging { withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { dragging = true } }
+                    guard trackWidth > 0, !titles.isEmpty else { return }
                     let segmentWidth = trackWidth / CGFloat(titles.count)
                     guard segmentWidth > 0 else { return }
-                    let steps = Int((dx / segmentWidth).rounded())
-                    let target = min(max(selection + steps, 0), titles.count - 1)
+                    let target = min(max(Int(value.location.x / segmentWidth), 0), titles.count - 1)
                     guard target != selection else { return }
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
                         selection = target
                     }
+                }
+                .onEnded { _ in
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { dragging = false }
                 }
         )
     }
