@@ -131,10 +131,14 @@ final class CertStore: ObservableObject {
         selectSlot(slot.id)
     }
 
-    func selectSlot(_ id: String) {
+    /// 选证书槽；槽已删除时不切换、不改全局当前证书，返回 false。
+    @discardableResult
+    func selectSlot(_ id: String) -> Bool {
+        guard slots.contains(where: { $0.id == id }) else { return false }
         activeId = id
         UserDefaults.standard.set(id, forKey: "active-cert")
         refresh()
+        return true
     }
 
     func deleteSlot(_ slot: CertSlot) {
@@ -195,6 +199,8 @@ final class CertStore: ObservableObject {
         let data = try Data(contentsOf: url)
         switch ext {
         case "p12", "pfx":
+            // 先验再覆盖：坏文件不能把原来好的 p12 冲掉。
+            try validateP12Import(data)
             try data.write(to: p12URL, options: .atomic)
         case "mobileprovision":
             // Validate before overwriting a good profile.
@@ -204,6 +210,29 @@ final class CertStore: ObservableObject {
             throw CertError.unsupportedFile(url.lastPathComponent)
         }
         refresh()
+    }
+
+    /// 导入前验 p12：能用已存/空密码打开的，再核对与当前描述文件是否一套；
+    /// 密码不对（errSecAuthFailed）说明文件本身是加密的 p12，允许导入、等输密码；
+    /// 其他打不开的情况直接拒绝，不覆盖旧文件。
+    private func validateP12Import(_ data: Data) throws {
+        guard !data.isEmpty else { throw CertError.invalidP12("文件是空的") }
+        for candidate in [password() ?? "", ""] {
+            var items: CFArray?
+            let options = [kSecImportExportPassphrase as String: candidate]
+            let status = SecPKCS12Import(data as CFData, options as CFDictionary, &items)
+            if status == errSecSuccess {
+                if hasProfile, let info = profileInfo(),
+                   !info.developerCertificates.isEmpty,
+                   let certData = try? Self.p12CertificateData(data, password: candidate),
+                   !info.developerCertificates.contains(certData) {
+                    throw CertError.pairMismatch
+                }
+                return
+            }
+            if status == errSecAuthFailed { return }
+        }
+        throw CertError.invalidP12("系统打不开这个文件，可能不是 p12 或已损坏")
     }
 
     /// Returns true when the password reached the keychain. When the
