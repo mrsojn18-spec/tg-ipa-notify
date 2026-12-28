@@ -1031,7 +1031,7 @@ struct FilesView: View {
             .topEdgeBlur()
             .searchable(text: $query, prompt: "搜索文件")
 
-            .searchToolbarBehavior(.minimize)
+            .minimizedSearchToolbar()
             .topEdgeBlur()
             .navigationTitle("文件")
             .navigationBarTitleDisplayMode(.inline)
@@ -1238,7 +1238,7 @@ struct FileBrowserView: View {
         .topEdgeBlur()
         .searchable(text: $query, prompt: "搜索文件")
 
-        .searchToolbarBehavior(.minimize)
+        .minimizedSearchToolbar()
         .topEdgeBlur()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

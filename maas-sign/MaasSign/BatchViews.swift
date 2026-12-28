@@ -493,7 +493,7 @@ private struct BatchSourcePicker: View {
             .topEdgeBlur()
             .searchable(text: $query, prompt: "搜索名称")
 
-            .searchToolbarBehavior(.minimize)
+            .minimizedSearchToolbar()
             .topEdgeBlur()
             .navigationTitle("选择应用")
             .keyboardAwareBottomBar { pickerBottomBar }

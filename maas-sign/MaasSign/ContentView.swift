@@ -207,7 +207,7 @@ struct ContentView: View {
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: "搜索 App")
-        .searchToolbarBehavior(.minimize)
+        .minimizedSearchToolbar()
         .task { if store.apps.isEmpty { await store.load() } }
         .overlay {
             if store.loading && store.apps.isEmpty {

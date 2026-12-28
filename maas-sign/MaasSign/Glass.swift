@@ -55,3 +55,14 @@ extension View {
         }
     }
 }
+
+extension View {
+    @ViewBuilder
+    func minimizedSearchToolbar() -> some View {
+        if #available(iOS 26.0, *) {
+            self.searchToolbarBehavior(.minimize)
+        } else {
+            self
+        }
+    }
+}
