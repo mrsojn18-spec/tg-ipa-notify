@@ -42,3 +42,16 @@ enum GlassChrome {
         bar.compactScrollEdgeAppearance = appearance
     }
 }
+
+extension View {
+    /// 顶部滚动边缘效果改成「软」：内容从导航栏底下经过时是渐变模糊淡出，
+    /// 不再出现系统的那条 1px 硬分隔线/色差硬边。低版本无副作用。
+    @ViewBuilder
+    func softTopEdge() -> some View {
+        if #available(iOS 26.0, *) {
+            self.scrollEdgeEffectStyle(.soft, for: .top)
+        } else {
+            self
+        }
+    }
+}

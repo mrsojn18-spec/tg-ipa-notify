@@ -54,6 +54,7 @@ struct BatchView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
+        .softTopEdge()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -355,6 +356,7 @@ private struct BatchSourcePicker: View {
     let existingTasks: [BatchTask]
     let onAdd: ([SourceApp]) -> Void
     @State private var query = ""
+    @State private var searching = false
     @State private var sourceSegment = 0
 
     var filtered: [SourceApp] {
@@ -456,6 +458,10 @@ private struct BatchSourcePicker: View {
     var body: some View {
         NavigationStack {
             List {
+                if searching {
+                    InlineSearchCapsule(text: $query, placeholder: "搜索名称")
+                        .inlineSearchRow()
+                }
                 Section {
                     Picker("", selection: $sourceSegment) {
                         Text("开源源").tag(0)
@@ -471,8 +477,8 @@ private struct BatchSourcePicker: View {
                 }
             }
             .background(Color(.systemGroupedBackground))
+            .softTopEdge()
             .navigationTitle("选择应用")
-            .searchable(text: $query, prompt: "搜索名称")
             .safeAreaInset(edge: .bottom) {
                 HStack {
                     Text("已选 \(selection.count) 个")
@@ -490,6 +496,9 @@ private struct BatchSourcePicker: View {
                 .background(.bar)
             }
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    InlineSearchButton(searching: $searching, query: $query)
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") { dismiss() }
                 }

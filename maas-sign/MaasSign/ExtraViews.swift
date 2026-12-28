@@ -811,6 +811,7 @@ struct SignedAppsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .softTopEdge()
         .background(Color(.systemGroupedBackground))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -948,6 +949,7 @@ struct FilesView: View {
     @ObservedObject var cert: CertStore
     @AppStorage("accent") private var accent = "red"
     @State private var query = ""
+    @State private var searching = false
     @State private var importing = false
     @State private var message = ""
     @State private var results: [URL] = []
@@ -978,6 +980,10 @@ struct FilesView: View {
     var body: some View {
         NavigationStack {
             List {
+                if searching {
+                    InlineSearchCapsule(text: $query, placeholder: "搜索文件")
+                        .inlineSearchRow()
+                }
                 if query.isEmpty {
                     ForEach(folders) { folder in
                         NavigationLink {
@@ -1020,10 +1026,13 @@ struct FilesView: View {
             .background(Color(.systemGroupedBackground))
             .keyboardDismissOnScroll()
             .keyboardDoneBar()
+            .softTopEdge()
             .navigationTitle("文件")
-            .searchable(text: $query, prompt: "搜索文件")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    InlineSearchButton(searching: $searching, query: $query)
+                }
                 // 三点菜单放在导航栏右侧，和其他页面的按钮同一个位置。
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -1193,6 +1202,7 @@ struct FileBrowserView: View {
     @ObservedObject var cert: CertStore
     @State private var items: [URL] = []
     @State private var query = ""
+    @State private var searching = false
     @State private var importing = false
     @State private var message = ""
     @State private var renameTarget: URL?
@@ -1200,6 +1210,10 @@ struct FileBrowserView: View {
 
     var body: some View {
         List {
+            if searching {
+                InlineSearchCapsule(text: $query, placeholder: "搜索文件")
+                    .inlineSearchRow()
+            }
             ForEach(filtered, id: \.path) { url in
                 row(url)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -1224,10 +1238,13 @@ struct FileBrowserView: View {
         }
         .keyboardDismissOnScroll()
         .keyboardDoneBar()
+        .softTopEdge()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "搜索文件")
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                InlineSearchButton(searching: $searching, query: $query)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { importing = true } label: {
                     Image(systemName: "square.and.arrow.down")
@@ -1709,6 +1726,7 @@ struct UnsignedAppsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .softTopEdge()
         .background(Color(.systemGroupedBackground))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -1843,6 +1861,7 @@ struct DownloadsView: View {
             }
             .keyboardDismissOnScroll()
             .keyboardDoneBar()
+            .softTopEdge()
             .navigationTitle("下载")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { reload() }

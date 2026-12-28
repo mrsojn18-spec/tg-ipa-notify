@@ -34,6 +34,7 @@ struct ContentView: View {
     @StateObject private var store = SourceStore()
     @StateObject private var cert = CertStore()
     @State private var query = ""
+    @State private var searching = false
     @AppStorage("default-tab") private var tab = 0
     @AppStorage("accent") private var accent = "red"
     @AppStorage("tab-order") private var tabOrder = "0,1,2,3,4"
@@ -140,6 +141,11 @@ struct ContentView: View {
     private var sourceListContent: some View {
         ScrollView {
             LazyVStack(spacing: 12, pinnedViews: [.sectionHeaders]) {
+                if searching {
+                    InlineSearchCapsule(text: $query, placeholder: "搜索 App")
+                        .padding(.horizontal, 16)
+                        .transition(.opacity)
+                }
                 Section {
                     if filtered.isEmpty && !query.isEmpty {
                         VStack(spacing: 10) {
@@ -201,9 +207,14 @@ struct ContentView: View {
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load() }
         .background(Color(.systemGroupedBackground))
+        .softTopEdge()
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "搜索 App")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                InlineSearchButton(searching: $searching, query: $query)
+            }
+        }
         .task { if store.apps.isEmpty { await store.load() } }
         .overlay {
             if store.loading && store.apps.isEmpty {
