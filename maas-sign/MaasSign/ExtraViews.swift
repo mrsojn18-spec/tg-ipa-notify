@@ -980,10 +980,6 @@ struct FilesView: View {
     var body: some View {
         NavigationStack {
             List {
-                if searching {
-                    InlineSearchCapsule(text: $query, placeholder: "搜索文件")
-                        .inlineSearchRow()
-                }
                 if query.isEmpty {
                     ForEach(folders) { folder in
                         NavigationLink {
@@ -1027,6 +1023,12 @@ struct FilesView: View {
             .keyboardDismissOnScroll()
             .keyboardDoneBar()
             .softTopEdge()
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if searching {
+                    FixedSearchBar(text: $query, placeholder: "搜索文件")
+                        .transition(.opacity)
+                }
+            }
             .navigationTitle("文件")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1210,10 +1212,6 @@ struct FileBrowserView: View {
 
     var body: some View {
         List {
-            if searching {
-                InlineSearchCapsule(text: $query, placeholder: "搜索文件")
-                    .inlineSearchRow()
-            }
             ForEach(filtered, id: \.path) { url in
                 row(url)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -1239,6 +1237,12 @@ struct FileBrowserView: View {
         .keyboardDismissOnScroll()
         .keyboardDoneBar()
         .softTopEdge()
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if searching {
+                FixedSearchBar(text: $query, placeholder: "搜索文件")
+                    .transition(.opacity)
+            }
+        }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

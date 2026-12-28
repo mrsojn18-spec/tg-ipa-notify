@@ -140,12 +140,8 @@ struct ContentView: View {
 
     private var sourceListContent: some View {
         ScrollView {
-            LazyVStack(spacing: 12, pinnedViews: [.sectionHeaders]) {
-                if searching {
-                    InlineSearchCapsule(text: $query, placeholder: "搜索 App")
-                        .padding(.horizontal, 16)
-                        .transition(.opacity)
-                }
+            LazyVStack(spacing: 12,
+                       pinnedViews: searching ? [] : [.sectionHeaders]) {
                 Section {
                     if filtered.isEmpty && !query.isEmpty {
                         VStack(spacing: 10) {
@@ -208,6 +204,12 @@ struct ContentView: View {
         .refreshable { await store.load() }
         .background(Color(.systemGroupedBackground))
         .softTopEdge()
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if searching {
+                FixedSearchBar(text: $query, placeholder: "搜索 App")
+                    .transition(.opacity)
+            }
+        }
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

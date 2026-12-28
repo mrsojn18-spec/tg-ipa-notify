@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 页内搜索条：点导航栏放大镜后冒出来，白胶囊 + 输入框 + 清空按钮，自动聚焦。
-/// 顶栏不再挂系统搜索框，避免它在玻璃下沿画一条 1px 分隔线。
+/// 页内搜索胶囊：点导航栏放大镜后出现，独立固定在标题下沿，
+/// 背景是系统液态玻璃，内容从它底下滑过时会被折射/模糊。
 struct InlineSearchCapsule: View {
     @Binding var text: String
     var placeholder: String = "搜索"
@@ -33,7 +33,7 @@ struct InlineSearchCapsule: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(Color(.secondarySystemGroupedBackground), in: Capsule(style: .continuous))
+        .glassCapsule()
         .overlay {
             Capsule(style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
@@ -44,13 +44,16 @@ struct InlineSearchCapsule: View {
     }
 }
 
-extension View {
-    /// 列表里当搜索行用：清掉行背景、分隔线和内边距，只留胶囊本身。
-    func inlineSearchRow() -> some View {
-        self
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
+/// 固定在页面顶部的搜索层：整条独立于列表，左右 16、上下 6 留白。
+struct FixedSearchBar: View {
+    @Binding var text: String
+    var placeholder: String = "搜索"
+
+    var body: some View {
+        InlineSearchCapsule(text: $text, placeholder: placeholder)
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
+            .padding(.bottom, 6)
     }
 }
 

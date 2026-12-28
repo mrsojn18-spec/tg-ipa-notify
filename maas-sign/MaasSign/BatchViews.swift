@@ -458,10 +458,6 @@ private struct BatchSourcePicker: View {
     var body: some View {
         NavigationStack {
             List {
-                if searching {
-                    InlineSearchCapsule(text: $query, placeholder: "搜索名称")
-                        .inlineSearchRow()
-                }
                 Section {
                     Picker("", selection: $sourceSegment) {
                         Text("开源源").tag(0)
@@ -478,6 +474,12 @@ private struct BatchSourcePicker: View {
             }
             .background(Color(.systemGroupedBackground))
             .softTopEdge()
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if searching {
+                    FixedSearchBar(text: $query, placeholder: "搜索名称")
+                        .transition(.opacity)
+                }
+            }
             .navigationTitle("选择应用")
             .safeAreaInset(edge: .bottom) {
                 HStack {
