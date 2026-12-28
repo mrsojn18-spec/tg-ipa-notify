@@ -25,7 +25,7 @@ struct GlassSegmentPicker: View {
     @AppStorage("segment-style") private var style = "A"
 
     var body: some View {
-        if style == "B" {
+        if style == "B", #available(iOS 26.0, *) {
             GlassCapsuleSegments(selection: $selection, titles: titles)
         } else {
             NativeSegmented(selection: $selection,
@@ -38,25 +38,14 @@ struct GlassSegmentPicker: View {
 
 /// B 方案：每一段各自一块系统玻璃胶囊，选中的那块用 regular 玻璃（更亮更实），
 /// 未选中用 clear（更透），切换用与底栏同档的弹簧。
+/// 整个类型只存在于 iOS 26（glassEffect 的最低版本），低版本由调用方退回系统分段控件。
+@available(iOS 26.0, *)
 private struct GlassCapsuleSegments: View {
     @Binding var selection: Int
     let titles: [String]
     @AppStorage("accent") private var accent = "red"
 
     var body: some View {
-        if #available(iOS 26.0, *) {
-            glassRow
-        } else {
-            // 低版本没有系统玻璃，直接退回系统分段控件。
-            NativeSegmented(selection: $selection,
-                            titles: titles,
-                            accent: UIColor(AccentColor.color(accent)))
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    @ViewBuilder
-    private var glassRow: some View {
         HStack(spacing: 2) {
             ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                 Text(title)
