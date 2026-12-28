@@ -384,6 +384,7 @@ struct ProjectDetailView: View {
                     }
                     .font(.callout)
                 }
+                .navigationLinkIndicatorVisibility(.hidden)
             } else if meta.plugins.isEmpty {
                 Text("还没有插件，点右上角「添加」导入 dylib。")
                     .textSecondary(.caption)
@@ -1029,9 +1030,7 @@ struct FilesView: View {
             .background(Color(.systemGroupedBackground))
             .keyboardDismissOnScroll()
             .topEdgeBlur()
-            .searchable(text: $query, prompt: "搜索文件")
-
-            .minimizedSearchToolbar()
+            .controlledTopSearch(text: $query, placeholder: "搜索文件", fieldWidth: 215)
             .topEdgeBlur()
             .navigationTitle("文件")
             .navigationBarTitleDisplayMode(.inline)
@@ -1050,8 +1049,8 @@ struct FilesView: View {
                 DocumentPicker { urls in
                     for url in urls {
                         let scoped = url.startAccessingSecurityScopedResource()
-                        let dest = FileStore.input.appendingPathComponent(url.lastPathComponent)
-                        try? FileManager.default.removeItem(at: dest)
+                        let dest = FileStore.uniqueDestination(in: FileStore.input,
+                                                               preferredName: url.lastPathComponent)
                         try? FileManager.default.copyItem(at: url, to: dest)
                         if scoped { url.stopAccessingSecurityScopedResource() }
                     }
@@ -1236,9 +1235,7 @@ struct FileBrowserView: View {
         }
         .keyboardDismissOnScroll()
         .topEdgeBlur()
-        .searchable(text: $query, prompt: "搜索文件")
-
-        .minimizedSearchToolbar()
+        .controlledTopSearch(text: $query, placeholder: "搜索文件", fieldWidth: 215)
         .topEdgeBlur()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -1253,8 +1250,8 @@ struct FileBrowserView: View {
             DocumentPicker { urls in
                 for url in urls {
                     let scoped = url.startAccessingSecurityScopedResource()
-                    let dest = root.appendingPathComponent(url.lastPathComponent)
-                    try? FileManager.default.removeItem(at: dest)
+                    let dest = FileStore.uniqueDestination(in: root,
+                                                           preferredName: url.lastPathComponent)
                     try? FileManager.default.copyItem(at: url, to: dest)
                     if scoped { url.stopAccessingSecurityScopedResource() }
                 }
@@ -1740,8 +1737,8 @@ struct UnsignedAppsView: View {
             DocumentPicker { urls in
                 for url in urls {
                     let scoped = url.startAccessingSecurityScopedResource()
-                    let dest = FileStore.input.appendingPathComponent(url.lastPathComponent)
-                    try? FileManager.default.removeItem(at: dest)
+                    let dest = FileStore.uniqueDestination(in: FileStore.input,
+                                                           preferredName: url.lastPathComponent)
                     try? FileManager.default.copyItem(at: url, to: dest)
                     if scoped { url.stopAccessingSecurityScopedResource() }
                 }
@@ -1933,8 +1930,8 @@ struct DownloadsView: View {
             return
         }
         let guess = localName(for: url)
-        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(guess)
-        let dest = FileStore.downloads.appendingPathComponent(guess)
+        let tmp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("download-\(UUID().uuidString).ipa")
         downloading = true
         percent = 0
         message = "正在下载 0 B"
@@ -1946,18 +1943,16 @@ struct DownloadsView: View {
                     }
                     message = downloadLine(received: received, total: total, speed: speed)
                 }
-                try? FileManager.default.removeItem(at: dest)
-                try? FileManager.default.moveItem(at: tmp, to: dest)
+                try SignedLibrary.shared.validateIPA(tmp)
+                let dest = FileStore.uniqueDestination(in: FileStore.downloads,
+                                                       preferredName: guess)
+                try FileManager.default.moveItem(at: tmp, to: dest)
                 downloading = false
                 percent = -1
-                if FileManager.default.fileExists(atPath: dest.path) {
-                    message = "下载完成：\(dest.lastPathComponent)"
-                    urlText = ""
-                    reload()
-                    NotificationCenter.default.post(name: .filesChanged, object: nil)
-                } else {
-                    message = "下载失败：链接不是 IPA"
-                }
+                message = "下载完成：\(dest.lastPathComponent)"
+                urlText = ""
+                reload()
+                NotificationCenter.default.post(name: .filesChanged, object: nil)
             } catch {
                 downloading = false
                 percent = -1
