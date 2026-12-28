@@ -1,5 +1,29 @@
 [
   {
+    "name": "小浣熊阅读",
+    "subtitle": "搜书快一点，读书舒服一点",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/lagado-ios/icon.webp",
+    "version": "0.1.30",
+    "date": "2026-12-28T02:06:07Z",
+    "size": "32.1 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Aminark/legado-ios/releases/download/v0.1.30/legado-ios-v0.1.30-build45-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Aminark/legado-ios",
+        ""
+      ]
+    ],
+    "search": "小浣熊阅读"
+  },
+  {
     "name": "Husk",
     "subtitle": "Android app launcher for iOS",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Husk/icon.webp",
@@ -730,30 +754,6 @@
       ]
     ],
     "search": "md3music"
-  },
-  {
-    "name": "小浣熊阅读",
-    "subtitle": "搜书快一点，读书舒服一点",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/lagado-ios/icon.webp",
-    "version": "0.1.29",
-    "date": "2026-12-25T07:40:15Z",
-    "size": "31.9 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Aminark/legado-ios/releases/download/v0.1.29/legado-ios-v0.1.29-build44-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Aminark/legado-ios",
-        ""
-      ]
-    ],
-    "search": "小浣熊阅读"
   },
   {
     "name": "MiniWatts",
