@@ -42,7 +42,8 @@ struct GlassSegmentPicker: View {
 
 /// B 方案：整条连续的系统玻璃胶囊 + 内部一块选中高亮胶囊。
 /// 玻璃只在外层铺一次（.regular），所以是一条连起来的，不像逐段玻璃那样中间断开；
-/// 选中块是压在玻璃内侧的半透明白，透过玻璃看才有“玻璃里亮着一块”的感觉。
+/// 选中块是压在整条玻璃之上的第二层玻璃胶囊（和底栏选中指示器同一套），
+/// 玻璃叠玻璃才会折出水滴状的边缘高光。
 /// 整个类型只存在于 iOS 26（glassEffect 的最低版本），低版本由调用方退回系统分段控件。
 @available(iOS 26.0, *)
 private struct GlassCapsuleSegments: View {
@@ -63,8 +64,10 @@ private struct GlassCapsuleSegments: View {
                     .padding(.vertical, 9)
                     .background {
                         if selection == index {
+                            // 第二层玻璃：压在整条玻璃之上，和底栏的选中指示器同一套做法，
+                            // 玻璃叠玻璃才会在边缘折出水滴感，白色填充出不来。
                             Capsule(style: .continuous)
-                                .fill(Color.white.opacity(0.5))
+                                .glassEffect(.clear, in: Capsule(style: .continuous))
                         }
                     }
                     .contentShape(Capsule())
