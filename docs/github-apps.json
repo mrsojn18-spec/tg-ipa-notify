@@ -1,5 +1,29 @@
 [
   {
+    "name": "TiebaPure",
+    "subtitle": "基于 SwiftUI 的第三方百度贴吧客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TiebaPure/icon.webp",
+    "version": "1.5.0",
+    "date": "2026-12-28T22:01:14Z",
+    "size": "9.2 MB",
+    "min_os": "16.4",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.0/TiebaPure-v1.5.0-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/infinityf4p/TiebaPure-iOS",
+        ""
+      ]
+    ],
+    "search": "tiebapure"
+  },
+  {
     "name": "Antunes",
     "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
@@ -3217,30 +3241,6 @@
       ]
     ],
     "search": "d2r mobile"
-  },
-  {
-    "name": "TiebaPure",
-    "subtitle": "基于 SwiftUI 的第三方百度贴吧客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TiebaPure/icon.webp",
-    "version": "1.4.15",
-    "date": "2026-10-10T06:07:37Z",
-    "size": "8.9 MB",
-    "min_os": "16.4",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.4.15/TiebaPure-v1.4.15-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/infinityf4p/TiebaPure-iOS",
-        ""
-      ]
-    ],
-    "search": "tiebapure"
   },
   {
     "name": "PureLive",
