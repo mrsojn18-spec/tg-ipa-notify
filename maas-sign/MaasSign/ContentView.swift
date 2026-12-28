@@ -80,10 +80,10 @@ struct ContentView: View {
             guard url.isFileURL else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            let dest = FileStore.input.appendingPathComponent(url.lastPathComponent)
-            try? FileManager.default.removeItem(at: dest)
+            let dest = FileStore.uniqueDestination(in: FileStore.input,
+                                                   preferredName: url.lastPathComponent)
             if (try? FileManager.default.copyItem(at: url, to: dest)) != nil {
-                importMessage = "已导入 \(url.lastPathComponent)，在「应用-未签名」里签名"
+                importMessage = "已导入 \(dest.lastPathComponent)，在「应用-未签名」里签名"
                 tab = 1
             }
         }
@@ -203,11 +203,11 @@ struct ContentView: View {
         .refreshable { await store.load() }
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
+        .navigationLinkIndicatorVisibility(.hidden)
         .topEdgeBlur()
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "搜索 App")
-        .minimizedSearchToolbar()
+        .controlledTopSearch(text: $query, placeholder: "搜索 App", fieldWidth: 270)
         .task { if store.apps.isEmpty { await store.load() } }
         .overlay {
             if store.loading && store.apps.isEmpty {
@@ -327,9 +327,10 @@ struct AppDetailView: View {
             }
             status = "解包中…"
             percent = -1
+            try SignedLibrary.shared.validateIPA(tmp)
             let name = "\(app.name)-\(app.version).ipa"
-            let dest = FileStore.downloads.appendingPathComponent(name)
-            try? FileManager.default.removeItem(at: dest)
+            let dest = FileStore.uniqueDestination(in: FileStore.downloads,
+                                                   preferredName: name)
             try FileManager.default.copyItem(at: tmp, to: dest)
             try? FileManager.default.removeItem(at: tmp)
             let meta = try ProjectStore.create(from: dest)
@@ -449,13 +450,16 @@ struct CertView: View {
                     validateMessage(prefix: "")
                 }
             }
-            .onDisappear {
-                if !password.isEmpty { cert.savePassword(password) }
-            }
+
         }
     }
 
     private func saveAndValidate() {
+        // 输入框留空时只校验，不拿空密码覆盖已保存的密码。
+        if password.isEmpty {
+            validateMessage(prefix: cert.passwordSaved ? "" : "还没输入密码。")
+            return
+        }
         let inKeychain = cert.savePassword(password)
         validateMessage(prefix: inKeychain ? "密码已保存。" : "密码没能存进钥匙串，本次运行内有效。")
     }
