@@ -137,6 +137,9 @@ final class BatchQueue: ObservableObject {
         return FileStore.state.appendingPathComponent("batch-queue.json")
     }()
     private var runTask: Task<Void, Never>?
+    private var runGeneration = 0
+    private var currentDownloader: IPAFileDownloader?
+    private var currentDownloadTaskID: String?
     private var currentInstaller: Installer?
     private var installerCancellables = Set<AnyCancellable>()
 
@@ -183,10 +186,10 @@ final class BatchQueue: ObservableObject {
         for url in urls where ["ipa", "tipa"].contains(url.pathExtension.lowercased()) {
             let id = "local-\(url.path)-\(url.fileSize)"
             guard !tasks.contains(where: { $0.id == id }) else { continue }
-            let dest = FileStore.input.appendingPathComponent(url.lastPathComponent)
+            let dest = FileStore.uniqueDestination(in: FileStore.input,
+                                                   preferredName: url.lastPathComponent)
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            try? FileManager.default.removeItem(at: dest)
             do {
                 try FileManager.default.copyItem(at: url, to: dest)
             } catch {
@@ -239,6 +242,15 @@ final class BatchQueue: ObservableObject {
             item.cancelRequested = true
             item.stageText = "正在取消"
         }
+        // 下载中立刻中断下载；签名中 Zsign 是同步的，签完会检查取消标记并丢弃结果。
+        if currentDownloadTaskID == task.id {
+            currentDownloader?.cancel()
+        }
+        save()
+    }
+
+    private func isCancelRequested(_ id: String) -> Bool {
+        tasks.first(where: { $0.id == id })?.cancelRequested ?? true
     }
 
     func remove(_ task: BatchTask) {
@@ -271,14 +283,17 @@ final class BatchQueue: ObservableObject {
         guard !isRunning, !isPaused else { return }
         guard tasks.contains(where: { $0.status == .queued }) else { return }
         isRunning = true
-        runTask?.cancel()
+        runGeneration += 1
+        let generation = runGeneration
         runTask = Task { [weak self] in
-            await self?.processQueue()
+            await self?.processQueue(generation: generation)
         }
     }
 
     func stopQueue() {
         isPaused = true
+        runGeneration += 1
+        currentDownloader?.cancel()
         runTask?.cancel()
         runTask = nil
         isRunning = false
@@ -350,15 +365,9 @@ final class BatchQueue: ObservableObject {
     }
 
     private func continueAfterInstall() {
-        guard isRunning, !isPaused else { return }
-        guard installTaskID == nil else { return }
-        guard tasks.contains(where: { $0.status == .queued }) else {
-            isRunning = false
-            return
-        }
-        runTask = Task { [weak self] in
-            await self?.processQueue()
-        }
+        guard installTaskID == nil, !isPaused else { return }
+        // 队列循环在安装期间是等着的，会自己继续；只有循环已结束时才新开。
+        if !isRunning { startIfNeeded() }
     }
 
     func install(_ task: BatchTask) {
@@ -381,13 +390,7 @@ final class BatchQueue: ObservableObject {
             installNeedsSafari = false
             installURL = nil
             showInstallSheet = true
-            update(task.id) { item in
-                item.status = .queued
-                item.progress = 0
-                item.stageText = "等待当前安装完成"
-                item.error = nil
-                item.finishedAt = nil
-            }
+            // 保持已签名状态，等当前安装完再点安装；不能塞回队列重签一遍。
             save()
             return
         }
@@ -409,6 +412,35 @@ final class BatchQueue: ObservableObject {
             name: task.name,
             version: task.version
         )
+        // 回调必须在 prepare 前绑定：包交得快时完成通知不会被错过。
+        installer.onFinish = { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                guard self.installTaskID == task.id else { return }
+                self.installMessage = installer.installStatus
+                self.installNeedsSafari = installer.needsSafari
+                let cancelled = self.isCancelRequested(task.id)
+                self.update(task.id) { item in
+                    item.status = cancelled ? .cancelled : .succeeded
+                    item.progress = 1
+                    item.stageText = cancelled ? "已取消" : "安装包已交给系统"
+                    item.finishedAt = Date()
+                }
+                self.save()
+                if self.installTaskID == task.id {
+                    self.installTaskID = nil
+                }
+                self.continueAfterInstall()
+            }
+        }
+        installer.$needsSafari.sink { [weak self] needed in
+            guard let self, self.installTaskID == task.id else { return }
+            self.installNeedsSafari = needed
+            if needed, let url = installer.installURL {
+                self.installURL = url
+            }
+        }
+        .store(in: &installerCancellables)
         do {
             try installer.prepare(signed)
             installMessage = installer.installStatus
@@ -420,35 +452,6 @@ final class BatchQueue: ObservableObject {
                 item.stageText = installer.needsSafari ? "等待在 Safari 中确认安装" : "等待系统安装"
             }
             save()
-            installer.onFinish = { [weak self] in
-                Task { @MainActor in
-                    guard let self else { return }
-                    guard self.installTaskID == task.id else { return }
-                    self.installMessage = installer.installStatus
-                    self.installNeedsSafari = installer.needsSafari
-                    self.update(task.id) { item in
-                        item.status = .succeeded
-                        item.progress = 1
-                        item.stageText = "安装包已交给系统"
-                        item.finishedAt = Date()
-                    }
-                    self.save()
-                    if self.installTaskID == task.id {
-                        self.installTaskID = nil
-                    }
-                    if self.isRunning {
-                        self.continueAfterInstall()
-                    }
-                }
-            }
-            installer.$needsSafari.sink { [weak self] needed in
-                guard let self, self.installTaskID == task.id else { return }
-                self.installNeedsSafari = needed
-                if needed, let url = installer.installURL {
-                    self.installURL = url
-                }
-            }
-            .store(in: &installerCancellables)
         } catch {
             installMessage = "安装准备失败：\(error.localizedDescription)"
             installNeedsSafari = false
@@ -464,21 +467,22 @@ final class BatchQueue: ObservableObject {
                 installTaskID = nil
             }
             save()
-            if isRunning { continueAfterInstall() }
+            continueAfterInstall()
         }
     }
 
     // MARK: - Private processing
 
-    private func processQueue() async {
+    private func processQueue(generation: Int) async {
         defer {
-            if !tasks.contains(where: { $0.status == .queued }) {
+            if generation == runGeneration {
                 isRunning = false
             }
             save()
         }
-        while !Task.isCancelled {
-            if isPaused {
+        while !Task.isCancelled, generation == runGeneration {
+            // 暂停或正在安装时等着，不并发签下一个、更不开第二条队列。
+            if isPaused || installTaskID != nil {
                 try? await Task.sleep(nanoseconds: 200_000_000)
                 continue
             }
@@ -498,12 +502,12 @@ final class BatchQueue: ObservableObject {
         }
 
         do {
-            if task.cancelRequested {
+            if isCancelRequested(taskID) {
                 throw CancellationError()
             }
             let cert = CertStore()
-            if !settings.certSlotId.isEmpty {
-                cert.selectSlot(settings.certSlotId)
+            if !settings.certSlotId.isEmpty, !cert.selectSlot(settings.certSlotId) {
+                throw CertError.invalidProfile("批量设置选的证书已被删除，请重新选证书")
             }
             _ = try cert.validate()
 
@@ -519,11 +523,34 @@ final class BatchQueue: ObservableObject {
                     item.progress = 0.05
                 }
                 TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "下载", message: sourceURL.absoluteString)
-                let (tmp, response) = try await URLSession.shared.download(from: sourceURL)
-                try Task.checkCancellation()
-                let suggested = response.suggestedFilename ?? sourceURL.lastPathComponent
-                let dest = FileStore.downloads.appendingPathComponent(suggested)
-                try? FileManager.default.removeItem(at: dest)
+                let downloader = IPAFileDownloader()
+                currentDownloader = downloader
+                currentDownloadTaskID = taskID
+                let tmp = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("batch-\(UUID().uuidString).ipa")
+                do {
+                    _ = try await downloader.download(from: sourceURL, to: tmp) { _, _, _ in }
+                } catch {
+                    currentDownloader = nil
+                    currentDownloadTaskID = nil
+                    if isCancelRequested(taskID) { throw CancellationError() }
+                    throw error
+                }
+                currentDownloader = nil
+                currentDownloadTaskID = nil
+                if isCancelRequested(taskID) {
+                    try? FileManager.default.removeItem(at: tmp)
+                    throw CancellationError()
+                }
+                // 不是真 IPA（错误页等）不落盘、不进签名。
+                try SignedLibrary.shared.validateIPA(tmp)
+                var suggested = sourceURL.lastPathComponent
+                if suggested.isEmpty || suggested == "/" { suggested = "\(task.name).ipa" }
+                if !["ipa", "tipa"].contains(URL(fileURLWithPath: suggested).pathExtension.lowercased()) {
+                    suggested += ".ipa"
+                }
+                let dest = FileStore.uniqueDestination(in: FileStore.downloads,
+                                                       preferredName: suggested)
                 try FileManager.default.moveItem(at: tmp, to: dest)
                 localURL = dest
                 update(taskID) { item in
@@ -542,7 +569,7 @@ final class BatchQueue: ObservableObject {
             }
             TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "准备签名")
 
-            if task.cancelRequested {
+            if isCancelRequested(taskID) {
                 throw CancellationError()
             }
             if task.originalBundleId == nil {
@@ -602,7 +629,7 @@ final class BatchQueue: ObservableObject {
                 }
             }
 
-            if task.cancelRequested {
+            if isCancelRequested(taskID) {
                 throw CancellationError()
             }
             let libraryURL = try SignedLibrary.shared.add(
@@ -623,26 +650,29 @@ final class BatchQueue: ObservableObject {
                 item.stageText = settings.autoInstall ? "签名完成，等待安装" : "签名完成"
                 item.signedFileName = fileName
                 item.bundleId = signed.bundleId
-                item.originalBundleId = task.originalBundleId
                 item.finishedAt = Date()
             }
             TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "完成", message: fileName)
             save()
 
             if settings.autoInstall {
-                // 用最新状态（含刚写入的 signedFileName），不能用任务开始时的快照
+                // 用最新状态（含刚写入的 signedFileName），不能用任务开始时的快照。
+                // 队列循环会等安装结束再继续，不在这里改 isRunning。
                 if let latest = tasks.first(where: { $0.id == taskID }) {
                     install(latest)
-                } else {
-                    isRunning = false
                 }
                 return
             }
-            isRunning = false
         } catch is CancellationError {
             TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "已取消")
             markCancelled(taskID)
         } catch {
+            if isCancelRequested(taskID) {
+                TaskDiagnostics.shared.record(taskID: taskID, taskName: task.name, stage: "已取消")
+                markCancelled(taskID)
+                save()
+                return
+            }
             update(taskID) { item in
                 item.status = .failed
                 item.stageText = "失败"
