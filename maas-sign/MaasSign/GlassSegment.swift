@@ -1,10 +1,9 @@
 import SwiftUI
+import UIKit
 
-/// 玻璃胶囊：配方和底栏完全一致——底栏用的是
-/// `UIBlurEffect(style: .systemUltraThinMaterial)` + 透明底，
-/// 这里也只用 `.ultraThinMaterial`，内容从下面滑过时会被模糊透出。
-/// 早前用 `.glassEffect(.clear/.regular)`，在浅灰底上会渲染成一整块实心白，
-/// 既不透出内容、也吃掉选中块，所以不再用。
+/// 玻璃胶囊：给搜索框等自绘控件用的静态磨砂兜底。
+/// 注意：分段条已改成系统原生 UISegmentedControl，不再用它——Material 无法呈现
+/// Liquid Glass 的折射与边缘高光，在浅灰页面上只会渲染成一块均匀纯白。
 extension View {
     func glassCapsule() -> some View {
         self.background(.ultraThinMaterial, in: Capsule(style: .continuous))
@@ -14,60 +13,118 @@ extension View {
 /// 应用页三段标题。
 let appSegmentTitles = ["未签名", "已签名", "批量"]
 
-/// 悬浮玻璃分段条：与底栏同一套液态玻璃，两端等宽、选中块是白色胶囊。
+/// 顶部分段条：与底栏同源的系统控件。
+/// 底栏是系统 TabView 的 Liquid Glass，玻璃底、选中块、切换动效都由 UIKit 绘制；
+/// 这里直接搭载系统 UISegmentedControl，把选中项文字染成主题色，观感与底栏一致。
 struct GlassSegmentPicker: View {
     @Binding var selection: Int
     let titles: [String]
-    @Namespace private var pill
     @AppStorage("accent") private var accent = "red"
-
-    /// 选中块：跟底栏选中项一样是半透明灰白高亮（不是实心白），玻璃上看得出来、又不挡透。
-    private var pillColor: Color { Color(.tertiarySystemFill) }
-    /// 选中文字：跟底栏一样用主题色。
-    private var selectedColor: Color { AccentColor.color(accent) }
+    /// 设置里可选两套实现，装一个包就能对比：
+    /// A = 系统 UISegmentedControl；B = 每段各自一块系统玻璃胶囊。
+    @AppStorage("segment-style") private var style = "A"
 
     var body: some View {
-        HStack(spacing: 0) {
+        if style == "B" {
+            GlassCapsuleSegments(selection: $selection, titles: titles)
+        } else {
+            NativeSegmented(selection: $selection,
+                            titles: titles,
+                            accent: UIColor(AccentColor.color(accent)))
+                .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+/// B 方案：每一段各自一块系统玻璃胶囊，选中的那块用 regular 玻璃（更亮更实），
+/// 未选中用 clear（更透），切换用与底栏同档的弹簧。
+private struct GlassCapsuleSegments: View {
+    @Binding var selection: Int
+    let titles: [String]
+    @AppStorage("accent") private var accent = "red"
+
+    var body: some View {
+        HStack(spacing: 2) {
             ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
-                Button {
-                    guard selection != index else { return }
-                    // 和底栏一致的弹簧，而不是单独的 snappy。
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-                        selection = index
-                    }
-                } label: {
-                    Text(title)
-                        .font(.subheadline.weight(selection == index ? .semibold : .regular))
-                        .foregroundStyle(selection == index ? selectedColor : Color.secondary)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 7)
-                        .background {
-                            if selection == index {
-                                Capsule(style: .continuous)
-                                    .fill(pillColor)
-                                    .matchedGeometryEffect(id: "pill", in: pill)
-                                    .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
-                            }
+                Text(title)
+                    .font(.subheadline.weight(selection == index ? .semibold : .regular))
+                    .foregroundStyle(selection == index
+                                     ? AccentColor.color(accent)
+                                     : Color.secondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .glassEffect(selection == index ? .regular : .clear, in: Capsule())
+                    .contentShape(Capsule())
+                    .onTapGesture {
+                        guard selection != index else { return }
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                            selection = index
                         }
-                        .contentShape(Capsule(style: .continuous))
-                }
-                .buttonStyle(.plain)
+                    }
             }
         }
         .padding(2)
-        .glassCapsule()
+    }
+}
+
+/// UISegmentedControl 的 SwiftUI 包装：只做主题色与字重的补充，外观交给系统。
+private struct NativeSegmented: UIViewRepresentable {
+    @Binding var selection: Int
+    let titles: [String]
+    let accent: UIColor
+
+    func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
+
+    func makeUIView(context: Context) -> UISegmentedControl {
+        let control = UISegmentedControl(items: titles)
+        control.selectedSegmentIndex = selection
+        control.addTarget(context.coordinator,
+                          action: #selector(Coordinator.valueChanged(_:)),
+                          for: .valueChanged)
+        // 让控件按 SwiftUI 给的宽度铺开，各段等宽。
+        control.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        control.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        return control
+    }
+
+    func updateUIView(_ control: UISegmentedControl, context: Context) {
+        if control.numberOfSegments != titles.count {
+            control.removeAllSegments()
+            for (index, title) in titles.enumerated() {
+                control.insertSegment(withTitle: title, at: index, animated: false)
+            }
+        }
+        if control.selectedSegmentIndex != selection {
+            control.selectedSegmentIndex = selection
+        }
+        control.setTitleTextAttributes([
+            .font: UIFont.systemFont(ofSize: 15, weight: .regular),
+            .foregroundColor: UIColor.secondaryLabel
+        ], for: .normal)
+        control.setTitleTextAttributes([
+            .font: UIFont.systemFont(ofSize: 15, weight: .semibold),
+            .foregroundColor: accent
+        ], for: .selected)
+    }
+
+    final class Coordinator: NSObject {
+        private let selection: Binding<Int>
+        init(selection: Binding<Int>) { self.selection = selection }
+        @objc func valueChanged(_ sender: UISegmentedControl) {
+            selection.wrappedValue = sender.selectedSegmentIndex
+        }
     }
 }
 
 /// 跟随内容滚动、吸到导航栏下沿就停住的分段条。
-/// 只管胶囊本身这一层玻璃，四周留白透明，卡片会从它两侧和上下穿过去。
+/// 只管控件这一层，四周留白透明，卡片会从它两侧和上下穿过去。
 struct FloatingSegmentHeader: View {
     @Binding var selection: Int
     let titles: [String]
-    /// 胶囊上沿到导航栏/搜索框玻璃下沿的留白。带搜索框的页面传 0，让胶囊贴住玻璃，避免露出清晰内容带。
+    /// 控件上沿到导航栏/搜索框玻璃下沿的留白。带搜索框的页面传 0，避免露出清晰内容带。
     var topPadding: CGFloat = 6
-    /// 胶囊下沿留白。
+    /// 控件下沿留白。
     var bottomPadding: CGFloat = 6
 
     var body: some View {
