@@ -491,9 +491,7 @@ private struct BatchSourcePicker: View {
             }
             .background(Color(.systemGroupedBackground))
             .topEdgeBlur()
-            .searchable(text: $query, prompt: "搜索名称")
-
-            .minimizedSearchToolbar()
+            .controlledTopSearch(text: $query, placeholder: "搜索名称", fieldWidth: 150)
             .topEdgeBlur()
             .navigationTitle("选择应用")
             .keyboardAwareBottomBar { pickerBottomBar }
