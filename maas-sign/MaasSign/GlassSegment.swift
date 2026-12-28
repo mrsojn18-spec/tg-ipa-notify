@@ -38,7 +38,7 @@ struct GlassSegmentPicker: View {
             }
         }
         // 极轻的一层投影：让它像浮在卡片之上，而不是贴上去。
-        .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
+        .shadow(color: .black.opacity(0.08), radius: 10, y: 3)
     }
 }
 
@@ -81,50 +81,54 @@ private struct GlassCapsuleSegments: View {
         GeometryReader { geo in
             let width = geo.size.width
             let segW = titles.isEmpty ? width : width / CGFloat(titles.count)
-            GlassEffectContainer(spacing: 24) {
-                ZStack {
-                    // 轨道：一块连续玻璃。
-                    Capsule(style: .continuous)
-                        .fill(.clear)
-                        .glassEffect(.regular, in: Capsule())
-                    // 选中气泡：独立的交互玻璃，带一点白色调和轨道区分，
-                    // 在容器里和轨道靠近时融合形变，不再是白填充贴片。
-                    Capsule(style: .continuous)
-                        .fill(.clear)
-                        .frame(width: max(segW - 4, 0), height: 38)
-                        .glassEffect(.regular.tint(.white.opacity(0.35)).interactive(),
-                                     in: Capsule())
-                        .scaleEffect(x: (dragging ? 1.06 : 1.0) + stretch,
-                                     y: dragging ? 1.10 : 1.0)
-                        .offset(x: -width / 2 + segW * (CGFloat(selection) + 0.5) + dragOffset)
-                    HStack(spacing: 0) {
-                        ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
-                            Text(title)
-                                .font(.subheadline.weight(highlightedIndex == index ? .semibold : .regular))
-                                .foregroundStyle(highlightedIndex == index
-                                                 ? AccentColor.color(accent)
-                                                 : Color.secondary)
-                                .lineLimit(1)
-                                .frame(width: segW)
-                        }
-                    }
-                    // TouchEffect 的径向高光：跟着手指走，松手淡出。
-                    if dragging {
-                        RadialGradient(colors: [.white.opacity(0.45), .clear],
-                                       center: .center,
-                                       startRadius: 0, endRadius: 70)
-                            .frame(width: 140, height: 84)
-                            .offset(x: touchX - width / 2)
-                            .allowsHitTesting(false)
+            ZStack {
+                // 容器里只放两块玻璃。文字必须在容器外叠加：
+                // 放容器里会被玻璃层盖住，按住时整条发白、字看不清。
+                GlassEffectContainer(spacing: 12) {
+                    ZStack {
+                        // 轨道：一块连续玻璃。
+                        Capsule(style: .continuous)
+                            .fill(.clear)
+                            .glassEffect(.clear, in: Capsule())
+                        // 选中气泡：独立的交互玻璃，带一点白色调和轨道区分。
+                        Capsule(style: .continuous)
+                            .fill(.clear)
+                            .frame(width: max(segW - 4, 0), height: 44)
+                            .glassEffect(.clear.interactive(),
+                                         in: Capsule())
+                            .scaleEffect(x: (dragging ? 1.03 : 1.0) + stretch,
+                                         y: dragging ? 1.08 : 1.0)
+                            .offset(x: -width / 2 + segW * (CGFloat(selection) + 0.5) + dragOffset)
                     }
                 }
-                .clipShape(Capsule(style: .continuous))
-                .contentShape(Capsule())
+                HStack(spacing: 0) {
+                    ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
+                        Text(title)
+                            .font(.subheadline.weight(highlightedIndex == index ? .semibold : .regular))
+                            .foregroundStyle(highlightedIndex == index
+                                             ? AccentColor.color(accent)
+                                             : Color.primary)
+                            .scaleEffect(dragging && highlightedIndex == index ? 1.1 : 1.0)
+                            .lineLimit(1)
+                            .frame(width: segW)
+                    }
+                }
+                .allowsHitTesting(false)
+                // TouchEffect 的径向高光：跟着手指走，松手淡出。
+                if dragging {
+                    RadialGradient(colors: [.white.opacity(0.25), .clear],
+                                   center: .center,
+                                   startRadius: 0, endRadius: 60)
+                        .frame(width: 120, height: 72)
+                        .offset(x: touchX - width / 2)
+                        .allowsHitTesting(false)
+                }
             }
+            .contentShape(Capsule())
             .onAppear { trackWidth = width }
             .onChange(of: width) { _, newWidth in trackWidth = newWidth }
         }
-        .frame(height: 42)
+        .frame(height: 48)
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
@@ -146,7 +150,7 @@ private struct GlassCapsuleSegments: View {
                     if let lastX = lastDragX, let lastTime = lastDragTime {
                         let dt = max(value.time.timeIntervalSince(lastTime), 0.001)
                         let velocity = abs(value.location.x - lastX) / CGFloat(dt)
-                        stretch = min(velocity / 6000, 0.14)
+                        stretch = min(velocity / 9000, 0.07)
                     }
                     lastDragX = value.location.x
                     lastDragTime = value.time
