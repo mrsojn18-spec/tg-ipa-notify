@@ -1,4 +1,4 @@
-#v0.9.44
+#v0.9.45
 name: build-sign
 on:
   workflow_dispatch:
