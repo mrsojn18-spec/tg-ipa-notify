@@ -138,7 +138,9 @@ final class SigningService {
 
     func signProject(meta: ProjectMeta, cert: CertStore,
                      progress: @escaping (SignStage) -> Void) async throws -> SignedApp {
-        if !meta.certSlotId.isEmpty { cert.selectSlot(meta.certSlotId) }
+        if !meta.certSlotId.isEmpty, !cert.selectSlot(meta.certSlotId) {
+            throw CertError.invalidProfile("项目选的证书已被删除，请在项目里重新选证书")
+        }
         _ = try cert.validate()
         TaskDiagnostics.shared.record(
             taskID: meta.id,
@@ -545,6 +547,14 @@ private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unc
                     didFinishDownloadingTo location: URL) {
         guard !finished else { return }
         finished = true
+        // 404/错误页的 HTML 不能当 IPA 存下来显示下载完成。
+        if let http = downloadTask.response as? HTTPURLResponse,
+           !(200...299).contains(http.statusCode) {
+            continuation?.resume(throwing: SignError.signFailed(
+                "下载失败：服务器返回 HTTP \(http.statusCode)，链接可能已失效"))
+            continuation = nil
+            return
+        }
         try? FileManager.default.removeItem(at: dest)
         do {
             try FileManager.default.moveItem(at: location, to: dest)
