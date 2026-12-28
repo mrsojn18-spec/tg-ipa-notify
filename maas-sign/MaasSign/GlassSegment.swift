@@ -44,6 +44,19 @@ private struct GlassCapsuleSegments: View {
     @AppStorage("accent") private var accent = "red"
 
     var body: some View {
+        if #available(iOS 26.0, *) {
+            glassRow
+        } else {
+            // 低版本没有系统玻璃，直接退回系统分段控件。
+            NativeSegmented(selection: $selection,
+                            titles: titles,
+                            accent: UIColor(AccentColor.color(accent)))
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private var glassRow: some View {
         HStack(spacing: 2) {
             ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                 Text(title)
