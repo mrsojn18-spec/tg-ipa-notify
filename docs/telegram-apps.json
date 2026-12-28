@@ -1,5 +1,29 @@
 [
   {
+    "name": "Awe",
+    "subtitle": "Awe_1.1.0.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f3/a8/ba/f3a8ba78-8248-2260-0e7f-c06667cbf775/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "version": "1.1.0",
+    "date": "2026-12-28T05:58:01+00:00",
+    "size": "7.8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/awe-and-united-xr-events/id6642706587?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6925",
+        ""
+      ]
+    ],
+    "search": "awe_1.1.0.ipa"
+  },
+  {
     "name": "lara f2",
     "subtitle": "lara-f2-1.0.31-秋名山.ipa",
     "icon": "",
@@ -10,6 +34,11 @@
     "source": "tg",
     "website": "",
     "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6924",
