@@ -1,5 +1,34 @@
 [
   {
+    "name": "ServerBox",
+    "subtitle": "Monitor and manage Linux, Unix, and Windows servers",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ServerBox/icon.webp",
+    "version": "1.0.2304",
+    "date": "2026-12-28T16:38:43Z",
+    "size": "72.6 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "https://serverbox.lolli.tech/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/lollipopkit/ServerBox/releases/download/v1.0.2304/ServerBox_v1.0.2304_NoSign.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://serverbox.lolli.tech/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/lollipopkit/ServerBox",
+        ""
+      ]
+    ],
+    "search": "serverbox"
+  },
+  {
     "name": "APP",
     "subtitle": "iOS 应用下载与签名工具",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
@@ -1000,35 +1029,6 @@
       ]
     ],
     "search": "erosion-cn"
-  },
-  {
-    "name": "ServerBox",
-    "subtitle": "Monitor and manage Linux, Unix, and Windows servers",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ServerBox/icon.webp",
-    "version": "1.0.2209",
-    "date": "2026-12-24T06:39:16Z",
-    "size": "71.9 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "https://serverbox.lolli.tech/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/lollipopkit/ServerBox/releases/download/v1.0.2209/ServerBox_v1.0.2209_NoSign.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://serverbox.lolli.tech/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/lollipopkit/ServerBox",
-        ""
-      ]
-    ],
-    "search": "serverbox"
   },
   {
     "name": "CoolapkDesktop",

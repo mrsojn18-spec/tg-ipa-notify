@@ -54,6 +54,11 @@
     "website": "",
     "buttons": [
       [
+        "作者仓库",
+        "https://github.com/arokem/fpsync",
+        ""
+      ],
+      [
         "Telegram",
         "https://t.me/ae86_ok/6932",
         ""
@@ -97,6 +102,11 @@
         "website"
       ],
       [
+        "作者仓库",
+        "https://github.com/81199000/DouDuo",
+        ""
+      ],
+      [
         "Telegram",
         "https://t.me/ae86_ok/6927",
         ""
@@ -121,6 +131,11 @@
         "website"
       ],
       [
+        "作者仓库",
+        "https://github.com/81199000/GuoDuo",
+        ""
+      ],
+      [
         "Telegram",
         "https://t.me/ae86_ok/6926",
         ""
@@ -139,6 +154,11 @@
     "source": "tg",
     "website": "",
     "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/Ping-2o/lara-f2",
+        ""
+      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6924",
