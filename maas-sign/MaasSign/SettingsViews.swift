@@ -44,7 +44,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            List {
                 VStack(spacing: 14) {
                     card(icon: "iphone", title: "当前设备 UDID",
                          subtitle: deviceUDID) {
@@ -110,7 +110,12 @@ struct SettingsView: View {
                     .padding(.top, 8)
                 }
                 .padding()
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .background(Color(.systemGroupedBackground))
             .topEdgeBlur()
             .navigationTitle("设置")
