@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 页内搜索胶囊：点导航栏放大镜后出现，独立固定在标题下沿，
-/// 背景是系统液态玻璃，内容从它底下滑过时会被折射/模糊。
+/// 页内搜索胶囊：点导航栏放大镜后出现，独立固定在标题下沿。
+/// 背景走 glassCapsule()：iOS 26 是系统液态玻璃，内容从它底下滑过时会被折射/模糊。
 struct InlineSearchCapsule: View {
     @Binding var text: String
     var placeholder: String = "搜索"
@@ -34,10 +34,6 @@ struct InlineSearchCapsule: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .glassCapsule()
-        .overlay {
-            Capsule(style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
-        }
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { focused = true }
         }

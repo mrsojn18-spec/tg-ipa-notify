@@ -1,12 +1,17 @@
 import SwiftUI
 import UIKit
 
-/// 玻璃胶囊：给搜索框等自绘控件用的静态磨砂兜底。
-/// 注意：分段条已改成系统原生 UISegmentedControl，不再用它——Material 无法呈现
-/// Liquid Glass 的折射与边缘高光，在浅灰页面上只会渲染成一块均匀纯白。
+/// 悬浮胶囊的统一玻璃：全 App 的搜索框都走这里。
+/// iOS 26 用系统 glassEffect（有折射和亮边，和分段条/底栏同一套玻璃），
+/// 低版本才退回超薄材质。
 extension View {
+    @ViewBuilder
     func glassCapsule() -> some View {
-        self.background(.ultraThinMaterial, in: Capsule(style: .continuous))
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular, in: Capsule())
+        } else {
+            self.background(.ultraThinMaterial, in: Capsule(style: .continuous))
+        }
     }
 }
 
