@@ -139,9 +139,7 @@ struct ContentView: View {
     }
 
     private var sourceListContent: some View {
-        ScrollView {
-            LazyVStack(spacing: 12,
-                       pinnedViews: searching ? [] : [.sectionHeaders]) {
+        List {
                 Section {
                     if filtered.isEmpty && !query.isEmpty {
                         VStack(spacing: 10) {
@@ -192,14 +190,16 @@ struct ContentView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .padding(.horizontal, 16)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
                 } header: {
-                    sourceSegmentHeader
+                    if !searching { sourceSegmentHeader }
                 }
-            }
-            .padding(.bottom, 12)
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load() }
         .background(Color(.systemGroupedBackground))
