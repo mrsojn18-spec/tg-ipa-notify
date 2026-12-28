@@ -229,7 +229,7 @@ struct AppConfigView: View {
         Form {
             Picker("顶部切换条", selection: $segmentStyle) {
                 Text("A｜系统分段控件").tag("A")
-                Text("B｜玻璃胶囊").tag("B")
+                Text("B｜整条玻璃胶囊").tag("B")
             }
             .pickerStyle(.menu)
             Toggle("签名后自动安装", isOn: $autoInstall)

@@ -40,8 +40,9 @@ struct GlassSegmentPicker: View {
     }
 }
 
-/// B 方案：每一段各自一块系统玻璃胶囊，选中的那块用 regular 玻璃（更亮更实），
-/// 未选中用 clear（更透），切换用与底栏同档的弹簧。
+/// B 方案：整条连续的系统玻璃胶囊 + 内部一块选中高亮胶囊。
+/// 玻璃只在外层铺一次（.regular），所以是一条连起来的，不像逐段玻璃那样中间断开；
+/// 选中块是压在玻璃内侧的半透明白，透过玻璃看才有“玻璃里亮着一块”的感觉。
 /// 整个类型只存在于 iOS 26（glassEffect 的最低版本），低版本由调用方退回系统分段控件。
 @available(iOS 26.0, *)
 private struct GlassCapsuleSegments: View {
@@ -50,7 +51,7 @@ private struct GlassCapsuleSegments: View {
     @AppStorage("accent") private var accent = "red"
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                 Text(title)
                     .font(.subheadline.weight(selection == index ? .semibold : .regular))
@@ -60,7 +61,12 @@ private struct GlassCapsuleSegments: View {
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
-                    .glassEffect(selection == index ? .regular : .clear, in: Capsule())
+                    .background {
+                        if selection == index {
+                            Capsule(style: .continuous)
+                                .fill(Color.white.opacity(0.5))
+                        }
+                    }
                     .contentShape(Capsule())
                     .onTapGesture {
                         guard selection != index else { return }
@@ -71,6 +77,8 @@ private struct GlassCapsuleSegments: View {
             }
         }
         .padding(2)
+        // 整条只铺一层玻璃：连续、不中断，选中高亮在它内侧。
+        .glassEffect(.regular, in: Capsule())
     }
 }
 
