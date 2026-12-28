@@ -1,5 +1,34 @@
 [
   {
+    "name": "Kazumi",
+    "subtitle": "基于自定义规则的番剧采集APP，支持流媒体在线观看、弹幕与实时超分辨率，使用 Flutter 实现。",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kazumi/icon.webp",
+    "version": "2.5.2",
+    "date": "2026-12-28T12:51:57Z",
+    "size": "30.0 MB",
+    "min_os": "13.0",
+    "source": "alt",
+    "website": "https://kazumi.app/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Predidit/Kazumi/releases/download/2.5.2/Kazumi_ios_2.5.2_no_sign.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://kazumi.app/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Predidit/Kazumi",
+        ""
+      ]
+    ],
+    "search": "kazumi"
+  },
+  {
     "name": "CarWithin",
     "subtitle": "在 iPhone 上运行并操作 CarPlay",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CarWithin/icon.webp",
@@ -1528,35 +1557,6 @@
       ]
     ],
     "search": "youproextra"
-  },
-  {
-    "name": "Kazumi",
-    "subtitle": "基于自定义规则的番剧采集APP，支持流媒体在线观看、弹幕与实时超分辨率，使用 Flutter 实现。",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kazumi/icon.webp",
-    "version": "2.5.1",
-    "date": "2026-12-21T12:39:03Z",
-    "size": "30.1 MB",
-    "min_os": "13.0",
-    "source": "alt",
-    "website": "https://kazumi.app/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Predidit/Kazumi/releases/download/2.5.1/Kazumi_ios_2.5.1_no_sign.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://kazumi.app/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Predidit/Kazumi",
-        ""
-      ]
-    ],
-    "search": "kazumi"
   },
   {
     "name": "Simple Live",
