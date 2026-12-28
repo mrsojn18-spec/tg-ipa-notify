@@ -1804,14 +1804,8 @@ struct DownloadsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("通过链接下载") {
-                    Button {
-                        showLinkDialog = true
-                    } label: {
-                        Label("添加下载链接", systemImage: "link")
-                    }
-                    .disabled(downloading)
-
+                Section("已下载") {
+                    // 下载任务只在下载进行中出现，平时不占位置。
                     if downloading {
                         VStack(spacing: 10) {
                             HStack(spacing: 8) {
@@ -1825,6 +1819,7 @@ struct DownloadsView: View {
                                 HStack {
                                     Spacer()
                                     Text("取消下载")
+                                        .font(.subheadline.weight(.medium))
                                     Spacer()
                                 }
                             }
@@ -1833,8 +1828,6 @@ struct DownloadsView: View {
                     if !message.isEmpty {
                         Text(message).textSecondary(.caption)
                     }
-                }
-                Section("已下载") {
                     if files.isEmpty {
                         Text("暂无下载文件").foregroundStyle(.secondary)
                     }
@@ -1868,6 +1861,17 @@ struct DownloadsView: View {
             .softTopEdge()
             .navigationTitle("下载")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showLinkDialog = true
+                    } label: {
+                        Image(systemName: "link.badge.plus")
+                    }
+                    .disabled(downloading)
+                    .accessibilityLabel("添加下载链接")
+                }
+            }
             .onAppear { reload() }
             .onReceive(NotificationCenter.default.publisher(for: .filesChanged)) { _ in
                 reload()
