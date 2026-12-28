@@ -1876,20 +1876,16 @@ struct DownloadsView: View {
             .onReceive(NotificationCenter.default.publisher(for: .filesChanged)) { _ in
                 reload()
             }
-            .centeredDialog(isPresented: $showLinkDialog) {
-                DialogPanel(
-                    title: "通过链接下载",
-                    subtitle: "粘贴 IPA 直链或分享短链",
-                    confirmTitle: "开始下载",
-                    confirmDisabled: urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                    onCancel: { showLinkDialog = false },
-                    onConfirm: {
-                        showLinkDialog = false
-                        download()
-                    }
-                ) {
-                    DialogField(placeholder: "IPA 下载链接", text: $urlText, keyboardType: .URL)
-                }
+            .alert("通过链接下载", isPresented: $showLinkDialog) {
+                TextField("IPA 下载链接", text: $urlText)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("取消", role: .cancel) {}
+                Button("开始下载") { download() }
+                    .disabled(urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            } message: {
+                Text("粘贴 IPA 直链或分享短链")
             }
         }
     }
