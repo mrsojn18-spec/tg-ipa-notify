@@ -19,7 +19,7 @@ private struct CenteredDialogModifier<DialogContent: View>: ViewModifier {
         content.overlay {
             ZStack {
                 if isPresented {
-                    Color.black.opacity(0.32)
+                    Color.black.opacity(0.35)
                         .ignoresSafeArea()
                         .transition(.opacity)
                         .onTapGesture { isPresented = false }
@@ -39,7 +39,8 @@ private struct DialogHeightKey: PreferenceKey {
     }
 }
 
-/// 弹窗容器：标题 +（可选）说明 + 可滚动内容 + 底部并排按钮。
+/// 弹窗容器：居中标题 +（可选）居中说明 + 可滚动内容 + 底部并排按钮。
+/// 视觉基准是系统编辑弹窗：实心白卡、大圆角、灰色输入框、并排胶囊按钮。
 struct DialogPanel<Content: View>: View {
     let title: String
     var subtitle: String?
@@ -76,13 +77,18 @@ struct DialogPanel<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).textPrimary()
+        VStack(spacing: 16) {
+            VStack(spacing: 4) {
+                Text(title)
+                    .textPrimary()
+                    .multilineTextAlignment(.center)
                 if let subtitle {
-                    Text(subtitle).textSecondary(.caption)
+                    Text(subtitle)
+                        .textSecondary(.caption)
+                        .multilineTextAlignment(.center)
                 }
             }
+            .frame(maxWidth: .infinity)
 
             ScrollView {
                 content
@@ -98,14 +104,14 @@ struct DialogPanel<Content: View>: View {
             .scrollBounceBehavior(.basedOnSize)
             .onPreferenceChange(DialogHeightKey.self) { contentHeight = $0 }
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 if showsCancel {
                     Button(action: onCancel) {
                         Text("取消")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.primary)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 44)
+                            .frame(height: 46)
                             .background(Color(.secondarySystemBackground), in: Capsule())
                     }
                     .buttonStyle(.plain)
@@ -116,7 +122,7 @@ struct DialogPanel<Content: View>: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 44)
+                        .frame(height: 46)
                         .background(confirmDisabled ? Color.blue.opacity(0.35) : Color.blue,
                                     in: Capsule())
                 }
@@ -124,14 +130,15 @@ struct DialogPanel<Content: View>: View {
                 .disabled(confirmDisabled)
             }
         }
-        .padding(18)
-        .frame(width: 330)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(20)
+        .frame(width: 320)
+        .background(Color(.secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
         }
-        .shadow(color: .black.opacity(0.18), radius: 30, y: 12)
+        .shadow(color: .black.opacity(0.22), radius: 34, y: 14)
     }
 }
 
@@ -144,7 +151,7 @@ struct DialogSectionTitle: View {
     }
 }
 
-/// 弹窗内的输入框。
+/// 弹窗内的输入框：和系统编辑弹窗同一个观感——浅灰底、圆角、单行。
 struct DialogField: View {
     let placeholder: String
     @Binding var text: String
@@ -158,8 +165,8 @@ struct DialogField: View {
             .autocorrectionDisabled()
             .textFieldStyle(.plain)
             .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .frame(height: 40)
             .background(Color(.secondarySystemBackground),
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

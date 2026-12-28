@@ -244,7 +244,7 @@ struct DiagnosticEventDialog: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 40)
                     .background(Color(.secondarySystemBackground),
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 4)
