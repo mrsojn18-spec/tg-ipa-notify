@@ -49,10 +49,6 @@ jobs:
           zip -qry MaasSign-unsigned.ipa Payload
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/MaasSign.app/Info.plist
           /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Payload/MaasSign.app/Info.plist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MaasSign-unsigned
-          path: maas-sign/MaasSign-unsigned.ipa
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
