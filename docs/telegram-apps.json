@@ -1,5 +1,24 @@
 [
   {
+    "name": "Facet 仅支持",
+    "subtitle": "Facet_0.4.5_仅支持iOS27.0-27.2.1.ipa",
+    "icon": "https://cdn5.telesco.pe/file/fXv2_3tKAJn8IZEleUZT0sd9t38scqkI_mmRAbDfW0WkYgPQZ-R-en50q413q06FZXZpiZ8Prhr2StEv5e0wF9q6yFsYEx1Y4ii6xkAJ05k3_Y0Jow3nxvcIy5EqovO_vFMVNSN2XLq-fMU9yTBNEh9on2EiKgICqYZFqsYUfXjx0utREUIdW6O3y0AYCThiUo6xdOkQ4B99IdTiCbbS6V-ujMPnrD5xzobF6_TjTOdhtryKc6C_Cejw3ViShmO6I_oLaWBVttPHw5qssDUhhMqt5tjPqivIwBeAa8YF3XE4m9xxrAGWEpCy98NTbjjiJoRY3sWckSOrNJqm6ksl7w.jpg",
+    "version": "0.4.5",
+    "date": "2026-12-29T18:12:58+00:00",
+    "size": "4 MB",
+    "min_os": "27.0",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6976",
+        ""
+      ]
+    ],
+    "search": "facet_0.4.5_仅支持ios27.0-27.2.1.ipa"
+  },
+  {
     "name": "ifont",
     "subtitle": "ifont-1.0.0.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/18/1c/94/181c944f-7afe-c06a-53ea-1baaefc3b089/AppIcon-1-0-0-1x_U007emarketing-0-9-0-sRGB-85-220.png/100x100bb.jpg",
@@ -98,30 +117,6 @@
       ]
     ],
     "search": "最新ipccwatch-5.4.4.ipa"
-  },
-  {
-    "name": "Facet",
-    "subtitle": "Facet_0.4.4.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
-    "version": "0.4.4",
-    "date": "2026-12-29T13:36:13+00:00",
-    "size": "3.9 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "App Store",
-        "https://apps.apple.com/cn/app/facet-search/id6834667653?uo=4",
-        "official"
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6959",
-        ""
-      ]
-    ],
-    "search": "facet_0.4.4.ipa"
   },
   {
     "name": "MitmCat sideload",

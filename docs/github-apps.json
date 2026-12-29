@@ -3,26 +3,21 @@
     "name": "Facet",
     "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
-    "version": "0.4.4",
-    "date": "2026-12-29T13:35:18Z",
-    "size": "3.9 MB",
+    "version": "0.4.5",
+    "date": "2026-12-29T18:09:42Z",
+    "size": "4.0 MB",
     "min_os": "16.0",
     "source": "alt",
     "website": "",
     "buttons": [
       [
         "下载 IPA",
-        "https://github.com/huami1314/Facet/releases/download/v0.4.4/Facet_0.4.4.ipa",
+        "https://github.com/huami1314/Facet/releases/download/v0.4.5/Facet_0.4.5.ipa",
         "official"
       ],
       [
         "作者仓库",
         "https://github.com/huami1314/Facet",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6959",
         ""
       ]
     ],
