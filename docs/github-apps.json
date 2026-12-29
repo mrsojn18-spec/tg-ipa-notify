@@ -1,5 +1,29 @@
 [
   {
+    "name": "i短剧",
+    "subtitle": "免费开源的多源短剧/视频/漫画/Telegram 聚合播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iDuanJu/icon.webp",
+    "version": "1.0.39-release",
+    "date": "2026-12-29T06:40:08Z",
+    "size": "53.3 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.39-release/STV-1.0.39b40-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/my-name-is-alan/iDuanJu",
+        ""
+      ]
+    ],
+    "search": "i短剧"
+  },
+  {
     "name": "Jellume",
     "subtitle": "Jellyfin 和 Emby 媒体库客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
@@ -1361,30 +1385,6 @@
       ]
     ],
     "search": "wqmanager"
-  },
-  {
-    "name": "i短剧",
-    "subtitle": "免费开源的多源短剧/视频/漫画/Telegram 聚合播放器",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iDuanJu/icon.webp",
-    "version": "1.0.38-release",
-    "date": "2026-12-23T06:35:37Z",
-    "size": "53.2 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/my-name-is-alan/iDuanJu/releases/download/v1.0.38-release/STV-1.0.38b39-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/my-name-is-alan/iDuanJu",
-        ""
-      ]
-    ],
-    "search": "i短剧"
   },
   {
     "name": "RewindBox",
