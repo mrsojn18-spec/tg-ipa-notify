@@ -370,8 +370,8 @@ struct GlassSegmentPicker: View {
         let movingRight = delta > 0
         let distance = abs(delta)
 
-        let travel = min(distance * 0.10, 15)
-        let bulge = min(distance * 0.055, 8)
+        let travel = min(max(distance * 0.12, 11), 15)
+        let bulge = min(max(distance * 0.065, 6), 8)
 
         let normal = PillGeometry(
             centerX: frame.midX,
