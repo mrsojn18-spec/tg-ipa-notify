@@ -1,9 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// 悬浮胶囊的统一玻璃：全 App 的搜索框都走这里。
-/// iOS 26 用系统 glassEffect（有折射和亮边，和分段条/底栏同一套玻璃），
-/// 低版本才退回超薄材质。
+// MARK: - Shared Glass
+
+/// 搜索框统一玻璃样式。
+/// 只有实际调用 .glassCapsule() 的视图才会应用此样式。
 extension View {
     @ViewBuilder
     func glassCapsule() -> some View {
@@ -18,66 +19,223 @@ extension View {
 /// 应用页三段标题。
 let appSegmentTitles = ["未签名", "已签名", "批量"]
 
-/// 顶部分类栏：Telegram 文件夹栏风格。
-/// 一条玻璃胶囊轨道，选中项是一块独立胶囊背景，切换时用
-/// matchedGeometryEffect 连续滑动；文字颜色/字重随选中状态过渡。
-/// 分类多时横向滚动，选中项自动滚入可视区，文字不挤压不重叠。
+
+// MARK: - Glass Segment Picker
+
 struct GlassSegmentPicker: View {
     @Binding var selection: Int
     let titles: [String]
+
     @AppStorage("accent") private var accent = "red"
+
     @State private var frames: [Int: CGRect] = [:]
-    @State private var pill = PillGeometry(centerX: 0, width: 0, height: 34,
-                                          lead: 0, trail: 0)
-    @State private var pillReady = false
-    @State private var generation = 0
+    @State private var pill: PillGeometry?
+    @State private var animationID = 0
+
+    private let segmentHeight: CGFloat = 34
+    private let containerHeight: CGFloat = 40
+    private let horizontalSpacing: CGFloat = 2
+    private let horizontalPadding: CGFloat = 3
 
     var body: some View {
         GeometryReader { geo in
-          ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-              ZStack(alignment: .leading) {
-                if pillReady {
-                    LiquidPill(geometry: pill)
-                        .fill(Color.primary.opacity(0.10))
-                        .frame(width: geo.size.width, height: 40)
+            let metrics = layoutMetrics(container: geo.size.width)
+
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    ZStack(alignment: .leading) {
+                        if let pill {
+                            pillView(
+                                geometry: pill,
+                                contentWidth: metrics.contentWidth
+                            )
+                        }
+
+                        HStack(spacing: horizontalSpacing) {
+                            ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
+                                tab(
+                                    title: title,
+                                    index: index,
+                                    width: metrics.widths[index]
+                                )
+                                .id(index)
+                                .background {
+                                    GeometryReader { itemGeometry in
+                                        Color.clear.preference(
+                                            key: TabFrameKey.self,
+                                            value: [
+                                                index: itemGeometry.frame(
+                                                    in: .named("segmentContent")
+                                                )
+                                            ]
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal, horizontalPadding)
+                    }
+                    .frame(
+                        width: metrics.contentWidth,
+                        height: containerHeight,
+                        alignment: .leading
+                    )
+                    .coordinateSpace(name: "segmentContent")
                 }
-                HStack(spacing: 2) {
-                    ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
-                        tab(title: title, index: index,
-                            width: max((geo.size.width - 6) / CGFloat(max(titles.count, 1)) - 2, 72))
-                            .id(index)
-                            .background(GeometryReader { g in
-                                Color.clear.preference(
-                                    key: TabFrameKey.self,
-                                    value: [index: g.frame(in: .named("segmentBar"))])
-                            })
+                .scrollBounceBehavior(.basedOnSize)
+                .background {
+                    track
+                }
+                .clipShape(Capsule(style: .continuous))
+                .onPreferenceChange(TabFrameKey.self) { newFrames in
+                    frames = newFrames
+                    initializePillIfNeeded()
+                }
+                .onChange(of: selection) { _, newValue in
+                    animatePill(to: newValue)
+
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.84)) {
+                        proxy.scrollTo(newValue, anchor: .center)
                     }
                 }
-                .padding(3)
-              }
-            }
-            .coordinateSpace(name: "segmentBar")
-            .onPreferenceChange(TabFrameKey.self) { value in
-                frames = value
-                if !pillReady, let f = value[selection] {
-                    pill = PillGeometry(centerX: f.midX, width: f.width,
-                                        height: 34, lead: 0, trail: 0)
-                    pillReady = true
+                .onChange(of: titles) { _, _ in
+                    resetLayout()
+                }
+                .onChange(of: geo.size.width) { _, _ in
+                    resetLayout()
+                }
+                .onAppear {
+                    DispatchQueue.main.async {
+                        initializePillIfNeeded()
+                        proxy.scrollTo(selection, anchor: .center)
+                    }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .background { track }
-            .clipShape(Capsule(style: .continuous))
-            .onChange(of: selection) { _, newValue in
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
-                    proxy.scrollTo(newValue, anchor: .center)
-                }
-            }
-          }
         }
-        .frame(height: 40)
+        .frame(height: containerHeight)
     }
+
+    // MARK: Layout
+
+    private func layoutMetrics(
+        container: CGFloat
+    ) -> (widths: [CGFloat], contentWidth: CGFloat) {
+        guard !titles.isEmpty else {
+            return ([], container)
+        }
+
+        let regularFont = UIFont.preferredFont(forTextStyle: .subheadline)
+        let semiboldFont = UIFont.systemFont(
+            ofSize: regularFont.pointSize,
+            weight: .semibold
+        )
+
+        let measuredWidths = titles.map { title -> CGFloat in
+            let text = title as NSString
+
+            let regularWidth = text.size(
+                withAttributes: [.font: regularFont]
+            ).width
+
+            let selectedWidth = text.size(
+                withAttributes: [.font: semiboldFont]
+            ).width
+
+            return ceil(max(regularWidth, selectedWidth)) + 36
+        }
+
+        let spacingWidth = CGFloat(max(titles.count - 1, 0))
+            * horizontalSpacing
+
+        let fixedWidth = measuredWidths.reduce(0, +)
+            + spacingWidth
+            + horizontalPadding * 2
+
+        let extraPerItem = fixedWidth < container
+            ? (container - fixedWidth) / CGFloat(titles.count)
+            : 0
+
+        let widths = measuredWidths.map {
+            max($0 + extraPerItem, 64)
+        }
+
+        let contentWidth = widths.reduce(0, +)
+            + spacingWidth
+            + horizontalPadding * 2
+
+        return (
+            widths,
+            max(container, contentWidth)
+        )
+    }
+
+    private func resetLayout() {
+        animationID += 1
+        frames = [:]
+        pill = nil
+    }
+
+    private func initializePillIfNeeded() {
+        guard pill == nil,
+              !titles.isEmpty,
+              let frame = frames[validSelection]
+        else {
+            return
+        }
+
+        pill = PillGeometry(
+            centerX: frame.midX,
+            width: frame.width,
+            height: segmentHeight
+        )
+    }
+
+    private var validSelection: Int {
+        guard !titles.isEmpty else { return 0 }
+        return min(max(selection, 0), titles.count - 1)
+    }
+
+    // MARK: Segment Button
+
+    private func tab(
+        title: String,
+        index: Int,
+        width: CGFloat
+    ) -> some View {
+        let selected = selection == index
+
+        return Button {
+            guard selection != index else { return }
+
+            UIImpactFeedbackGenerator(style: .light)
+                .impactOccurred()
+
+            selection = index
+        } label: {
+            Text(title)
+                .font(
+                    .subheadline.weight(
+                        selected ? .semibold : .medium
+                    )
+                )
+                .foregroundStyle(
+                    selected
+                    ? AccentColor.color(accent)
+                    : Color.secondary
+                )
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(width: width)
+                .frame(height: segmentHeight)
+                .contentShape(Capsule(style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(
+            selected ? [.isButton, .isSelected] : .isButton
+        )
+    }
+
+    // MARK: Glass Track
 
     @ViewBuilder
     private var track: some View {
@@ -91,196 +249,425 @@ struct GlassSegmentPicker: View {
         }
     }
 
-    private func tab(title: String, index: Int, width: CGFloat) -> some View {
-        let selected = selection == index
-        return Button {
-            guard selection != index else { return }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            selection = index
-            animatePill(to: index)
-        } label: {
-            Text(title)
-                .font(.subheadline.weight(selected ? .semibold : .medium))
-                .foregroundStyle(selected
-                                 ? AccentColor.color(accent)
-                                 : Color.secondary)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-                .frame(width: width)
-                .frame(height: 34)
-                .contentShape(Capsule(style: .continuous))
+    // MARK: Selected Pill
+
+    @ViewBuilder
+    private func pillView(
+        geometry: PillGeometry,
+        contentWidth: CGFloat
+    ) -> some View {
+        if #available(iOS 26.0, *) {
+            Color.clear
+                .frame(width: contentWidth, height: containerHeight)
+                .glassEffect(
+                    .regular.interactive()
+                        .tint(
+                            AccentColor.color(accent).opacity(0.18)
+                        ),
+                    in: LiquidPill(geometry: geometry)
+                )
+        } else {
+            LiquidPill(geometry: geometry)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    LiquidPill(geometry: geometry)
+                        .stroke(
+                            Color.white.opacity(0.55),
+                            lineWidth: 0.8
+                        )
+                }
+                .shadow(
+                    color: .black.opacity(0.10),
+                    radius: 6,
+                    y: 2
+                )
+                .frame(
+                    width: contentWidth,
+                    height: containerHeight
+                )
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// 三段式几何动画，全部从当前显示几何出发，中途改目标不跳位：
-    /// 1 按压压缩 2 向目标移动且前端拉伸/后端拖尾 3 收回形变弹簧回弹。
+    // MARK: Animation
+
+    /// 两阶段动画：
+    /// 1. 胶囊向目标位置移动，同时产生方向性拉伸。
+    /// 2. 第一阶段完成后，形变自然收回正常胶囊。
+    ///
+    /// 左右两侧的形变始终是独立几何参数。
+    /// 方向改变时不会通过切换 Shape 的左右控制点来瞬间翻转轮廓。
     private func animatePill(to index: Int) {
-        guard let target = frames[index] else { return }
-        generation += 1
-        let gen = generation
-        let direction: CGFloat = target.midX >= pill.centerX ? 1 : -1
-        let distance = abs(target.midX - pill.centerX)
-        // 1 按压压缩
-        withAnimation(.easeOut(duration: 0.09)) {
-            pill.width -= 10
-            pill.height += 3
+        guard let frame = frames[index],
+              let currentPill = pill
+        else {
+            return
         }
-        // 2 移动 + 非对称拉伸拖尾
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) {
-            guard gen == generation else { return }
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) {
-                pill.centerX = target.midX
-                pill.width = target.width + min(distance * 0.45, 64)
-                pill.height = 28
-                pill.lead = direction * min(distance * 0.22, 30)
-                pill.trail = -direction * min(distance * 0.16, 22)
+
+        let delta = frame.midX - currentPill.centerX
+
+        guard abs(delta) > 0.5 else {
+            let normal = PillGeometry(
+                centerX: frame.midX,
+                width: frame.width,
+                height: segmentHeight
+            )
+
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                pill = normal
             }
-            // 3 收回形变、回弹稳定（弹簧允许越界，不截断）
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.20) {
-                guard gen == generation else { return }
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.62)) {
-                    pill.centerX = target.midX
-                    pill.width = target.width
-                    pill.height = 34
-                    pill.lead = 0
-                    pill.trail = 0
-                }
+            return
+        }
+
+        animationID += 1
+        let currentID = animationID
+
+        let movingRight = delta > 0
+        let distance = abs(delta)
+
+        let travel = min(distance * 0.10, 15)
+        let bulge = min(distance * 0.055, 8)
+
+        let normal = PillGeometry(
+            centerX: frame.midX,
+            width: frame.width,
+            height: segmentHeight
+        )
+
+        // 形变直接写入左右独立参数。
+        // 向右：右端牵引更明显，左端形成拖尾。
+        // 向左：左端牵引更明显，右端形成拖尾。
+        let stretched = PillGeometry(
+            centerX: frame.midX,
+            width: frame.width,
+            height: segmentHeight - 2,
+            leftExtension: movingRight ? travel * 0.35 : travel,
+            rightExtension: movingRight ? travel : travel * 0.35,
+            leftBulge: movingRight ? bulge * 0.35 : bulge,
+            rightBulge: movingRight ? bulge : bulge * 0.35,
+            topCurve: 1.2,
+            bottomCurve: 1.2
+        )
+
+        // 第一阶段：移动并拉伸。
+        withAnimation(
+            .spring(response: 0.34, dampingFraction: 0.72),
+            completionCriteria: .logicallyComplete
+        ) {
+            pill = stretched
+        } completion: {
+            // 旧动画完成回调不能覆盖新一次点击的动画。
+            guard animationID == currentID else { return }
+
+            // 第二阶段：回到标准胶囊形状。
+            withAnimation(
+                .spring(response: 0.40, dampingFraction: 0.82)
+            ) {
+                pill = normal
             }
         }
     }
 }
 
+
+// MARK: - Frame Preference
+
 private struct TabFrameKey: PreferenceKey {
     static var defaultValue: [Int: CGRect] = [:]
-    static func reduce(value: inout [Int: CGRect],
-                       nextValue: () -> [Int: CGRect]) {
+
+    static func reduce(
+        value: inout [Int: CGRect],
+        nextValue: () -> [Int: CGRect]
+    ) {
         value.merge(nextValue()) { _, new in new }
     }
 }
 
-/// 胶囊几何的独立可动画参数：中心、宽、高、前端拉伸、后端拖尾。
+
+// MARK: - Pill Geometry
+
 private struct PillGeometry: Equatable {
     var centerX: CGFloat
     var width: CGFloat
     var height: CGFloat
-    var lead: CGFloat
-    var trail: CGFloat
+
+    var leftExtension: CGFloat
+    var rightExtension: CGFloat
+
+    var leftBulge: CGFloat
+    var rightBulge: CGFloat
+
+    var topCurve: CGFloat
+    var bottomCurve: CGFloat
+
+    init(
+        centerX: CGFloat,
+        width: CGFloat,
+        height: CGFloat,
+        leftExtension: CGFloat = 0,
+        rightExtension: CGFloat = 0,
+        leftBulge: CGFloat = 0,
+        rightBulge: CGFloat = 0,
+        topCurve: CGFloat = 0,
+        bottomCurve: CGFloat = 0
+    ) {
+        self.centerX = centerX
+        self.width = width
+        self.height = height
+        self.leftExtension = leftExtension
+        self.rightExtension = rightExtension
+        self.leftBulge = leftBulge
+        self.rightBulge = rightBulge
+        self.topCurve = topCurve
+        self.bottomCurve = bottomCurve
+    }
 }
 
-/// 非对称液体胶囊：前端边缘按 lead 向外鼓、后端按 trail 拖尾，
-/// 上下边缘曲率随高度连续变化，不是圆角矩形平移。
+
+// MARK: - Liquid Pill Shape
+
 private struct LiquidPill: Shape, Animatable {
     var geometry: PillGeometry
-    var animatableData: AnimatablePair<CGFloat,
-        AnimatablePair<CGFloat, AnimatablePair<CGFloat,
-        AnimatablePair<CGFloat, CGFloat>>>> {
+
+    var animatableData: AnimatablePair<
+        CGFloat,
+        AnimatablePair<
+            CGFloat,
+            AnimatablePair<
+                CGFloat,
+                AnimatablePair<
+                    CGFloat,
+                    AnimatablePair<
+                        CGFloat,
+                        AnimatablePair<
+                            CGFloat,
+                            AnimatablePair<
+                                CGFloat,
+                                AnimatablePair<
+                                    CGFloat,
+                                    CGFloat
+                                >
+                            >
+                        >
+                    >
+                >
+            >
+        >
+    > {
         get {
-            AnimatablePair(geometry.centerX,
-                AnimatablePair(geometry.width,
-                    AnimatablePair(geometry.height,
-                        AnimatablePair(geometry.lead, geometry.trail))))
+            AnimatablePair(
+                geometry.centerX,
+                AnimatablePair(
+                    geometry.width,
+                    AnimatablePair(
+                        geometry.height,
+                        AnimatablePair(
+                            geometry.leftExtension,
+                            AnimatablePair(
+                                geometry.rightExtension,
+                                AnimatablePair(
+                                    geometry.leftBulge,
+                                    AnimatablePair(
+                                        geometry.rightBulge,
+                                        AnimatablePair(
+                                            geometry.topCurve,
+                                            geometry.bottomCurve
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
         }
+
         set {
             geometry.centerX = newValue.first
             geometry.width = newValue.second.first
             geometry.height = newValue.second.second.first
-            geometry.lead = newValue.second.second.second.first
-            geometry.trail = newValue.second.second.second.second
+
+            geometry.leftExtension =
+                newValue.second.second.second.first
+
+            geometry.rightExtension =
+                newValue.second.second.second.second.first
+
+            geometry.leftBulge =
+                newValue.second.second.second.second.second.first
+
+            geometry.rightBulge =
+                newValue.second.second.second.second.second.second.first
+
+            geometry.topCurve =
+                newValue.second.second.second.second.second.second.second.first
+
+            geometry.bottomCurve =
+                newValue.second.second.second.second.second.second.second.second
         }
     }
+
     func path(in rect: CGRect) -> Path {
-        let cy = rect.midY
-        let halfW = max(geometry.width / 2, 8)
-        let halfH = max(geometry.height / 2, 6)
-        let left = geometry.centerX - halfW + geometry.trail
-        let right = geometry.centerX + halfW + geometry.lead
+        let centerY = rect.midY
+
+        let halfHeight = min(
+            max(geometry.height / 2, 7),
+            rect.height / 2
+        )
+
+        let halfWidth = max(geometry.width / 2, 10)
+
+        // 拉伸只允许向外，不允许左右端互相穿越。
+        let maxExtension = min(halfWidth * 0.28, 18)
+
+        let leftExtension = min(
+            max(geometry.leftExtension, 0),
+            maxExtension
+        )
+
+        let rightExtension = min(
+            max(geometry.rightExtension, 0),
+            maxExtension
+        )
+
+        let left = geometry.centerX - halfWidth - leftExtension
+        let right = geometry.centerX + halfWidth + rightExtension
+
+        let actualWidth = max(right - left, 20)
+
+        // 圆角半径根据真实宽度计算，防止左右端点交叉。
+        let radius = min(
+            halfHeight,
+            actualWidth / 2
+        )
+
+        let topCurve = min(max(geometry.topCurve, -3), 3)
+        let bottomCurve = min(max(geometry.bottomCurve, -3), 3)
+
+        let top = centerY - halfHeight - topCurve
+        let bottom = centerY + halfHeight + bottomCurve
+
+        let leftBulge = min(
+            max(geometry.leftBulge, 0),
+            halfHeight * 0.75
+        )
+
+        let rightBulge = min(
+            max(geometry.rightBulge, 0),
+            halfHeight * 0.75
+        )
+
+        let topLeft = CGPoint(x: left + radius, y: top)
+        let topRight = CGPoint(x: right - radius, y: top)
+
+        let bottomRight = CGPoint(x: right - radius, y: bottom)
+        let bottomLeft = CGPoint(x: left + radius, y: bottom)
+
         var path = Path()
-        path.move(to: CGPoint(x: left + halfH, y: cy - halfH))
-        path.addLine(to: CGPoint(x: right - halfH, y: cy - halfH))
-        path.addCurve(to: CGPoint(x: right - halfH, y: cy + halfH),
-                      control1: CGPoint(x: right + halfH * 0.55, y: cy - halfH),
-                      control2: CGPoint(x: right + halfH * 0.55, y: cy + halfH))
-        path.addLine(to: CGPoint(x: left + halfH, y: cy + halfH))
-        path.addCurve(to: CGPoint(x: left + halfH, y: cy - halfH),
-                      control1: CGPoint(x: left - halfH * 0.55, y: cy + halfH),
-                      control2: CGPoint(x: left - halfH * 0.55, y: cy - halfH))
+
+        path.move(to: topLeft)
+
+        // 上边缘。
+        path.addCurve(
+            to: topRight,
+            control1: CGPoint(
+                x: left + actualWidth * 0.36,
+                y: top
+            ),
+            control2: CGPoint(
+                x: right - actualWidth * 0.36,
+                y: top
+            )
+        )
+
+        // 右侧上半段。
+        path.addCurve(
+            to: CGPoint(x: right, y: centerY),
+            control1: CGPoint(
+                x: right - radius * 0.15 + rightBulge * 0.25,
+                y: top
+            ),
+            control2: CGPoint(
+                x: right + rightBulge,
+                y: centerY - halfHeight * 0.48
+            )
+        )
+
+        // 右侧下半段。
+        path.addCurve(
+            to: bottomRight,
+            control1: CGPoint(
+                x: right + rightBulge,
+                y: centerY + halfHeight * 0.48
+            ),
+            control2: CGPoint(
+                x: right - radius * 0.15 + rightBulge * 0.25,
+                y: bottom
+            )
+        )
+
+        // 下边缘。
+        path.addCurve(
+            to: bottomLeft,
+            control1: CGPoint(
+                x: right - actualWidth * 0.36,
+                y: bottom
+            ),
+            control2: CGPoint(
+                x: left + actualWidth * 0.36,
+                y: bottom
+            )
+        )
+
+        // 左侧下半段。
+        path.addCurve(
+            to: CGPoint(x: left, y: centerY),
+            control1: CGPoint(
+                x: left + radius * 0.15 - leftBulge * 0.25,
+                y: bottom
+            ),
+            control2: CGPoint(
+                x: left - leftBulge,
+                y: centerY + halfHeight * 0.48
+            )
+        )
+
+        // 左侧上半段。
+        path.addCurve(
+            to: topLeft,
+            control1: CGPoint(
+                x: left - leftBulge,
+                y: centerY - halfHeight * 0.48
+            ),
+            control2: CGPoint(
+                x: left + radius * 0.15 - leftBulge * 0.25,
+                y: top
+            )
+        )
+
         path.closeSubpath()
         return path
     }
 }
 
-/// UISegmentedControl 的 SwiftUI 包装：只做主题色与字重的补充，外观交给系统。
-private struct NativeSegmented: UIViewRepresentable {
-    @Binding var selection: Int
-    let titles: [String]
-    let accent: UIColor
 
-    func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
+// MARK: - Floating Header
 
-    func makeUIView(context: Context) -> UISegmentedControl {
-        let control = UISegmentedControl(items: titles)
-        control.selectedSegmentIndex = selection
-        control.addTarget(context.coordinator,
-                          action: #selector(Coordinator.valueChanged(_:)),
-                          for: .valueChanged)
-        // 让控件按 SwiftUI 给的宽度铺开，各段等宽。
-        control.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        control.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        return control
-    }
-
-    func updateUIView(_ control: UISegmentedControl, context: Context) {
-        if control.numberOfSegments != titles.count {
-            control.removeAllSegments()
-            for (index, title) in titles.enumerated() {
-                control.insertSegment(withTitle: title, at: index, animated: false)
-            }
-        }
-        for (index, title) in titles.enumerated()
-        where control.titleForSegment(at: index) != title {
-            control.setTitle(title, forSegmentAt: index)
-        }
-        if control.selectedSegmentIndex != selection {
-            control.selectedSegmentIndex = selection
-        }
-        control.setTitleTextAttributes([
-            .font: UIFont.systemFont(ofSize: 15, weight: .regular),
-            .foregroundColor: UIColor.secondaryLabel
-        ], for: .normal)
-        control.setTitleTextAttributes([
-            .font: UIFont.systemFont(ofSize: 15, weight: .semibold),
-            .foregroundColor: accent
-        ], for: .selected)
-    }
-
-    final class Coordinator: NSObject {
-        private let selection: Binding<Int>
-        init(selection: Binding<Int>) { self.selection = selection }
-        @objc func valueChanged(_ sender: UISegmentedControl) {
-            selection.wrappedValue = sender.selectedSegmentIndex
-        }
-    }
-}
-
-/// 跟随内容滚动、吸到导航栏下沿就停住的分段条。
-/// 只管控件这一层，四周留白透明，卡片会从它两侧和上下穿过去。
 struct FloatingSegmentHeader: View {
     @Binding var selection: Int
     let titles: [String]
-    /// 控件上沿到导航栏/搜索框玻璃下沿的留白。默认 0：贴住上方玻璃，滚动时内容从控件下穿过，
-    /// 不会在控件上方留下一条清晰的卡片边，也不会显得“贴在卡片上”。
+
     var topPadding: CGFloat = 0
-    /// 控件下沿留白。默认 0，让下面的卡片紧贴控件，看起来是浮在内容上的一层。
     var bottomPadding: CGFloat = 0
 
     var body: some View {
-        GlassSegmentPicker(selection: $selection, titles: titles)
-            .padding(.horizontal, 16)
-            .padding(.top, topPadding)
-            .padding(.bottom, bottomPadding)
-            .frame(maxWidth: .infinity)
-            .listRowInsets(EdgeInsets())
+        GlassSegmentPicker(
+            selection: $selection,
+            titles: titles
+        )
+        .padding(.horizontal, 16)
+        .padding(.top, topPadding)
+        .padding(.bottom, bottomPadding)
+        .frame(maxWidth: .infinity)
+        .listRowInsets(EdgeInsets())
     }
 }
