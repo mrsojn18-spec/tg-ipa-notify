@@ -30,6 +30,11 @@
     "website": "",
     "buttons": [
       [
+        "作者仓库",
+        "https://github.com/missuo/MitmCat",
+        ""
+      ],
+      [
         "Telegram",
         "https://t.me/ae86_ok/6956",
         ""
