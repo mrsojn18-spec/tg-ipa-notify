@@ -43,7 +43,8 @@ struct GlassSegmentPicker: View {
         GeometryReader { geo in
             let metrics = layoutMetrics(container: geo.size.width)
 
-            ZStack(alignment: .leading) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                ZStack(alignment: .leading) {
                         if let pill {
                             KeyframeAnimator(
                                 initialValue: animFrom ?? pill,
@@ -123,7 +124,10 @@ struct GlassSegmentPicker: View {
                         alignment: .leading
                     )
                     .coordinateSpace(name: "segmentContent")
-                .frame(height: containerHeight + 12)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollClipDisabled()
+            .frame(height: containerHeight + 12)
                 .background {
                     track
                         .frame(height: containerHeight)
@@ -190,14 +194,15 @@ struct GlassSegmentPicker: View {
             + spacingWidth
             + horizontalPadding * 2
 
-        // 不管几个分类，整条永远恰好填满容器宽度，不滚动。
-        let available = max(container - spacingWidth - horizontalPadding * 2, 0)
-        let measuredTotal = max(measuredWidths.reduce(0, +), 1)
-        let widths = measuredWidths.map {
-            available * $0 / measuredTotal
-        }
-
-        return (widths, container)
+        // 放得下：余量均分填满；放不下：保持自然宽，横向滚动。
+        // 点击时不做任何程序滚动，胶囊动画不被冲掉，任意数量一致。
+        let extraPerItem = fixedWidth < container
+            ? (container - fixedWidth) / CGFloat(titles.count)
+            : 0
+        let widths = measuredWidths.map { $0 + extraPerItem }
+        let contentWidth = widths.reduce(0, +)
+            + spacingWidth + horizontalPadding * 2
+        return (widths, max(container, contentWidth))
     }
 
     private func resetLayout() {
