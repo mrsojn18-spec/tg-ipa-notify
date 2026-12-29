@@ -29,6 +29,30 @@
     "search": "twindesk"
   },
   {
+    "name": "Jellume",
+    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
+    "version": "direct-v1.32.1+164-g3ec50532bb6b",
+    "date": "2026-12-29T11:27:16Z",
+    "size": "21.0 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.32.1%2B164-g3ec50532bb6b/Jellume-1.32.1-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/eater-altria/Jellume",
+        ""
+      ]
+    ],
+    "search": "jellume"
+  },
+  {
     "name": "Tsumiru",
     "subtitle": "Native manga & manhwa reader for Suwayomi-Server",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Suwayomi-Tsumiru/icon.webp",
@@ -210,30 +234,6 @@
       ]
     ],
     "search": "madeira"
-  },
-  {
-    "name": "Jellume",
-    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
-    "version": "direct-v1.32.0+163-g4884ed58beee",
-    "date": "2026-12-29T06:11:21Z",
-    "size": "21.0 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.32.0%2B163-g4884ed58beee/Jellume-1.32.0-ios-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/eater-altria/Jellume",
-        ""
-      ]
-    ],
-    "search": "jellume"
   },
   {
     "name": "Kazumi-Swift",
