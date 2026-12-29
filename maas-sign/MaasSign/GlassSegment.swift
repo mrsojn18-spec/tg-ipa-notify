@@ -27,65 +27,12 @@ struct GlassSegmentPicker: View {
     @AppStorage("accent") private var accent = "red"
 
     var body: some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                GlassCapsuleSegments(selection: $selection, titles: titles)
-            } else {
-                NativeSegmented(selection: $selection,
-                                titles: titles,
-                                accent: UIColor(AccentColor.color(accent)))
-                    .frame(maxWidth: .infinity)
-            }
-        }
+        NativeSegmented(selection: $selection,
+                        titles: titles,
+                        accent: UIColor(AccentColor.color(accent)))
+            .frame(maxWidth: .infinity)
         // 极轻的一层投影：让它像浮在卡片之上，而不是贴上去。
         .shadow(color: .black.opacity(0.08), radius: 10, y: 3)
-    }
-}
-
-@available(iOS 26.0, *)
-private struct GlassCapsuleSegments: View {
-    @Binding var selection: Int
-    let titles: [String]
-    @GestureState private var dragX: CGFloat?
-
-    var body: some View {
-        GeometryReader { geo in
-            let count = max(titles.count, 1)
-            let segW = geo.size.width / CGFloat(count)
-            let rest = segW * (CGFloat(selection) + 0.5)
-            let center = min(max(dragX ?? rest, segW / 2), geo.size.width - segW / 2)
-            let current = min(max(Int(center / segW), 0), count - 1)
-
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(Color.primary.opacity(0.08))
-                    .frame(width: max(segW - 6, 0), height: 38)
-                    .offset(x: center - segW / 2 + 3)
-
-                HStack(spacing: 0) {
-                    ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
-                        Text(title)
-                            .font(.subheadline.weight(current == index ? .semibold : .medium))
-                            .foregroundStyle(Color.primary)
-                            .lineLimit(1)
-                            .frame(width: segW, height: 44)
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityAction { selection = index }
-                    }
-                }
-            }
-            .contentShape(Capsule())
-            .glassEffect(.regular, in: Capsule())
-            .animation(.snappy, value: center)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($dragX) { value, state, _ in state = value.location.x }
-                    .onEnded { value in
-                        selection = min(max(Int(value.location.x / segW), 0), count - 1)
-                    }
-            )
-        }
-        .frame(height: 44)
     }
 }
 
@@ -115,6 +62,10 @@ private struct NativeSegmented: UIViewRepresentable {
             for (index, title) in titles.enumerated() {
                 control.insertSegment(withTitle: title, at: index, animated: false)
             }
+        }
+        for (index, title) in titles.enumerated()
+        where control.titleForSegment(at: index) != title {
+            control.setTitle(title, forSegmentAt: index)
         }
         if control.selectedSegmentIndex != selection {
             control.selectedSegmentIndex = selection
