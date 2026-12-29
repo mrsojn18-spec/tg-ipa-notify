@@ -1,5 +1,29 @@
 [
   {
+    "name": "Jellume",
+    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
+    "version": "direct-v1.31.0+161-g3c6c6bf4f0b9",
+    "date": "2026-12-29T02:54:44Z",
+    "size": "20.9 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.31.0%2B161-g3c6c6bf4f0b9/Jellume-1.31.0-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/eater-altria/Jellume",
+        ""
+      ]
+    ],
+    "search": "jellume"
+  },
+  {
     "name": "CoolapkDesktop",
     "subtitle": "非官方酷安第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CoolapkDesktop/icon.webp",
@@ -1164,30 +1188,6 @@
       ]
     ],
     "search": "nusanx"
-  },
-  {
-    "name": "Jellume",
-    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
-    "version": "direct-v1.30.4+160-g63705b967398",
-    "date": "2026-12-24T03:58:59Z",
-    "size": "20.9 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.30.4%2B160-g63705b967398/Jellume-1.30.4-ios-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/eater-altria/Jellume",
-        ""
-      ]
-    ],
-    "search": "jellume"
   },
   {
     "name": "Mori",
