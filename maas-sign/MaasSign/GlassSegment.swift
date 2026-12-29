@@ -209,6 +209,7 @@ private struct LiquidPill: Shape, Animatable {
         path.closeSubpath()
         return path
     }
+}
 
 /// UISegmentedControl 的 SwiftUI 包装：只做主题色与字重的补充，外观交给系统。
 private struct NativeSegmented: UIViewRepresentable {
