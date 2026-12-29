@@ -33,9 +33,16 @@ struct GlassSegmentPicker: View {
     @State private var animFrom: PillGeometry?
     @State private var animPeak: PillGeometry?
     @State private var animTrigger = false
+    /// 内容相对可视区的横向偏移（负值表示已向左滚动），用于最小滚动判断。
+    @State private var contentMinX: CGFloat = 0
+    /// titles/容器宽度变化后，等新 frames 到达再把胶囊重定位到选中项。
+    @State private var needsRelayout = false
 
-    private let segmentHeight: CGFloat = 34
+    // 静止几何严格同心：外框高 40、半径 20；胶囊静止高 34、半径 17，
+    // 四周内距恒为 3。动画几何在此基础上叠加液态形变，不裁剪、不取消。
     private let containerHeight: CGFloat = 40
+    private let trackInset: CGFloat = 3
+    private var segmentHeight: CGFloat { containerHeight - trackInset * 2 }
     private let horizontalSpacing: CGFloat = 2
     private let horizontalPadding: CGFloat = 3
 
@@ -43,8 +50,9 @@ struct GlassSegmentPicker: View {
         GeometryReader { geo in
             let metrics = layoutMetrics(container: geo.size.width)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                ZStack(alignment: .leading) {
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    ZStack(alignment: .leading) {
                         if let pill {
                             KeyframeAnimator(
                                 initialValue: animFrom ?? pill,
@@ -124,10 +132,21 @@ struct GlassSegmentPicker: View {
                         alignment: .leading
                     )
                     .coordinateSpace(name: "segmentContent")
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollClipDisabled()
-            .frame(height: containerHeight + 12)
+                    .background {
+                        GeometryReader { contentGeometry in
+                            Color.clear.preference(
+                                key: SegmentScrollOffsetKey.self,
+                                value: contentGeometry.frame(
+                                    in: .named("segmentViewport")
+                                ).minX
+                            )
+                        }
+                    }
+                }
+                .coordinateSpace(name: "segmentViewport")
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollClipDisabled()
+                .frame(height: containerHeight + 12)
                 .background {
                     track
                         .frame(height: containerHeight)
@@ -135,24 +154,42 @@ struct GlassSegmentPicker: View {
                 .frame(height: containerHeight)
                 .onPreferenceChange(TabFrameKey.self) { newFrames in
                     frames = newFrames
-                    initializePillIfNeeded()
+                    relayoutPillIfNeeded()
+                }
+                .onPreferenceChange(SegmentScrollOffsetKey.self) { newValue in
+                    contentMinX = newValue
                 }
                 .onChange(of: selection) { _, newValue in
                     animatePill(to: newValue)
+                    minimalScroll(
+                        proxy: proxy,
+                        to: newValue,
+                        containerWidth: geo.size.width,
+                        contentWidth: metrics.contentWidth
+                    )
                 }
                 .onChange(of: titles) { _, _ in
-                    resetLayout()
+                    // 数量/标题变化：保留胶囊，等新 frames 到达后重定位，
+                    // 不销毁重建，避免闪烁与动画状态丢失。
+                    needsRelayout = true
                 }
                 .onChange(of: geo.size.width) { oldWidth, newWidth in
                     if abs(newWidth - oldWidth) > 1 {
-                        resetLayout()
+                        needsRelayout = true
                     }
                 }
                 .onAppear {
                     DispatchQueue.main.async {
                         initializePillIfNeeded()
+                        minimalScroll(
+                            proxy: proxy,
+                            to: validSelection,
+                            containerWidth: geo.size.width,
+                            contentWidth: metrics.contentWidth
+                        )
                     }
                 }
+            }
         }
         .frame(height: containerHeight)
         .sensoryFeedback(.selection, trigger: selection)
@@ -194,22 +231,70 @@ struct GlassSegmentPicker: View {
             + spacingWidth
             + horizontalPadding * 2
 
-        // 放得下：余量均分填满；放不下：保持自然宽，横向滚动。
-        // 点击时不做任何程序滚动，胶囊动画不被冲掉，任意数量一致。
         let extraPerItem = fixedWidth < container
             ? (container - fixedWidth) / CGFloat(titles.count)
             : 0
-        let widths = measuredWidths.map { $0 + extraPerItem }
+
+        let widths = measuredWidths.map {
+            max($0 + extraPerItem, 64)
+        }
+
         let contentWidth = widths.reduce(0, +)
-            + spacingWidth + horizontalPadding * 2
-        return (widths, max(container, contentWidth))
+            + spacingWidth
+            + horizontalPadding * 2
+
+        return (
+            widths,
+            max(container, contentWidth)
+        )
     }
 
-    private func resetLayout() {
-        frames = [:]
-        pill = nil
-        animFrom = nil
-        animPeak = nil
+    /// 仅当选中项超出可视范围时做最小滚动，且不带动画，
+    /// 避免滚动动画冲掉胶囊的液态形变动画。放得下时不滚动。
+    private func minimalScroll(
+        proxy: ScrollViewProxy,
+        to index: Int,
+        containerWidth: CGFloat,
+        contentWidth: CGFloat
+    ) {
+        guard contentWidth > containerWidth + 0.5,
+              let frame = frames[index]
+        else {
+            return
+        }
+
+        let visibleLeft = -contentMinX
+        let visibleRight = visibleLeft + containerWidth
+
+        guard frame.minX < visibleLeft || frame.maxX > visibleRight else {
+            return
+        }
+
+        let anchor: UnitPoint = frame.minX < visibleLeft ? .leading : .trailing
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            proxy.scrollTo(index, anchor: anchor)
+        }
+    }
+
+    /// titles/宽度变化后新 frames 到达时，把胶囊静止几何重定位到选中项。
+    private func relayoutPillIfNeeded() {
+        guard needsRelayout else {
+            initializePillIfNeeded()
+            return
+        }
+        guard let frame = frames[validSelection] else { return }
+
+        let resting = PillGeometry(
+            centerX: frame.midX,
+            width: frame.width,
+            height: segmentHeight
+        )
+        pill = resting
+        animFrom = resting
+        animPeak = resting
+        needsRelayout = false
     }
 
     private func initializePillIfNeeded() {
@@ -358,8 +443,8 @@ struct GlassSegmentPicker: View {
         let movingRight = delta > 0
         let distance = abs(delta)
 
-        let travel = min(max(distance * 0.12, 11), 15)
-        let bulge = min(max(distance * 0.065, 6), 8)
+        let travel = min(distance * 0.10, 15)
+        let bulge = min(distance * 0.055, 8)
 
         let normal = PillGeometry(
             centerX: frame.midX,
@@ -393,6 +478,14 @@ struct GlassSegmentPicker: View {
 
 
 // MARK: - Frame Preference
+
+private struct SegmentScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
 
 private struct TabFrameKey: PreferenceKey {
     static var defaultValue: [Int: CGRect] = [:]
@@ -557,7 +650,8 @@ private struct LiquidPill: Shape, Animatable {
 
         let actualWidth = max(right - left, 20)
 
-        // 圆角半径根据真实宽度计算，防止左右端点交叉。
+        // 静止时 height=34，radius=17，与外框半径 20 内距 3 严格同心；
+        // 动画时 height 增大，半径随之增大，保留液态鼓包不裁剪。
         let radius = min(
             halfHeight,
             actualWidth / 2
