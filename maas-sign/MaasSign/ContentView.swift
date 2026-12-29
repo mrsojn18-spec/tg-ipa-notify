@@ -122,8 +122,8 @@ struct ContentView: View {
         }
     }
 
-    private var filtered: [SourceApp] {
-        let list = sourceSegment == 0 ? store.apps : store.tgApps
+    private func filtered(for segment: Int) -> [SourceApp] {
+        let list = segment == 0 ? store.apps : store.tgApps
         return query.isEmpty ? list
             : list.filter { $0.name.localizedCaseInsensitiveContains(query)
                 || $0.subtitle.localizedCaseInsensitiveContains(query) }
@@ -138,9 +138,44 @@ struct ContentView: View {
     }
 
     private var sourceListContent: some View {
+        VStack(spacing: 0) {
+            sourceSegmentHeader
+                .padding(.top, 6)
+                .padding(.bottom, 2)
+            GeometryReader { geo in
+                ZStack {
+                    sourceList(for: 0)
+                        .offset(x: CGFloat(0 - sourceSegment) * geo.size.width)
+                        .allowsHitTesting(sourceSegment == 0)
+                    sourceList(for: 1)
+                        .offset(x: CGFloat(1 - sourceSegment) * geo.size.width)
+                        .allowsHitTesting(sourceSegment == 1)
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+                .clipped()
+                .animation(.snappy(duration: 0.38), value: sourceSegment)
+            }
+        }
+        .background(Color(.systemGroupedBackground))
+        .topEdgeBlur()
+        .navigationTitle("应用源")
+        .navigationBarTitleDisplayMode(.inline)
+        .controlledTopSearch(text: $query, placeholder: "搜索 App", fieldWidth: 270)
+        .task { if store.apps.isEmpty { await store.load() } }
+        .overlay {
+            if store.loading && store.apps.isEmpty {
+                ProgressView("加载源…")
+            } else if let error = store.error, store.apps.isEmpty {
+                ContentUnavailableView("加载失败", systemImage: "wifi.slash",
+                                       description: Text(error))
+            }
+        }
+    }
+
+    private func sourceList(for segment: Int) -> some View {
         List {
                 Section {
-                    if filtered.isEmpty && !query.isEmpty {
+                    if filtered(for: segment).isEmpty && !query.isEmpty {
                         VStack(spacing: 10) {
                             Text("没有匹配的 App")
                                 .font(.subheadline)
@@ -153,9 +188,9 @@ struct ContentView: View {
                         .padding(.horizontal, 16)
                     }
 
-                    ForEach(filtered) { app in
+                    ForEach(filtered(for: segment)) { app in
                         NavigationLink {
-                            if sourceSegment == 0 {
+                            if segment == 0 {
                                 AppDetailView(app: app, cert: cert)
                             } else {
                                 TelegramAppDetailView(app: app)
@@ -199,36 +234,11 @@ struct ContentView: View {
                     }
                 }
         }
-        .id(sourceSegment)
-        .transition(.asymmetric(
-            insertion: .move(edge: sourceSegment == 1 ? .trailing : .leading),
-            removal: .move(edge: sourceSegment == 1 ? .leading : .trailing)
-        ))
-        .safeAreaInset(edge: .top) {
-            sourceSegmentHeader
-                .padding(.vertical, 6)
-        }
         .listStyle(.plain)
-        .animation(.snappy(duration: 0.38), value: sourceSegment)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load() }
-        .background(Color(.systemGroupedBackground))
-        .topEdgeBlur()
         .navigationLinkIndicatorVisibility(.hidden)
-        .topEdgeBlur()
-        .navigationTitle("应用源")
-        .navigationBarTitleDisplayMode(.inline)
-        .controlledTopSearch(text: $query, placeholder: "搜索 App", fieldWidth: 270)
-        .task { if store.apps.isEmpty { await store.load() } }
-        .overlay {
-            if store.loading && store.apps.isEmpty {
-                ProgressView("加载源…")
-            } else if let error = store.error, store.apps.isEmpty {
-                ContentUnavailableView("加载失败", systemImage: "wifi.slash",
-                                       description: Text(error))
-            }
-        }
     }
 }
 
