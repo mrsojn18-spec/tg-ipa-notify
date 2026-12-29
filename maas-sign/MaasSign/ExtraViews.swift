@@ -1636,30 +1636,35 @@ struct AppsTabView: View {
 
     var body: some View {
         NavigationStack {
+            // 与应用源页统一：顶部栏 VStack 正常流承载（top 6 / bottom 2），
+            // 内容三页并排常驻、整体平移，保留各页状态与滚动位置。
             VStack(spacing: 0) {
-                FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
-                    .padding(.top, 6)
-                    .padding(.bottom, 2)
-            GeometryReader { geo in
-                ZStack {
-                    UnsignedAppsView(cert: cert, segment: $segment)
-                        .offset(x: CGFloat(0 - segment) * geo.size.width)
-                        .allowsHitTesting(segment == 0)
-                    SignedAppsView(segment: $segment)
-                        .offset(x: CGFloat(1 - segment) * geo.size.width)
-                        .allowsHitTesting(segment == 1)
-                    BatchView(segment: $segment)
-                        .offset(x: CGFloat(2 - segment) * geo.size.width)
-                        .allowsHitTesting(segment == 2)
+                FloatingSegmentHeader(
+                    selection: $segment,
+                    titles: appSegmentTitles,
+                    topPadding: 6,
+                    bottomPadding: 2
+                )
+
+                GeometryReader { geo in
+                    ZStack {
+                        UnsignedAppsView(cert: cert, segment: $segment)
+                            .offset(x: CGFloat(0 - segment) * geo.size.width)
+                            .allowsHitTesting(segment == 0)
+                        SignedAppsView(segment: $segment)
+                            .offset(x: CGFloat(1 - segment) * geo.size.width)
+                            .allowsHitTesting(segment == 1)
+                        BatchView(segment: $segment)
+                            .offset(x: CGFloat(2 - segment) * geo.size.width)
+                            .allowsHitTesting(segment == 2)
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+                    .animation(.snappy(duration: 0.38), value: segment)
                 }
-                .frame(width: geo.size.width, height: geo.size.height)
-                .clipped()
-                .animation(.snappy(duration: 0.38), value: segment)
-            }
             }
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
-            // 标题留在导航栏；分段条做成吸顶的悬浮玻璃胶囊，和应用源一致。
             .topEdgeBlur()
             .navigationTitle("应用")
         }
