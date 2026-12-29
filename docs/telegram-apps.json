@@ -1,5 +1,43 @@
 [
   {
+    "name": "全局字体",
+    "subtitle": "全局字体-2.0.1-秋名山.ipa",
+    "icon": "",
+    "version": "2.0.1",
+    "date": "2026-12-29T15:09:42+00:00",
+    "size": "8.6 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6969",
+        ""
+      ]
+    ],
+    "search": "全局字体-2.0.1-秋名山.ipa"
+  },
+  {
+    "name": "EchoNest build",
+    "subtitle": "EchoNest build79.ipa",
+    "icon": "",
+    "version": "",
+    "date": "2026-12-29T15:09:27+00:00",
+    "size": "14.7 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6966",
+        ""
+      ]
+    ],
+    "search": "echonest build79.ipa"
+  },
+  {
     "name": "colder新音乐",
     "subtitle": "colder新音乐-1.1.25-b134_秋名山.ipa",
     "icon": "",
@@ -127,25 +165,6 @@
       ]
     ],
     "search": "哔哩哔哩_9.25.1_纯净下载_秋名山.ipa"
-  },
-  {
-    "name": "全局字体",
-    "subtitle": "全局字体-1.1.0.ipa",
-    "icon": "",
-    "version": "1.1.0",
-    "date": "2026-12-29T05:33:42+00:00",
-    "size": "9.2 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6951",
-        ""
-      ]
-    ],
-    "search": "全局字体-1.1.0.ipa"
   },
   {
     "name": "Cyanide",
