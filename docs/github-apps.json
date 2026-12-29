@@ -1,5 +1,29 @@
 [
   {
+    "name": "APP",
+    "subtitle": "iOS 应用下载与签名工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
+    "version": "3.3.7",
+    "date": "2026-12-29T06:59:28Z",
+    "size": "66.0 MB",
+    "min_os": "16.4",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/pxx917144686/APP/releases/download/3.3.7/APP_3.3.7.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/pxx917144686/APP",
+        ""
+      ]
+    ],
+    "search": "app"
+  },
+  {
     "name": "i短剧",
     "subtitle": "免费开源的多源短剧/视频/漫画/Telegram 聚合播放器",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iDuanJu/icon.webp",
@@ -22,6 +46,30 @@
       ]
     ],
     "search": "i短剧"
+  },
+  {
+    "name": "Madeira",
+    "subtitle": "Windows PC games on your iPhone",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
+    "version": "0.3.31",
+    "date": "2026-12-29T06:30:48Z",
+    "size": "427.1 MB",
+    "min_os": "17.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/willfaust/Madeira/releases/download/v0.3.31/Madeira-0.3.31.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/willfaust/Madeira",
+        ""
+      ]
+    ],
+    "search": "madeira"
   },
   {
     "name": "Jellume",
@@ -284,30 +332,6 @@
     "search": "ghost remote"
   },
   {
-    "name": "APP",
-    "subtitle": "iOS 应用下载与签名工具",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
-    "version": "3.3.6",
-    "date": "2026-12-28T14:57:59Z",
-    "size": "66.0 MB",
-    "min_os": "16.4",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/pxx917144686/APP/releases/download/3.3.6/APP_3.3.6.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/pxx917144686/APP",
-        ""
-      ]
-    ],
-    "search": "app"
-  },
-  {
     "name": "Kazumi",
     "subtitle": "基于自定义规则的番剧采集APP，支持流媒体在线观看、弹幕与实时超分辨率，使用 Flutter 实现。",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Kazumi/icon.webp",
@@ -417,30 +441,6 @@
       ]
     ],
     "search": "twindesk"
-  },
-  {
-    "name": "Madeira",
-    "subtitle": "Windows PC games on your iPhone",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Madeira/icon.webp",
-    "version": "0.3.30",
-    "date": "2026-12-28T04:27:03Z",
-    "size": "427.0 MB",
-    "min_os": "17.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/willfaust/Madeira/releases/download/v0.3.30/Madeira-0.3.30.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/willfaust/Madeira",
-        ""
-      ]
-    ],
-    "search": "madeira"
   },
   {
     "name": "WrapPin",
