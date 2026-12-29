@@ -47,8 +47,6 @@ struct BatchView: View {
                             }
                     }
                 }
-            } header: {
-                FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
             }
         }
         .listStyle(.plain)
