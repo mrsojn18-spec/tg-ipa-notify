@@ -31,13 +31,13 @@ struct DocumentPicker: UIViewControllerRepresentable {
 }
 
 struct ContentView: View {
-    @StateObject private var store = SourceStore()
+    @StateObject private var store = SourceStore.shared
     @StateObject private var cert = CertStore()
     @State private var query = ""
     @AppStorage("default-tab") private var tab = 0
     @AppStorage("accent") private var accent = "red"
     @AppStorage("tab-order") private var tabOrder = "0,1,2,3,4"
-    @State private var sourceSegment = 0
+    @State private var showSourceManager = false
     @State private var importMessage = ""
 
     init() {
@@ -122,123 +122,258 @@ struct ContentView: View {
         }
     }
 
-    private func filtered(for segment: Int) -> [SourceApp] {
-        let list = segment == 0 ? store.apps : store.tgApps
+    /// 顶部栏下标与选中源 id 双向映射，选中身份以 id 为准。
+    private var sourceSelection: Binding<Int> {
+        Binding(
+            get: { store.selectedIndex },
+            set: { store.select(index: $0) }
+        )
+    }
+
+    private func filtered(for source: AppSource) -> [SourceApp] {
+        let list = store.apps(for: source)
         return query.isEmpty ? list
             : list.filter { $0.name.localizedCaseInsensitiveContains(query)
                 || $0.subtitle.localizedCaseInsensitiveContains(query) }
     }
 
-    /// 分段条跟着内容一起滚；滑到导航栏下沿就吸附停住。
-    /// 只有胶囊这一层液态玻璃，四周透明，卡片从它两侧和上下穿过去。
-    private var sourceSegmentHeader: some View {
-        FloatingSegmentHeader(selection: $sourceSegment,
-                             titles: ["开源源", "Telegram"],
-                             topPadding: 0)
-    }
-
     private var sourceListContent: some View {
+        // 与应用页统一：顶部栏 VStack 正常流承载（top 6 / bottom 2），
+        // 各源列表并排常驻、整体平移，保留滚动位置；
+        // 数据由 SourceStore 按源缓存，非当前源不重复请求。
         VStack(spacing: 0) {
-            sourceSegmentHeader
-                .padding(.top, 6)
-                .padding(.bottom, 2)
+            FloatingSegmentHeader(
+                selection: sourceSelection,
+                titles: store.sources.map(\.name),
+                topPadding: 6,
+                bottomPadding: 2
+            )
+
             GeometryReader { geo in
                 ZStack {
-                    sourceList(for: 0)
-                        .offset(x: CGFloat(0 - sourceSegment) * geo.size.width)
-                        .allowsHitTesting(sourceSegment == 0)
-                    sourceList(for: 1)
-                        .offset(x: CGFloat(1 - sourceSegment) * geo.size.width)
-                        .allowsHitTesting(sourceSegment == 1)
+                    ForEach(
+                        Array(store.sources.enumerated()),
+                        id: \.element.id
+                    ) { index, source in
+                        sourceList(for: source)
+                            .offset(
+                                x: CGFloat(index - store.selectedIndex)
+                                    * geo.size.width
+                            )
+                            .allowsHitTesting(index == store.selectedIndex)
+                    }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
                 .clipped()
-                .animation(.snappy(duration: 0.38), value: sourceSegment)
+                .animation(.snappy(duration: 0.38), value: store.selectedIndex)
             }
         }
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
+        .navigationLinkIndicatorVisibility(.hidden)
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
         .controlledTopSearch(text: $query, placeholder: "搜索 App", fieldWidth: 270)
-        .task { if store.apps.isEmpty { await store.load() } }
-        .overlay {
-            if store.loading && store.apps.isEmpty {
-                ProgressView("加载源…")
-            } else if let error = store.error, store.apps.isEmpty {
-                ContentUnavailableView("加载失败", systemImage: "wifi.slash",
-                                       description: Text(error))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showSourceManager = true
+                } label: {
+                    Image(systemName: "list.bullet.rectangle")
+                }
+                .accessibilityLabel("管理应用源")
             }
+        }
+        .sheet(isPresented: $showSourceManager) {
+            SourceManagerView(store: store)
+        }
+        .task { await store.loadSelected() }
+        .onChange(of: store.selectedSourceID) { _, _ in
+            Task { await store.loadSelected() }
         }
     }
 
-    private func sourceList(for segment: Int) -> some View {
+    private func sourceList(for source: AppSource) -> some View {
         List {
-                Section {
-                    if filtered(for: segment).isEmpty && !query.isEmpty {
-                        VStack(spacing: 10) {
-                            Text("没有匹配的 App")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            Button("清除搜索") { query = "" }
-                                .buttonStyle(.bordered)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 30)
-                        .padding(.horizontal, 16)
+            Section {
+                if store.isLoading(source), !store.hasLoaded(source) {
+                    HStack {
+                        Spacer()
+                        ProgressView("加载源…")
+                        Spacer()
                     }
-
-                    ForEach(filtered(for: segment)) { app in
-                        NavigationLink {
-                            if segment == 0 {
-                                AppDetailView(app: app, cert: cert)
-                            } else {
-                                TelegramAppDetailView(app: app)
-                            }
-                        } label: {
-                            HStack(spacing: 12) {
-                                AsyncImage(url: app.iconURL) { img in
-                                    img.resizable().scaledToFill()
-                                } placeholder: {
-                                    Color.gray.opacity(0.3)
-                                }
-                                .frame(width: 48, height: 48)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(app.name).textPrimary().lineLimit(1)
-                                    Text(app.subtitle).textSecondary()
-                                        .lineLimit(2)
-                                    Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+").textMeta()
-                                }
-                                Spacer(minLength: 0)
-                            }
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(.secondarySystemGroupedBackground),
-                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .strokeBorder(Color.primary.opacity(0.05), lineWidth: 1)
-                            }
-                            .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .transition(.asymmetric(
-                            insertion: .move(edge: sourceSegment == 1 ? .trailing : .leading),
-                            removal: .move(edge: sourceSegment == 1 ? .leading : .trailing)
-                        ))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                } else if let error = store.error(for: source),
+                          !store.hasLoaded(source) {
+                    ContentUnavailableView(
+                        "加载失败",
+                        systemImage: "wifi.slash",
+                        description: Text(error)
+                    )
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                } else if filtered(for: source).isEmpty, !query.isEmpty {
+                    VStack(spacing: 10) {
+                        Text("没有匹配的 App")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Button("清除搜索") { query = "" }
+                            .buttonStyle(.bordered)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 30)
+                    .padding(.horizontal, 16)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
+
+                ForEach(filtered(for: source)) { app in
+                    NavigationLink {
+                        // 按源类型区分业务：普通源可下载签名，
+                        // Telegram 源跳 Telegram 下载后分享导入。
+                        if source.kind == .telegram {
+                            TelegramAppDetailView(app: app)
+                        } else {
+                            AppDetailView(app: app, cert: cert)
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
+                            AsyncImage(url: app.iconURL) { img in
+                                img.resizable().scaledToFill()
+                            } placeholder: {
+                                Color.gray.opacity(0.3)
+                            }
+                            .frame(width: 48, height: 48)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(app.name).textPrimary().lineLimit(1)
+                                Text(app.subtitle).textSecondary()
+                                    .lineLimit(2)
+                                Text("v\(app.version) · \(app.size) · iOS \(app.min_os)+").textMeta()
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(.secondarySystemGroupedBackground),
+                                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.05), lineWidth: 1)
+                        }
+                        .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
-        .refreshable { await store.load() }
-        .navigationLinkIndicatorVisibility(.hidden)
+        .refreshable { await store.load(source, force: true) }
+        .background(Color(.systemGroupedBackground))
+    }
+}
+
+/// 应用源管理：添加（验证成功才保存）、删除自定义源。内置源不可删。
+struct SourceManagerView: View {
+    @ObservedObject var store: SourceStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var newName = ""
+    @State private var newURL = ""
+    @State private var adding = false
+    @State private var addError = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("应用源") {
+                    ForEach(store.sources) { source in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(source.name)
+                                Text(source.url)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            if source.isBuiltIn {
+                                Text("内置")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if source.id == store.selectedSourceID {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        .deleteDisabled(source.isBuiltIn)
+                        .onTapGesture { store.select(id: source.id) }
+                    }
+                    .onDelete { offsets in
+                        for offset in offsets {
+                            store.deleteSource(id: store.sources[offset].id)
+                        }
+                    }
+                }
+
+                Section("添加应用源") {
+                    TextField("名称", text: $newName)
+                    TextField("JSON 地址（https://…）", text: $newURL)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Button {
+                        addSource()
+                    } label: {
+                        if adding {
+                            HStack {
+                                ProgressView()
+                                Text("验证中…")
+                            }
+                        } else {
+                            Text("验证并添加")
+                        }
+                    }
+                    .disabled(adding)
+                    if !addError.isEmpty {
+                        Text(addError)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
+            .navigationTitle("管理应用源")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func addSource() {
+        adding = true
+        addError = ""
+        Task {
+            do {
+                try await store.addSource(name: newName, urlString: newURL)
+                newName = ""
+                newURL = ""
+            } catch {
+                addError = error.localizedDescription
+            }
+            adding = false
+        }
     }
 }
 
