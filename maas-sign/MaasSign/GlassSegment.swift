@@ -77,16 +77,19 @@ struct GlassSegmentPicker: View {
                     }
                     .frame(
                         width: metrics.contentWidth,
-                        height: containerHeight,
+                        height: containerHeight + 12,
                         alignment: .leading
                     )
                     .coordinateSpace(name: "segmentContent")
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .scrollClipDisabled()
+                .frame(height: containerHeight + 12)
+                .offset(y: -6)
                 .background {
                     track
+                        .frame(height: containerHeight)
                 }
-                .clipShape(Capsule(style: .continuous))
                 .onPreferenceChange(TabFrameKey.self) { newFrames in
                     frames = newFrames
                     initializePillIfNeeded()
@@ -258,7 +261,7 @@ struct GlassSegmentPicker: View {
     ) -> some View {
         if #available(iOS 26.0, *) {
             Color.clear
-                .frame(width: contentWidth, height: containerHeight)
+                .frame(width: contentWidth, height: containerHeight + 12)
                 .glassEffect(
                     .regular.interactive()
                         .tint(
@@ -283,7 +286,7 @@ struct GlassSegmentPicker: View {
                 )
                 .frame(
                     width: contentWidth,
-                    height: containerHeight
+                    height: containerHeight + 12
                 )
         }
     }
@@ -338,14 +341,14 @@ struct GlassSegmentPicker: View {
         // 向左：左端牵引更明显，右端形成拖尾。
         let stretched = PillGeometry(
             centerX: frame.midX,
-            width: frame.width,
-            height: segmentHeight - 2,
+            width: frame.width + 8,
+            height: segmentHeight + 8,
             leftExtension: movingRight ? travel * 0.35 : travel,
             rightExtension: movingRight ? travel : travel * 0.35,
             leftBulge: movingRight ? bulge * 0.35 : bulge,
             rightBulge: movingRight ? bulge : bulge * 0.35,
-            topCurve: 1.2,
-            bottomCurve: 1.2
+            topCurve: 2,
+            bottomCurve: 2
         )
 
         // 第一阶段：移动并拉伸。
@@ -556,11 +559,14 @@ private struct LiquidPill: Shape, Animatable {
             halfHeight * 0.75
         )
 
-        let topLeft = CGPoint(x: left + radius, y: top)
-        let topRight = CGPoint(x: right - radius, y: top)
+        let topEdgeY = top + topCurve * 0.35
+        let bottomEdgeY = bottom - bottomCurve * 0.35
 
-        let bottomRight = CGPoint(x: right - radius, y: bottom)
-        let bottomLeft = CGPoint(x: left + radius, y: bottom)
+        let topLeft = CGPoint(x: left + radius, y: topEdgeY)
+        let topRight = CGPoint(x: right - radius, y: topEdgeY)
+
+        let bottomRight = CGPoint(x: right - radius, y: bottomEdgeY)
+        let bottomLeft = CGPoint(x: left + radius, y: bottomEdgeY)
 
         var path = Path()
 
@@ -584,7 +590,7 @@ private struct LiquidPill: Shape, Animatable {
             to: CGPoint(x: right, y: centerY),
             control1: CGPoint(
                 x: right - radius * 0.15 + rightBulge * 0.25,
-                y: top
+                y: topEdgeY
             ),
             control2: CGPoint(
                 x: right + rightBulge,
@@ -601,7 +607,7 @@ private struct LiquidPill: Shape, Animatable {
             ),
             control2: CGPoint(
                 x: right - radius * 0.15 + rightBulge * 0.25,
-                y: bottom
+                y: bottomEdgeY
             )
         )
 
@@ -623,7 +629,7 @@ private struct LiquidPill: Shape, Animatable {
             to: CGPoint(x: left, y: centerY),
             control1: CGPoint(
                 x: left + radius * 0.15 - leftBulge * 0.25,
-                y: bottom
+                y: bottomEdgeY
             ),
             control2: CGPoint(
                 x: left - leftBulge,
@@ -640,7 +646,7 @@ private struct LiquidPill: Shape, Animatable {
             ),
             control2: CGPoint(
                 x: left + radius * 0.15 - leftBulge * 0.25,
-                y: top
+                y: topEdgeY
             )
         )
 
