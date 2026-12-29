@@ -42,135 +42,50 @@ struct GlassSegmentPicker: View {
     }
 }
 
-/// 按 Telegram 的做法重做：玻璃容器 + 独立的选中玻璃气泡。
-/// Telegram 的 GlassBackgroundView 在 iOS 26 上把多个玻璃元素放进
-/// UIGlassContainerEffect，靠近时像水滴一样融合形变；按压有 TouchEffect
-/// （弹簧放大、沿拖动方向拉伸、手指处径向高光）。SwiftUI 对应
-/// GlassEffectContainer，这里照这个结构做：整条轨道一块玻璃，选中气泡是
-/// 另一块带白色调的交互玻璃，拖动时连续跟手而不是一格一格跳。
-/// 整个类型只存在于 iOS 26，低版本由调用方退回系统分段控件。
 @available(iOS 26.0, *)
 private struct GlassCapsuleSegments: View {
     @Binding var selection: Int
     let titles: [String]
-    @AppStorage("accent") private var accent = "red"
-    /// 整条实测宽度，拖动时用它换算每段宽度。
-    @State private var trackWidth: CGFloat = 0
-    @State private var dragging = false
-    /// 拖动中气泡中心相对选中段中心的偏移，松手弹簧归零。
-    @State private var dragOffset: CGFloat = 0
-    /// 手指当前位置，给径向高光定位。
-    @State private var touchX: CGFloat = 0
-    /// 拖动速度换算的拉伸量，停手自动回落。
-    @State private var stretch: CGFloat = 0
-    @State private var lastDragX: CGFloat?
-    @State private var lastDragTime: Date?
-
-    private var segmentWidth: CGFloat {
-        trackWidth > 0 && !titles.isEmpty ? trackWidth / CGFloat(titles.count) : 0
-    }
-
-    /// 气泡当前压住的段：拖动中按气泡位置算，静止时就是选中段。
-    private var highlightedIndex: Int {
-        guard segmentWidth > 0 else { return selection }
-        let center = segmentWidth * (CGFloat(selection) + 0.5) + dragOffset
-        return min(max(Int(center / segmentWidth), 0), titles.count - 1)
-    }
+    @GestureState private var dragX: CGFloat?
 
     var body: some View {
         GeometryReader { geo in
-            let width = geo.size.width
-            let segW = titles.isEmpty ? width : width / CGFloat(titles.count)
-            ZStack {
-                // 轨道：一块雾面玻璃，和底栏同档。
-                Capsule(style: .continuous)
-                    .fill(.clear)
-                    .glassEffect(.regular.interactive(), in: Capsule())
-                // 选中气泡：淡白半透明填充 + 亮边，不用玻璃容器。
-                // 容器融合在 SwiftUI 里会把文字折射出重影、气泡发白，
-                // 真机三轮都没压住；填充气泡 + 跟手拖动 + 拉伸 + 高光
-                // 是能稳定做到的最接近底栏的形态。
-                Capsule(style: .continuous)
-                    .fill(Color.white.opacity(0.55))
-                    .overlay {
-                        Capsule(style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.85), lineWidth: 1)
-                    }
-                    .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
-                    .frame(width: max(segW - 4, 0), height: 40)
-                    .scaleEffect(x: (dragging ? 1.03 : 1.0) + stretch,
-                                 y: dragging ? 1.08 : 1.0)
-                    .offset(x: -width / 2 + segW * (CGFloat(selection) + 0.5) + dragOffset)
+            let count = max(titles.count, 1)
+            let segW = geo.size.width / CGFloat(count)
+            let rest = segW * (CGFloat(selection) + 0.5)
+            let center = min(max(dragX ?? rest, segW / 2), geo.size.width - segW / 2)
+            let current = min(max(Int(center / segW), 0), count - 1)
+
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.primary.opacity(0.08))
+                    .frame(width: max(segW - 6, 0), height: 38)
+                    .offset(x: center - segW / 2 + 3)
+
                 HStack(spacing: 0) {
                     ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                         Text(title)
-                            .font(.subheadline.weight(highlightedIndex == index ? .semibold : .regular))
-                            .foregroundStyle(highlightedIndex == index
-                                             ? AccentColor.color(accent)
-                                             : Color.primary)
+                            .font(.subheadline.weight(current == index ? .semibold : .medium))
+                            .foregroundStyle(Color.primary)
                             .lineLimit(1)
-                            .frame(width: segW)
-                            .scaleEffect(dragging && highlightedIndex == index ? 1.1 : 1.0)
+                            .frame(width: segW, height: 44)
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction { selection = index }
                     }
-                }
-                .allowsHitTesting(false)
-                if dragging {
-                    RadialGradient(colors: [.white.opacity(0.25), .clear],
-                                   center: .center,
-                                   startRadius: 0, endRadius: 60)
-                        .frame(width: 120, height: 72)
-                        .offset(x: touchX - width / 2)
-                        .allowsHitTesting(false)
                 }
             }
             .contentShape(Capsule())
-            .onAppear { trackWidth = width }
-            .onChange(of: width) { _, newWidth in trackWidth = newWidth }
+            .glassEffect(.regular, in: Capsule())
+            .animation(.snappy, value: center)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .updating($dragX) { value, state, _ in state = value.location.x }
+                    .onEnded { value in
+                        selection = min(max(Int(value.location.x / segW), 0), count - 1)
+                    }
+            )
         }
         .frame(height: 44)
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    guard segmentWidth > 0 else { return }
-                    if !dragging {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                            dragging = true
-                        }
-                        lastDragX = value.location.x
-                        lastDragTime = value.time
-                    }
-                    touchX = value.location.x
-                    // 气泡连续跟手，夹在第一段和最后一段中心之间。
-                    let center = segmentWidth * (CGFloat(selection) + 0.5)
-                    let minOffset = segmentWidth * 0.5 - center
-                    let maxOffset = trackWidth - segmentWidth * 0.5 - center
-                    dragOffset = min(max(value.location.x - center, minOffset), maxOffset)
-                    // 速度越快拉伸越多，模拟水滴被拖长的形变。
-                    if let lastX = lastDragX, let lastTime = lastDragTime {
-                        let dt = max(value.time.timeIntervalSince(lastTime), 0.001)
-                        let velocity = abs(value.location.x - lastX) / CGFloat(dt)
-                        stretch = min(velocity / 9000, 0.07)
-                    }
-                    lastDragX = value.location.x
-                    lastDragTime = value.time
-                }
-                .onEnded { value in
-                    guard segmentWidth > 0 else {
-                        dragging = false
-                        return
-                    }
-                    let target = min(max(Int(value.location.x / segmentWidth), 0),
-                                     titles.count - 1)
-                    lastDragX = nil
-                    lastDragTime = nil
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
-                        selection = target
-                        dragOffset = 0
-                        stretch = 0
-                        dragging = false
-                    }
-                }
-        )
     }
 }
 
