@@ -1,9 +1,28 @@
 [
   {
+    "name": "最新IPCCWatch",
+    "subtitle": "最新IPCCWatch-5.4.4.ipa",
+    "icon": "",
+    "version": "5.4.4",
+    "date": "2026-12-29T13:46:40+00:00",
+    "size": "5.8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6961",
+        ""
+      ]
+    ],
+    "search": "最新ipccwatch-5.4.4.ipa"
+  },
+  {
     "name": "Facet",
-    "subtitle": "Facet_0.4.3.ipa",
+    "subtitle": "Facet_0.4.4.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
-    "version": "0.4.3",
+    "version": "0.4.4",
     "date": "2026-12-29T13:36:13+00:00",
     "size": "3.9 MB",
     "min_os": "",
@@ -21,7 +40,7 @@
         ""
       ]
     ],
-    "search": "facet_0.4.3.ipa"
+    "search": "facet_0.4.4.ipa"
   },
   {
     "name": "MitmCat sideload",

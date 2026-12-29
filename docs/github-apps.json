@@ -29,6 +29,35 @@
     "search": "facet"
   },
   {
+    "name": "Animeko",
+    "subtitle": "一站式弹幕追番平台",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Animeko/icon.webp",
+    "version": "6.5.0",
+    "date": "2026-12-29T13:30:57Z",
+    "size": "47.6 MB",
+    "min_os": "14.0",
+    "source": "alt",
+    "website": "https://www.myani.org/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/open-ani/animeko/releases/download/v6.5.0/ani-6.5.0.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://www.myani.org/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/open-ani/animeko",
+        ""
+      ]
+    ],
+    "search": "animeko"
+  },
+  {
     "name": "TwinDesk",
     "subtitle": "Use your iPhone and your computers as one desk",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
@@ -2857,35 +2886,6 @@
       ]
     ],
     "search": "globalrefresh"
-  },
-  {
-    "name": "Animeko",
-    "subtitle": "一站式弹幕追番平台",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Animeko/icon.webp",
-    "version": "6.4.1",
-    "date": "2026-11-18T14:44:06Z",
-    "size": "46.4 MB",
-    "min_os": "14.0",
-    "source": "alt",
-    "website": "https://www.myani.org/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/open-ani/animeko/releases/download/v6.4.1/ani-6.4.1.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://www.myani.org/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/open-ani/animeko",
-        ""
-      ]
-    ],
-    "search": "animeko"
   },
   {
     "name": "UTM",
