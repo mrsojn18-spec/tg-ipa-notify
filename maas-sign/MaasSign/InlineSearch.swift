@@ -174,8 +174,13 @@ private struct NativeSearchInstaller: UIViewControllerRepresentable {
             guard let item = target?.navigationItem else { return }
             coordinator.searchController.searchBar.placeholder = placeholder
             item.searchController = coordinator.searchController
-            // inline = 放进工具栏，iOS 26/27 收起时是放大镜玻璃钮。
-            item.preferredSearchBarPlacement = .inline
+            // integratedButton = 工具栏里永远先是放大镜钮，点开才展开搜索框。
+            // 旧的 inline 在有空间时会直接展开成长条，把标题挤到左边。
+            if #available(iOS 26.0, *) {
+                item.preferredSearchBarPlacement = .integratedButton
+            } else {
+                item.preferredSearchBarPlacement = .inline
+            }
             item.hidesSearchBarWhenScrolling = true
             installedItem = item
         }
