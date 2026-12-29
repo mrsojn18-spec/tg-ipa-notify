@@ -26,12 +26,18 @@ struct GlassSegmentPicker: View {
     @Binding var selection: Int
     let titles: [String]
     @AppStorage("accent") private var accent = "red"
-    @Namespace private var pillNamespace
+    @State private var morphFrom = 0
+    @State private var morphProgress: CGFloat = 1
 
     var body: some View {
         GeometryReader { geo in
           ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
+              ZStack {
+                MorphingPill(from: morphFrom, to: selection,
+                             progress: morphProgress,
+                             count: max(titles.count, 1),
+                             totalWidth: geo.size.width)
                 HStack(spacing: 2) {
                     ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                         tab(title: title, index: index,
@@ -40,6 +46,7 @@ struct GlassSegmentPicker: View {
                     }
                 }
                 .padding(3)
+              }
             }
             .scrollBounceBehavior(.basedOnSize)
             .background { track }
@@ -71,8 +78,11 @@ struct GlassSegmentPicker: View {
         return Button {
             guard selection != index else { return }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
-                selection = index
+            morphFrom = selection
+            morphProgress = 0
+            selection = index
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
+                morphProgress = 1
             }
         } label: {
             Text(title)
@@ -84,18 +94,53 @@ struct GlassSegmentPicker: View {
                 .fixedSize(horizontal: true, vertical: false)
                 .frame(width: width)
                 .frame(height: 34)
-                .background {
-                    if selected {
-                        Capsule(style: .continuous)
-                            .fill(Color.primary.opacity(0.08))
-                            .matchedGeometryEffect(id: "selectedPill",
-                                                   in: pillNamespace)
-                    }
-                }
                 .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+
+/// 选中胶囊的液体形变：按压收缩 → 移动中沿方向拉伸、高度压扁、
+/// 前端领先后端拖尾的非对称形变 → 接近目标恢复 → 弹簧回弹稳定。
+/// progress 由弹簧驱动，形变量取 sin(pi*progress)：起止为零、
+/// 中途最大，所以压缩/拉伸/恢复连续，不闪烁不跳位；连续点击时
+/// 从当前选中段重新起算，动画自然衔接。
+private struct MorphingPill: View, Animatable {
+    let from: Int
+    let to: Int
+    var progress: CGFloat
+    let count: Int
+    let totalWidth: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        let segW = (totalWidth - 6) / CGFloat(count)
+        let fromCenter = 3 + segW * (CGFloat(from) + 0.5)
+        let toCenter = 3 + segW * (CGFloat(to) + 0.5)
+        let direction: CGFloat = toCenter >= fromCenter ? 1 : -1
+        let distance = abs(toCenter - fromCenter)
+        let p = min(max(progress, 0), 1)
+        // 缓动后的中心位置
+        let center = fromCenter + (toCenter - fromCenter) * p
+        // 形变包络：中途最大
+        let envelope = sin(p * .pi)
+        // 拉伸量随距离增长但封顶；按压瞬间先收缩
+        let stretch = min(distance * 0.35, 46) * envelope
+        let press = p < 0.12 ? (0.12 - p) / 0.12 * 6 : 0
+        let width = segW - 4 + stretch - press
+        let height = 34 - envelope * 5 + press * 0.4
+        // 非对称：前端领先、后端拖尾，中心向移动方向偏移
+        let skew = direction * envelope * min(distance * 0.06, 8)
+        Capsule(style: .continuous)
+            .fill(Color.primary.opacity(0.08))
+            .frame(width: max(width, 10), height: max(height, 10))
+            .offset(x: center - totalWidth / 2 + skew)
     }
 }
 
