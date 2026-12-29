@@ -85,11 +85,11 @@ struct GlassSegmentPicker: View {
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollClipDisabled()
                 .frame(height: containerHeight + 12)
-                .offset(y: -6)
                 .background {
                     track
                         .frame(height: containerHeight)
                 }
+                .frame(height: containerHeight)
                 .onPreferenceChange(TabFrameKey.self) { newFrames in
                     frames = newFrames
                     initializePillIfNeeded()
@@ -340,8 +340,8 @@ struct GlassSegmentPicker: View {
         // 向右：右端牵引更明显，左端形成拖尾。
         // 向左：左端牵引更明显，右端形成拖尾。
         let stretched = PillGeometry(
-            centerX: frame.midX,
-            width: frame.width + 8,
+            centerX: currentPill.centerX + delta / 2,
+            width: (currentPill.width + frame.width) / 2 + 8,
             height: segmentHeight + 8,
             leftExtension: movingRight ? travel * 0.35 : travel,
             rightExtension: movingRight ? travel : travel * 0.35,
@@ -353,7 +353,7 @@ struct GlassSegmentPicker: View {
 
         // 第一阶段：移动并拉伸。
         withAnimation(
-            .spring(response: 0.34, dampingFraction: 0.72),
+            .spring(response: 0.26, dampingFraction: 0.78),
             completionCriteria: .logicallyComplete
         ) {
             pill = stretched
@@ -363,7 +363,7 @@ struct GlassSegmentPicker: View {
 
             // 第二阶段：回到标准胶囊形状。
             withAnimation(
-                .spring(response: 0.40, dampingFraction: 0.82)
+                .spring(response: 0.34, dampingFraction: 0.80)
             ) {
                 pill = normal
             }
