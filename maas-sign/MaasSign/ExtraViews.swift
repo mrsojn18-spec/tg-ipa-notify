@@ -1633,33 +1633,28 @@ struct StorageView: View {
 struct AppsTabView: View {
     @ObservedObject var cert: CertStore
     @State private var segment = 0
-    @State private var segmentForward = true
 
     var body: some View {
         NavigationStack {
-            Group {
-                switch segment {
-                case 1:
-                    SignedAppsView(segment: $segment)
-                case 2:
-                    BatchView(segment: $segment)
-                default:
+            GeometryReader { geo in
+                ZStack {
                     UnsignedAppsView(cert: cert, segment: $segment)
+                        .offset(x: CGFloat(0 - segment) * geo.size.width)
+                        .allowsHitTesting(segment == 0)
+                    SignedAppsView(segment: $segment)
+                        .offset(x: CGFloat(1 - segment) * geo.size.width)
+                        .allowsHitTesting(segment == 1)
+                    BatchView(segment: $segment)
+                        .offset(x: CGFloat(2 - segment) * geo.size.width)
+                        .allowsHitTesting(segment == 2)
                 }
-            }
-            .id(segment)
-            .transition(.asymmetric(
-                insertion: .move(edge: segmentForward ? .trailing : .leading),
-                removal: .move(edge: segmentForward ? .leading : .trailing)
-            ))
-            .animation(.snappy(duration: 0.38), value: segment)
-            .onChange(of: segment) { old, new in
-                segmentForward = new > old
+                .frame(width: geo.size.width, height: geo.size.height)
+                .clipped()
+                .animation(.snappy(duration: 0.38), value: segment)
             }
             .safeAreaInset(edge: .top) {
                 FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
                     .padding(.vertical, 6)
-                    .background(Color(.systemGroupedBackground).opacity(0.001))
             }
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
