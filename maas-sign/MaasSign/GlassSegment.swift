@@ -89,13 +89,21 @@ private struct GlassCapsuleSegments: View {
                         // 轨道：一块连续玻璃。
                         Capsule(style: .continuous)
                             .fill(.clear)
-                            .glassEffect(.clear, in: Capsule())
+                            .glassEffect(.regular, in: Capsule())
                         // 选中气泡：独立的交互玻璃，带一点白色调和轨道区分。
                         Capsule(style: .continuous)
                             .fill(.clear)
                             .frame(width: max(segW - 4, 0), height: 44)
                             .glassEffect(.clear.interactive(),
                                          in: Capsule())
+                            .overlay {
+                                Text(titles.indices.contains(highlightedIndex)
+                                     ? titles[highlightedIndex] : "")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(AccentColor.color(accent))
+                                    .lineLimit(1)
+                                    .scaleEffect(dragging ? 1.1 : 1.0)
+                            }
                             .scaleEffect(x: (dragging ? 1.03 : 1.0) + stretch,
                                          y: dragging ? 1.08 : 1.0)
                             .offset(x: -width / 2 + segW * (CGFloat(selection) + 0.5) + dragOffset)
@@ -108,7 +116,7 @@ private struct GlassCapsuleSegments: View {
                             .foregroundStyle(highlightedIndex == index
                                              ? AccentColor.color(accent)
                                              : Color.primary)
-                            .scaleEffect(dragging && highlightedIndex == index ? 1.1 : 1.0)
+                            .opacity(highlightedIndex == index ? 0 : 1)
                             .lineLimit(1)
                             .frame(width: segW)
                     }
