@@ -140,21 +140,18 @@ struct GlassSegmentPicker: View {
                 }
                 .onChange(of: selection) { _, newValue in
                     animatePill(to: newValue)
-
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.84)) {
-                        proxy.scrollTo(newValue, anchor: .center)
-                    }
                 }
                 .onChange(of: titles) { _, _ in
                     resetLayout()
                 }
-                .onChange(of: geo.size.width) { _, _ in
-                    resetLayout()
+                .onChange(of: geo.size.width) { oldWidth, newWidth in
+                    if abs(newWidth - oldWidth) > 1 {
+                        resetLayout()
+                    }
                 }
                 .onAppear {
                     DispatchQueue.main.async {
                         initializePillIfNeeded()
-                        proxy.scrollTo(selection, anchor: .center)
                     }
                 }
             }
