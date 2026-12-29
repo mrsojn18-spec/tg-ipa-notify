@@ -30,7 +30,9 @@ struct GlassSegmentPicker: View {
 
     @State private var frames: [Int: CGRect] = [:]
     @State private var pill: PillGeometry?
-    @State private var animationID = 0
+    @State private var animFrom: PillGeometry?
+    @State private var animPeak: PillGeometry?
+    @State private var animTrigger = false
 
     private let segmentHeight: CGFloat = 34
     private let containerHeight: CGFloat = 40
@@ -45,10 +47,52 @@ struct GlassSegmentPicker: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     ZStack(alignment: .leading) {
                         if let pill {
-                            pillView(
-                                geometry: pill,
-                                contentWidth: metrics.contentWidth
-                            )
+                            KeyframeAnimator(
+                                initialValue: animFrom ?? pill,
+                                trigger: animTrigger
+                            ) { geometry in
+                                pillView(
+                                    geometry: geometry,
+                                    contentWidth: metrics.contentWidth
+                                )
+                            } keyframes: { _ in
+                                let peak = animPeak ?? pill
+                                KeyframeTrack(\.centerX) {
+                                    SpringKeyframe(pill.centerX, duration: 0.46, spring: .snappy)
+                                }
+                                KeyframeTrack(\.width) {
+                                    CubicKeyframe(peak.width, duration: 0.18)
+                                    CubicKeyframe(pill.width, duration: 0.28)
+                                }
+                                KeyframeTrack(\.height) {
+                                    CubicKeyframe(peak.height, duration: 0.18)
+                                    CubicKeyframe(pill.height, duration: 0.28)
+                                }
+                                KeyframeTrack(\.leftExtension) {
+                                    CubicKeyframe(peak.leftExtension, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.rightExtension) {
+                                    CubicKeyframe(peak.rightExtension, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.leftBulge) {
+                                    CubicKeyframe(peak.leftBulge, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.rightBulge) {
+                                    CubicKeyframe(peak.rightBulge, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.topCurve) {
+                                    CubicKeyframe(peak.topCurve, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.bottomCurve) {
+                                    CubicKeyframe(peak.bottomCurve, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                            }
                         }
 
                         HStack(spacing: horizontalSpacing) {
@@ -116,6 +160,7 @@ struct GlassSegmentPicker: View {
             }
         }
         .frame(height: containerHeight)
+        .sensoryFeedback(.selection, trigger: selection)
     }
 
     // MARK: Layout
@@ -173,9 +218,10 @@ struct GlassSegmentPicker: View {
     }
 
     private func resetLayout() {
-        animationID += 1
         frames = [:]
         pill = nil
+        animFrom = nil
+        animPeak = nil
     }
 
     private func initializePillIfNeeded() {
@@ -210,8 +256,6 @@ struct GlassSegmentPicker: View {
         return Button {
             guard selection != index else { return }
 
-            UIImpactFeedbackGenerator(style: .light)
-                .impactOccurred()
 
             selection = index
         } label: {
@@ -315,14 +359,13 @@ struct GlassSegmentPicker: View {
                 height: segmentHeight
             )
 
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
-                pill = normal
-            }
+            animFrom = currentPill
+            animPeak = normal
+            pill = normal
+            animTrigger.toggle()
             return
         }
 
-        animationID += 1
-        let currentID = animationID
 
         let movingRight = delta > 0
         let distance = abs(delta)
@@ -351,23 +394,12 @@ struct GlassSegmentPicker: View {
             bottomCurve: 2
         )
 
-        // 第一阶段：移动并拉伸。
-        withAnimation(
-            .spring(response: 0.26, dampingFraction: 0.78),
-            completionCriteria: .logicallyComplete
-        ) {
-            pill = stretched
-        } completion: {
-            // 旧动画完成回调不能覆盖新一次点击的动画。
-            guard animationID == currentID else { return }
-
-            // 第二阶段：回到标准胶囊形状。
-            withAnimation(
-                .spring(response: 0.34, dampingFraction: 0.80)
-            ) {
-                pill = normal
-            }
-        }
+        // 系统 KeyframeAnimator 一条时间轴驱动：中心弹簧移动，
+        // 宽高/形变在路程中段到峰值再收回，无分段停顿。
+        animFrom = currentPill
+        animPeak = stretched
+        pill = normal
+        animTrigger.toggle()
     }
 }
 
