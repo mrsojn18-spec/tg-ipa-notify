@@ -1,5 +1,29 @@
 [
   {
+    "name": "ifont",
+    "subtitle": "ifont-1.0.0.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/18/1c/94/181c944f-7afe-c06a-53ea-1baaefc3b089/AppIcon-1-0-0-1x_U007emarketing-0-9-0-sRGB-85-220.png/100x100bb.jpg",
+    "version": "1.0.0",
+    "date": "2026-12-29T17:44:41+00:00",
+    "size": "385.2 KB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/ifont-find-install-any-font/id1173222289?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6973",
+        ""
+      ]
+    ],
+    "search": "ifont-1.0.0.ipa"
+  },
+  {
     "name": "全局字体",
     "subtitle": "全局字体-2.0.1-秋名山.ipa",
     "icon": "",
