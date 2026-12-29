@@ -18,21 +18,84 @@ extension View {
 /// 应用页三段标题。
 let appSegmentTitles = ["未签名", "已签名", "批量"]
 
-/// 顶部分段条：与底栏同源的系统控件。
-/// 底栏是系统 TabView 的 Liquid Glass，玻璃底、选中块、切换动效都由 UIKit 绘制；
-/// 这里直接搭载系统 UISegmentedControl，把选中项文字染成主题色，观感与底栏一致。
+/// 顶部分类栏：Telegram 文件夹栏风格。
+/// 一条玻璃胶囊轨道，选中项是一块独立胶囊背景，切换时用
+/// matchedGeometryEffect 连续滑动；文字颜色/字重随选中状态过渡。
+/// 分类多时横向滚动，选中项自动滚入可视区，文字不挤压不重叠。
 struct GlassSegmentPicker: View {
     @Binding var selection: Int
     let titles: [String]
     @AppStorage("accent") private var accent = "red"
+    @Namespace private var pillNamespace
 
     var body: some View {
-        NativeSegmented(selection: $selection,
-                        titles: titles,
-                        accent: UIColor(AccentColor.color(accent)))
-            .frame(maxWidth: .infinity)
-        // 极轻的一层投影：让它像浮在卡片之上，而不是贴上去。
-        .shadow(color: .black.opacity(0.08), radius: 10, y: 3)
+        GeometryReader { geo in
+          ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 2) {
+                    ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
+                        tab(title: title, index: index,
+                            width: max((geo.size.width - 6) / CGFloat(max(titles.count, 1)) - 2, 72))
+                            .id(index)
+                    }
+                }
+                .padding(3)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .background { track }
+            .clipShape(Capsule(style: .continuous))
+            .onChange(of: selection) { _, newValue in
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+                    proxy.scrollTo(newValue, anchor: .center)
+                }
+            }
+          }
+        }
+        .frame(height: 40)
+    }
+
+    @ViewBuilder
+    private var track: some View {
+        if #available(iOS 26.0, *) {
+            Capsule(style: .continuous)
+                .fill(.clear)
+                .glassEffect(.regular, in: Capsule())
+        } else {
+            Capsule(style: .continuous)
+                .fill(.ultraThinMaterial)
+        }
+    }
+
+    private func tab(title: String, index: Int, width: CGFloat) -> some View {
+        let selected = selection == index
+        return Button {
+            guard selection != index else { return }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+                selection = index
+            }
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(selected ? .semibold : .medium))
+                .foregroundStyle(selected
+                                 ? AccentColor.color(accent)
+                                 : Color.secondary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(width: width)
+                .frame(height: 34)
+                .background {
+                    if selected {
+                        Capsule(style: .continuous)
+                            .fill(Color.primary.opacity(0.08))
+                            .matchedGeometryEffect(id: "selectedPill",
+                                                   in: pillNamespace)
+                    }
+                }
+                .contentShape(Capsule(style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
