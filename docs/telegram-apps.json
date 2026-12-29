@@ -1,5 +1,29 @@
 [
   {
+    "name": "Facet",
+    "subtitle": "Facet_0.4.0.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
+    "version": "0.4.0",
+    "date": "2026-12-29T07:35:27+00:00",
+    "size": "3.8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/facet-search/id6834667653?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6953",
+        ""
+      ]
+    ],
+    "search": "facet_0.4.0.ipa"
+  },
+  {
     "name": "全局字体",
     "subtitle": "全局字体-1.1.0.ipa",
     "icon": "",
