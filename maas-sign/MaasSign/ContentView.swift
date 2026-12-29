@@ -192,12 +192,17 @@ struct ContentView: View {
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
+                        .transition(.asymmetric(
+                            insertion: .move(edge: sourceSegment == 1 ? .trailing : .leading),
+                            removal: .move(edge: sourceSegment == 1 ? .leading : .trailing)
+                        ))
                     }
                 } header: {
                     sourceSegmentHeader
                 }
         }
         .listStyle(.plain)
+        .animation(.snappy(duration: 0.38), value: sourceSegment)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load() }
