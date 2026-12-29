@@ -30,6 +30,11 @@
     "website": "",
     "buttons": [
       [
+        "作者仓库",
+        "https://github.com/missuo/MitmCat",
+        ""
+      ],
+      [
         "Telegram",
         "https://t.me/ae86_ok/6956",
         ""
@@ -139,6 +144,11 @@
     "source": "tg",
     "website": "",
     "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/bggRGjQaUbCoE/PiliPlus",
+        ""
+      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6945",
