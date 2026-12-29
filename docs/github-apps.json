@@ -1,5 +1,63 @@
 [
   {
+    "name": "TwinDesk",
+    "subtitle": "Use your iPhone and your computers as one desk",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
+    "version": "3.6.4",
+    "date": "2026-12-29T11:33:28Z",
+    "size": "6.9 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "https://twindesk.org",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.4/TwinDesk.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://twindesk.org",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/InukaAsith/TwinDesk",
+        ""
+      ]
+    ],
+    "search": "twindesk"
+  },
+  {
+    "name": "Tsumiru",
+    "subtitle": "Native manga & manhwa reader for Suwayomi-Server",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Suwayomi-Tsumiru/icon.webp",
+    "version": "1.8.1",
+    "date": "2026-12-29T10:57:11Z",
+    "size": "16.8 MB",
+    "min_os": "14.0",
+    "source": "alt",
+    "website": "https://tsumiru.app/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Suwayomi/Suwayomi-Tsumiru/releases/download/v1.8.1/tsumiru-v1.8.1-ios.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://tsumiru.app/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Suwayomi/Suwayomi-Tsumiru",
+        ""
+      ]
+    ],
+    "search": "tsumiru"
+  },
+  {
     "name": "Facet",
     "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
@@ -446,35 +504,6 @@
       ]
     ],
     "search": "hackers"
-  },
-  {
-    "name": "TwinDesk",
-    "subtitle": "Use your iPhone and your computers as one desk",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
-    "version": "3.6.3",
-    "date": "2026-12-28T08:34:19Z",
-    "size": "6.9 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "https://twindesk.org",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.3/TwinDesk.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://twindesk.org",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/InukaAsith/TwinDesk",
-        ""
-      ]
-    ],
-    "search": "twindesk"
   },
   {
     "name": "WrapPin",
@@ -1193,35 +1222,6 @@
       ]
     ],
     "search": "erosion-cn"
-  },
-  {
-    "name": "Tsumiru",
-    "subtitle": "Native manga & manhwa reader for Suwayomi-Server",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Suwayomi-Tsumiru/icon.webp",
-    "version": "1.8.0",
-    "date": "2026-12-24T05:16:28Z",
-    "size": "16.8 MB",
-    "min_os": "14.0",
-    "source": "alt",
-    "website": "https://tsumiru.app/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Suwayomi/Suwayomi-Tsumiru/releases/download/v1.8.0/tsumiru-v1.8.0-ios.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://tsumiru.app/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Suwayomi/Suwayomi-Tsumiru",
-        ""
-      ]
-    ],
-    "search": "tsumiru"
   },
   {
     "name": "PiliNara",

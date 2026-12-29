@@ -1,5 +1,29 @@
 [
   {
+    "name": "哔哩哔哩",
+    "subtitle": "哔哩哔哩_9.25.1_纯净下载_秋名山.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3c/8f/8b/3c8f8b3c-0491-0c9d-33a4-fb476f08668b/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg",
+    "version": "9.25.1",
+    "date": "2026-12-29T11:33:01+00:00",
+    "size": "389.6 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9-%E5%BC%B9%E5%B9%95%E7%95%AA%E5%89%A7%E7%9B%B4%E6%92%AD%E9%AB%98%E6%B8%85%E8%A7%86%E9%A2%91/id736536022?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6955",
+        ""
+      ]
+    ],
+    "search": "哔哩哔哩_9.25.1_纯净下载_秋名山.ipa"
+  },
+  {
     "name": "Facet",
     "subtitle": "Facet_0.4.0.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
@@ -706,30 +730,6 @@
       ]
     ],
     "search": "ipcc守卫-5.1.2-发烫修复版.ipa"
-  },
-  {
-    "name": "哔哩哔哩",
-    "subtitle": "哔哩哔哩_9.25_纯净下载_秋名山.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/30/58/c2/3058c2ea-4962-90f6-fa61-c78e2f68d61b/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg",
-    "version": "9.25",
-    "date": "2026-12-24T01:54:58+00:00",
-    "size": "389.6 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "App Store",
-        "https://apps.apple.com/cn/app/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9-%E5%BC%B9%E5%B9%95%E7%95%AA%E5%89%A7%E7%9B%B4%E6%92%AD%E9%AB%98%E6%B8%85%E8%A7%86%E9%A2%91/id736536022?uo=4",
-        "official"
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6853",
-        ""
-      ]
-    ],
-    "search": "哔哩哔哩_9.25_纯净下载_秋名山.ipa"
   },
   {
     "name": "Instagram",
