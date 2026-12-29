@@ -43,9 +43,7 @@ struct GlassSegmentPicker: View {
         GeometryReader { geo in
             let metrics = layoutMetrics(container: geo.size.width)
 
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    ZStack(alignment: .leading) {
+            ZStack(alignment: .leading) {
                         if let pill {
                             KeyframeAnimator(
                                 initialValue: animFrom ?? pill,
@@ -125,9 +123,6 @@ struct GlassSegmentPicker: View {
                         alignment: .leading
                     )
                     .coordinateSpace(name: "segmentContent")
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollClipDisabled()
                 .frame(height: containerHeight + 12)
                 .background {
                     track
@@ -154,7 +149,6 @@ struct GlassSegmentPicker: View {
                         initializePillIfNeeded()
                     }
                 }
-            }
         }
         .frame(height: containerHeight)
         .sensoryFeedback(.selection, trigger: selection)
@@ -196,22 +190,14 @@ struct GlassSegmentPicker: View {
             + spacingWidth
             + horizontalPadding * 2
 
-        let extraPerItem = fixedWidth < container
-            ? (container - fixedWidth) / CGFloat(titles.count)
-            : 0
-
+        // 不管几个分类，整条永远恰好填满容器宽度，不滚动。
+        let available = max(container - spacingWidth - horizontalPadding * 2, 0)
+        let measuredTotal = max(measuredWidths.reduce(0, +), 1)
         let widths = measuredWidths.map {
-            max($0 + extraPerItem, 64)
+            available * $0 / measuredTotal
         }
 
-        let contentWidth = widths.reduce(0, +)
-            + spacingWidth
-            + horizontalPadding * 2
-
-        return (
-            widths,
-            max(container, contentWidth)
-        )
+        return (widths, container)
     }
 
     private func resetLayout() {
