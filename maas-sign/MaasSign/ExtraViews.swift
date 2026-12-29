@@ -1636,6 +1636,10 @@ struct AppsTabView: View {
 
     var body: some View {
         NavigationStack {
+            VStack(spacing: 0) {
+                FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
+                    .padding(.top, 6)
+                    .padding(.bottom, 2)
             GeometryReader { geo in
                 ZStack {
                     UnsignedAppsView(cert: cert, segment: $segment)
@@ -1652,9 +1656,6 @@ struct AppsTabView: View {
                 .clipped()
                 .animation(.snappy(duration: 0.38), value: segment)
             }
-            .safeAreaInset(edge: .top) {
-                FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
-                    .padding(.vertical, 6)
             }
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
