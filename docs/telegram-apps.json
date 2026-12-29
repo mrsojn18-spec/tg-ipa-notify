@@ -1,5 +1,24 @@
 [
   {
+    "name": "全局字体",
+    "subtitle": "全局字体-1.1.0.ipa",
+    "icon": "",
+    "version": "1.1.0",
+    "date": "2026-12-29T05:33:42+00:00",
+    "size": "9.2 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6951",
+        ""
+      ]
+    ],
+    "search": "全局字体-1.1.0.ipa"
+  },
+  {
     "name": "Cyanide",
     "subtitle": "Cyanide-2.0.7-beta5.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
