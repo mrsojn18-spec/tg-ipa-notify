@@ -116,11 +116,12 @@ final class SourceStore: ObservableObject {
                     && !builtInURLs.contains(Self.normalized($0.url))
             }
         }
-        sources = AppSource.builtIns + custom
+        let allSources = AppSource.builtIns + custom
+        sources = allSources
 
         if let saved = defaults.string(forKey: Self.selectedSourceKey),
            let id = UUID(uuidString: saved),
-           sources.contains(where: { $0.id == id }) {
+           allSources.contains(where: { $0.id == id }) {
             selectedSourceID = id
         } else {
             selectedSourceID = AppSource.builtInOpenSource.id
