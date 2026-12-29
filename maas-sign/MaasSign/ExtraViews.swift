@@ -809,8 +809,6 @@ struct SignedAppsView: View {
                     row(record)
                         .swipeDelete { library.delete(record) }
                 }
-            } header: {
-                FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
             }
         }
         .listStyle(.plain)
@@ -1635,6 +1633,7 @@ struct StorageView: View {
 struct AppsTabView: View {
     @ObservedObject var cert: CertStore
     @State private var segment = 0
+    @State private var segmentForward = true
 
     var body: some View {
         NavigationStack {
@@ -1647,6 +1646,20 @@ struct AppsTabView: View {
                 default:
                     UnsignedAppsView(cert: cert, segment: $segment)
                 }
+            }
+            .id(segment)
+            .transition(.asymmetric(
+                insertion: .move(edge: segmentForward ? .trailing : .leading),
+                removal: .move(edge: segmentForward ? .leading : .trailing)
+            ))
+            .animation(.snappy(duration: 0.38), value: segment)
+            .onChange(of: segment) { old, new in
+                segmentForward = new > old
+            }
+            .safeAreaInset(edge: .top) {
+                FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
+                    .padding(.vertical, 6)
+                    .background(Color(.systemGroupedBackground).opacity(0.001))
             }
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
@@ -1713,8 +1726,6 @@ struct UnsignedAppsView: View {
                         Text(message).textSecondary(.caption)
                     }
                 }
-            } header: {
-                FloatingSegmentHeader(selection: $segment, titles: appSegmentTitles)
             }
         }
         .listStyle(.plain)
