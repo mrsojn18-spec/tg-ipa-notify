@@ -197,9 +197,16 @@ struct ContentView: View {
                             removal: .move(edge: sourceSegment == 1 ? .leading : .trailing)
                         ))
                     }
-                } header: {
-                    sourceSegmentHeader
                 }
+        }
+        .id(sourceSegment)
+        .transition(.asymmetric(
+            insertion: .move(edge: sourceSegment == 1 ? .trailing : .leading),
+            removal: .move(edge: sourceSegment == 1 ? .leading : .trailing)
+        ))
+        .safeAreaInset(edge: .top) {
+            sourceSegmentHeader
+                .padding(.vertical, 6)
         }
         .listStyle(.plain)
         .animation(.snappy(duration: 0.38), value: sourceSegment)
