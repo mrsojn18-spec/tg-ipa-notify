@@ -819,6 +819,7 @@ struct SignedAppsView: View {
             }
         }
         .listStyle(.plain)
+        .ignoresSafeArea(.container, edges: [.top, .bottom])
         .scrollContentBackground(.hidden)
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
@@ -1742,6 +1743,7 @@ struct UnsignedAppsView: View {
             }
         }
         .listStyle(.plain)
+        .ignoresSafeArea(.container, edges: [.top, .bottom])
         .scrollContentBackground(.hidden)
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))

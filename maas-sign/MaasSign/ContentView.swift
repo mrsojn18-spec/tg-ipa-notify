@@ -280,6 +280,7 @@ struct ContentView: View {
             }
         }
         .listStyle(.plain)
+        .ignoresSafeArea(.container, edges: [.top, .bottom])
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load(source, force: true) }
