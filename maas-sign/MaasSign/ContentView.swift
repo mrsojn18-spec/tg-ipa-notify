@@ -169,7 +169,6 @@ struct ContentView: View {
             }
         }
         .background(Color(.systemGroupedBackground))
-        .topEdgeBlur()
         .navigationLinkIndicatorVisibility(.hidden)
         .navigationTitle("应用源")
         .navigationBarTitleDisplayMode(.inline)
@@ -277,6 +276,7 @@ struct ContentView: View {
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load(source, force: true) }
         .background(Color(.systemGroupedBackground))
+        .topEdgeBlur()
     }
 }
 
