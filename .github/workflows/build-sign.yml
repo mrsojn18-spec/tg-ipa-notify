@@ -43,7 +43,7 @@ jobs:
             MARKETING_VERSION="${{ steps.version.outputs.version }}" \
             CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build }}" build 2>&1 | tee /tmp/build.log
           code=${PIPESTATUS[0]}
-          if [ "$code" -ne 0 ]; then grep -E "error:" /tmp/build.log | head -30 > ../docs/build-errors.txt || true; tail -60 /tmp/build.log >> ../docs/build-errors.txt; cd ..; git config user.name ci; git config user.email ci@ci; git add docs/build-errors.txt; git commit -m "ci: build errors" || true; git push origin HEAD:main || true; fi
+          if [ "$code" -ne 0 ]; then grep -E "error:" /tmp/build.log | head -30 > ../docs/build-errors.txt || true; tail -60 /tmp/build.log >> ../docs/build-errors.txt; cd ..; git config user.name ci; git config user.email ci@ci; git add docs/build-errors.txt; git commit -m "ci: build errors" || true; for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done; fi
           exit "$code"
       - name: Package IPA
         run: |
