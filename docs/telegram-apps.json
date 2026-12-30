@@ -1,5 +1,29 @@
 [
   {
+    "name": "Cyanide",
+    "subtitle": "Cyanide-2.0.10-beta8.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "version": "2.0.10-beta8.ipa",
+    "date": "2026-12-30T19:06:01+00:00",
+    "size": "7.9 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/cyanide-happiness/id372649148?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7014",
+        ""
+      ]
+    ],
+    "search": "cyanide-2.0.10-beta8.ipa"
+  },
+  {
     "name": "jinsb",
     "subtitle": "jinsb-108_秋名山.ipa",
     "icon": "",
@@ -10,11 +34,6 @@
     "source": "tg",
     "website": "",
     "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/34306/jinsb",
-        ""
-      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/7012",
@@ -132,30 +151,6 @@
       ]
     ],
     "search": "livecontainer+sidestore_lp1.0.9_秋名山.ipa"
-  },
-  {
-    "name": "Cyanide",
-    "subtitle": "Cyanide-2.0.9-beta7.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
-    "version": "2.0.9-beta7.ipa",
-    "date": "2026-12-30T11:33:01+00:00",
-    "size": "7.6 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "App Store",
-        "https://apps.apple.com/cn/app/cyanide-happiness/id372649148?uo=4",
-        "official"
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6991",
-        ""
-      ]
-    ],
-    "search": "cyanide-2.0.9-beta7.ipa"
   },
   {
     "name": "Spotify",
