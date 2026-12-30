@@ -1,5 +1,24 @@
 [
   {
+    "name": "闲鱼 液态",
+    "subtitle": "闲鱼_7.29.80_液态_秋名山.ipa",
+    "icon": "",
+    "version": "7.29.80",
+    "date": "2026-12-30T23:22:01+00:00",
+    "size": "171.5 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7015",
+        ""
+      ]
+    ],
+    "search": "闲鱼_7.29.80_液态_秋名山.ipa"
+  },
+  {
     "name": "Cyanide",
     "subtitle": "Cyanide-2.0.10-beta8.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
