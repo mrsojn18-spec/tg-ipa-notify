@@ -107,7 +107,15 @@ struct GlassSegmentPicker: View {
                                 tab(
                                     title: title,
                                     index: index,
-                                    width: metrics.widths[index]
+                                    width: metrics.widths[index],
+                                    onReveal: {
+                                        minimalScroll(
+                                            proxy: proxy,
+                                            to: index,
+                                            containerWidth: geo.size.width,
+                                            contentWidth: metrics.contentWidth
+                                        )
+                                    }
                                 )
                                 .id(index)
                                 .background {
@@ -350,15 +358,18 @@ struct GlassSegmentPicker: View {
     private func tab(
         title: String,
         index: Int,
-        width: CGFloat
+        width: CGFloat,
+        onReveal: @escaping () -> Void
     ) -> some View {
         let selected = selection == index
 
         return Button {
-            guard selection != index else { return }
-
-
-            selection = index
+            if selection != index {
+                selection = index
+            } else {
+                // 点的是已选中项：不切换选中，只把它滚进完整可视区。
+                onReveal()
+            }
         } label: {
             Text(title)
                 .font(
