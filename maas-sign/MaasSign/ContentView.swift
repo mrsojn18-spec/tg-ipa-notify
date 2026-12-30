@@ -326,9 +326,15 @@ struct SourceManagerView: View {
                             }
                         }
                         .contentShape(Rectangle())
-                        .deleteDisabled(source.isBuiltIn)
-                        .swipeActions(edge: .leading) {
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             if !source.isBuiltIn {
+                                Button(role: .destructive) {
+                                    store.deleteSource(id: source.id)
+                                } label: {
+                                    Label("删除", systemImage: "trash")
+                                }
+                                .tint(.red)
+
                                 Button("改名") {
                                     renameText = source.name
                                     renaming = source
@@ -336,13 +342,18 @@ struct SourceManagerView: View {
                                 .tint(.blue)
                             }
                         }
-                        .onTapGesture { store.select(id: source.id) }
-                    }
-                    .onDelete { offsets in
-                        for offset in offsets {
-                            store.deleteSource(id: store.sources[offset].id)
+                        .contextMenu {
+                            if !source.isBuiltIn {
+                                Button("改名") {
+                                    renameText = source.name
+                                    renaming = source
+                                }
+                                Button("删除", role: .destructive) {
+                                    store.deleteSource(id: source.id)
+                                }
+                            }
                         }
-                    }
+                        .onTapGesture { store.select(id: source.id) }
                 }
 
                 Section("添加应用源") {
@@ -385,6 +396,11 @@ struct SourceManagerView: View {
                     }
                     renaming = nil
                 }
+                .disabled(
+                    renameText.trimmingCharacters(
+                        in: .whitespacesAndNewlines
+                    ).isEmpty
+                )
             }
             .navigationTitle("管理应用源")
             .navigationBarTitleDisplayMode(.inline)
