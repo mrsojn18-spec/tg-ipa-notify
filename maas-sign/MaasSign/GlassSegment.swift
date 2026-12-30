@@ -156,7 +156,7 @@ struct GlassSegmentPicker: View {
                 .frame(height: containerHeight)
                 // 严格裁切在轨道范围内：横向滚动时选中胶囊与文字只在
                 // 轨道内部被裁切，不会再露到轨道外面。
-                .clipShape(Capsule(style: .continuous))
+                .clipShape(Capsule())
                 .onPreferenceChange(TabFrameKey.self) { newFrames in
                     frames = newFrames
                     relayoutPillIfNeeded()
@@ -292,15 +292,13 @@ struct GlassSegmentPicker: View {
 
         // 以分数锚点对齐：让选中项停在距轨道边缘 3pt 的位置，
         // 而不是把 tab 边缘直接贴到轨道边缘（会吃掉胶囊内距）。
-        let leading = paddedLeft < visibleLeft - 0.5
+        let leading = index == 0 || paddedLeft < visibleLeft - 0.5
         let span = max(containerWidth - frame.width, 1)
         let anchor = UnitPoint(
             x: leading ? margin / span : 1 - margin / span,
             y: 0.5
         )
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
+        withAnimation(.snappy(duration: 0.38)) {
             proxy.scrollTo(index, anchor: anchor)
         }
     }
@@ -387,12 +385,24 @@ struct GlassSegmentPicker: View {
     @ViewBuilder
     private var track: some View {
         if #available(iOS 26.0, *) {
-            Capsule(style: .continuous)
+            Capsule()
                 .fill(.clear)
                 .glassEffect(.regular, in: Capsule())
+                .overlay {
+                    Capsule().strokeBorder(
+                        Color.white.opacity(0.35), lineWidth: 0.8
+                    )
+                }
+                .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         } else {
-            Capsule(style: .continuous)
+            Capsule()
                 .fill(.ultraThinMaterial)
+                .overlay {
+                    Capsule().strokeBorder(
+                        Color.white.opacity(0.35), lineWidth: 0.8
+                    )
+                }
+                .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         }
     }
 
@@ -413,6 +423,13 @@ struct GlassSegmentPicker: View {
                         ),
                     in: LiquidPill(geometry: geometry)
                 )
+                .overlay {
+                    LiquidPill(geometry: geometry)
+                        .stroke(
+                            Color.white.opacity(0.45), lineWidth: 0.8
+                        )
+                }
+                .shadow(color: .black.opacity(0.14), radius: 7, y: 3)
         } else {
             LiquidPill(geometry: geometry)
                 .fill(.ultraThinMaterial)
