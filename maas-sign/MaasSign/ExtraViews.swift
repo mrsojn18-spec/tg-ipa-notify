@@ -812,6 +812,7 @@ struct SignedAppsView: View {
             }
         }
         .listStyle(.plain)
+        .contentMargins(.top, 48, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
@@ -1663,7 +1664,6 @@ struct AppsTabView: View {
                     bottomPadding: 2
                 )
             }
-            .contentMargins(.top, 48, for: .scrollContent)
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
             .topEdgeBlur()
@@ -1731,6 +1731,7 @@ struct UnsignedAppsView: View {
             }
         }
         .listStyle(.plain)
+        .contentMargins(.top, 48, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
