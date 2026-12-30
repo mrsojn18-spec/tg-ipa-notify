@@ -48,6 +48,12 @@ struct ContentView: View {
     /// 只把底栏的选中图标与文字染成主题色，正文文字保持系统色。
     private static func applyTabBarTint(_ name: String) {
         let color = UIColor(AccentColor.color(name))
+        if #available(iOS 26.0, *) {
+            // iOS 26 背景交给系统原生 Liquid Glass，只染选中色，
+            // 不用 UIKit 自定义材质覆盖。
+            UITabBar.appearance().tintColor = color
+            return
+        }
         let appearance = UITabBarAppearance()
         // 底栏保持玻璃：背景透明 + 超薄模糊，列表内容能透出来。
         appearance.configureWithTransparentBackground()
@@ -291,6 +297,8 @@ struct SourceManagerView: View {
     @State private var newURL = ""
     @State private var adding = false
     @State private var addError = ""
+    @State private var renaming: AppSource?
+    @State private var renameText = ""
 
     var body: some View {
         NavigationStack {
@@ -318,6 +326,15 @@ struct SourceManagerView: View {
                         }
                         .contentShape(Rectangle())
                         .deleteDisabled(source.isBuiltIn)
+                        .swipeActions(edge: .leading) {
+                            if !source.isBuiltIn {
+                                Button("改名") {
+                                    renameText = source.name
+                                    renaming = source
+                                }
+                                .tint(.blue)
+                            }
+                        }
                         .onTapGesture { store.select(id: source.id) }
                     }
                     .onDelete { offsets in
@@ -351,6 +368,21 @@ struct SourceManagerView: View {
                             .font(.caption)
                             .foregroundStyle(.red)
                     }
+                }
+            }
+            .alert("修改源名称", isPresented: Binding(
+                get: { renaming != nil },
+                set: { if !$0 { renaming = nil } }
+            )) {
+                TextField("名称", text: $renameText)
+                Button("取消", role: .cancel) { renaming = nil }
+                Button("保存") {
+                    if let renaming {
+                        try? store.renameSource(
+                            id: renaming.id, newName: renameText
+                        )
+                    }
+                    renaming = nil
                 }
             }
             .navigationTitle("管理应用源")

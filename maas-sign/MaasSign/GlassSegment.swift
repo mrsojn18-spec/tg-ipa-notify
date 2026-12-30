@@ -144,6 +144,9 @@ struct GlassSegmentPicker: View {
                     }
                 }
                 .coordinateSpace(name: "segmentViewport")
+                .contentMargins(
+                    .horizontal, horizontalPadding, for: .scrollContent
+                )
                 .scrollBounceBehavior(.basedOnSize)
                 // 不禁用滚动裁切：选项与选中胶囊必须被轨道可视区裁切，
                 // 横向滚动时不能越出外层轨道。胶囊上下形变在内容
@@ -419,14 +422,15 @@ struct GlassSegmentPicker: View {
                 .glassEffect(
                     .regular.interactive()
                         .tint(
-                            AccentColor.color(accent).opacity(0.18)
+                            AccentColor.color(accent).opacity(0.30)
                         ),
                     in: LiquidPill(geometry: geometry)
                 )
                 .overlay {
                     LiquidPill(geometry: geometry)
                         .stroke(
-                            Color.white.opacity(0.45), lineWidth: 0.8
+                            AccentColor.color(accent).opacity(0.45),
+                            lineWidth: 1
                         )
                 }
                 .shadow(color: .black.opacity(0.14), radius: 7, y: 3)

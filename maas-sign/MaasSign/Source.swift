@@ -384,6 +384,20 @@ final class SourceStore: ObservableObject {
         }
     }
 
+    /// 自定义源改名：保留 UUID/URL/kind/缓存/选中状态，不重新请求。
+    @MainActor
+    func renameSource(id: UUID, newName: String) throws {
+        let trimmed = newName.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+        guard !trimmed.isEmpty else { throw SourceError.emptyName }
+        guard let index = sources.firstIndex(where: { $0.id == id }),
+              !sources[index].isBuiltIn
+        else { return }
+        sources[index].name = trimmed
+        persistCustomSources()
+    }
+
     private func persistCustomSources() {
         let custom = sources.filter { !$0.isBuiltIn }
         if let data = try? JSONEncoder().encode(custom) {
