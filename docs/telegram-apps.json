@@ -1,5 +1,29 @@
 [
   {
+    "name": "Cyanide",
+    "subtitle": "Cyanide-2.0.9-beta7.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "version": "2.0.9-beta7.ipa",
+    "date": "2026-12-30T11:33:01+00:00",
+    "size": "7.6 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/cyanide-happiness/id372649148?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6991",
+        ""
+      ]
+    ],
+    "search": "cyanide-2.0.9-beta7.ipa"
+  },
+  {
     "name": "Spotify",
     "subtitle": "Spotify-9.2.10-Eevee7.6.0_秋名山.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/d8/e9/add8e9f3-9b8c-956a-feca-1f412ed4a1d6/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.jpeg/100x100bb.jpg",
@@ -342,30 +366,6 @@
       ]
     ],
     "search": "哔哩哔哩_9.25.1_纯净下载_秋名山.ipa"
-  },
-  {
-    "name": "Cyanide",
-    "subtitle": "Cyanide-2.0.7-beta5.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
-    "version": "2.0.7-beta5.ipa",
-    "date": "2026-12-29T04:34:00+00:00",
-    "size": "7.6 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "App Store",
-        "https://apps.apple.com/cn/app/cyanide-happiness/id372649148?uo=4",
-        "official"
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6948",
-        ""
-      ]
-    ],
-    "search": "cyanide-2.0.7-beta5.ipa"
   },
   {
     "name": "PiliPlus",

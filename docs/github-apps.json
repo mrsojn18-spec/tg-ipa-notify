@@ -1,5 +1,29 @@
 [
   {
+    "name": "Ghost Remote",
+    "subtitle": "Open terminals on your other iGhostVT devices",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
+    "version": "1.7.8-483",
+    "date": "2026-12-30T10:52:37Z",
+    "size": "6.9 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.8-483/GhostRemote-1.7.8-483.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/owngoal-dev/iGhostVT",
+        ""
+      ]
+    ],
+    "search": "ghost remote"
+  },
+  {
     "name": "Antunes",
     "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
@@ -104,30 +128,6 @@
       ]
     ],
     "search": "carwithin"
-  },
-  {
-    "name": "Ghost Remote",
-    "subtitle": "Open terminals on your other iGhostVT devices",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GhostRemote/icon.webp",
-    "version": "1.7.8-482",
-    "date": "2026-12-30T02:15:51Z",
-    "size": "6.9 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/owngoal-dev/iGhostVT/releases/download/v1.7.8-482/GhostRemote-1.7.8-482.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/owngoal-dev/iGhostVT",
-        ""
-      ]
-    ],
-    "search": "ghost remote"
   },
   {
     "name": "MiniWatts",
