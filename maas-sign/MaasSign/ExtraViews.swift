@@ -1665,7 +1665,6 @@ struct AppsTabView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
-            .topEdgeBlur()
             .navigationTitle("应用")
         }
     }
