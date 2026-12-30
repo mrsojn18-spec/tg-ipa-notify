@@ -1,5 +1,29 @@
 [
   {
+    "name": "jinsb",
+    "subtitle": "jinsb_1.0.1_秋名山.ipa",
+    "icon": "",
+    "version": "1.0.1",
+    "date": "2026-12-30T16:17:09+00:00",
+    "size": "2.7 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/34306/jinsb",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7003",
+        ""
+      ]
+    ],
+    "search": "jinsb_1.0.1_秋名山.ipa"
+  },
+  {
     "name": "jinsb x1",
     "subtitle": "jinsb-x1.ipa",
     "icon": "",
@@ -17,30 +41,6 @@
       ]
     ],
     "search": "jinsb-x1.ipa"
-  },
-  {
-    "name": "jinsb",
-    "subtitle": "jinsb.ipa",
-    "icon": "",
-    "version": "",
-    "date": "2026-12-30T15:38:14+00:00",
-    "size": "1.9 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/34306/jinsb",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/7000",
-        ""
-      ]
-    ],
-    "search": "jinsb.ipa"
   },
   {
     "name": "Regitela",
