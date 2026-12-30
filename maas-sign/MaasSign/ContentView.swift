@@ -390,18 +390,14 @@ struct SourceManagerView: View {
                 TextField("名称", text: $renameText)
                 Button("取消", role: .cancel) { renaming = nil }
                 Button("保存") {
-                    if let renaming {
-                        try? store.renameSource(
-                            id: renaming.id, newName: renameText
-                        )
-                    }
+                    guard let renaming else { return }
+                    let trimmed = renameText.trimmingCharacters(
+                        in: .whitespacesAndNewlines
+                    )
+                    guard !trimmed.isEmpty else { return }
+                    try? store.renameSource(id: renaming.id, newName: trimmed)
                     renaming = nil
                 }
-                .disabled(
-                    renameText.trimmingCharacters(
-                        in: .whitespacesAndNewlines
-                    ).isEmpty
-                )
             }
             .navigationTitle("管理应用源")
             .navigationBarTitleDisplayMode(.inline)
