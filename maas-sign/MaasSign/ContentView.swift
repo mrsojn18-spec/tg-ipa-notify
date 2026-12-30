@@ -168,7 +168,6 @@ struct ContentView: View {
                 bottomPadding: 2
             )
         }
-        .contentMargins(.top, 48, for: .scrollContent)
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
         .navigationLinkIndicatorVisibility(.hidden)
@@ -274,6 +273,7 @@ struct ContentView: View {
             }
         }
         .listStyle(.plain)
+        .contentMargins(.top, 48, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load(source, force: true) }
