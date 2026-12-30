@@ -24,6 +24,30 @@
     "search": "app"
   },
   {
+    "name": "HGhubX",
+    "subtitle": "按需接入第三方插件与站点订阅的纯壳视频客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/HGhubX/icon.webp",
+    "version": "3.10.4",
+    "date": "2026-12-30T12:02:29Z",
+    "size": "20.9 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/zxsos/HGhubX/releases/download/v3.10.4/HGhubX_3.10.4_ios.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/zxsos/HGhubX",
+        ""
+      ]
+    ],
+    "search": "hghubx"
+  },
+  {
     "name": "cilicili",
     "subtitle": "使用 SwiftUI 开发的BiliBili第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/cilicili/icon.webp",
@@ -128,30 +152,6 @@
       ]
     ],
     "search": "piliplus"
-  },
-  {
-    "name": "HGhubX",
-    "subtitle": "按需接入第三方插件与站点订阅的纯壳视频客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/HGhubX/icon.webp",
-    "version": "3.10.3",
-    "date": "2026-12-30T04:39:35Z",
-    "size": "20.9 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/zxsos/HGhubX/releases/download/v3.10.3/HGhubX_3.10.3_ios.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/zxsos/HGhubX",
-        ""
-      ]
-    ],
-    "search": "hghubx"
   },
   {
     "name": "CarWithin",
