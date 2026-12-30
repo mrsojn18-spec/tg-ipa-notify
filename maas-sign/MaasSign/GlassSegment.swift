@@ -707,6 +707,21 @@ private struct LiquidPill: Shape, Animatable {
             max(geometry.rightBulge, 0),
             actualHalfHeight * 0.75
         )
+        // 静止状态（无拉伸/鼓包/上下曲线）直接用与外轨道 Capsule()
+        // 完全相同的圆弧轮廓：半径=半高、同心、四周内距一致。
+        // 动画中任一形变参数非零时走下面的液态贝塞尔路径，
+        // 形变收回为零后自动恢复静止圆弧。
+        if leftExtension < 0.01, rightExtension < 0.01,
+           leftBulge < 0.01, rightBulge < 0.01,
+           abs(topCurve) < 0.01, abs(bottomCurve) < 0.01 {
+            return Path(
+                roundedRect: CGRect(
+                    x: left, y: top,
+                    width: actualWidth, height: bottom - top
+                ),
+                cornerRadius: radius
+            )
+        }
         // 四分之一圆的三次贝塞尔控制点系数。
         let k: CGFloat = 0.5522847498
         let topLeft = CGPoint(x: left + radius, y: top)
