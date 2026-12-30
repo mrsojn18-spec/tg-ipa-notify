@@ -1638,14 +1638,7 @@ struct AppsTabView: View {
         NavigationStack {
             // 与应用源页统一：顶部栏 VStack 正常流承载（top 6 / bottom 2），
             // 内容三页并排常驻、整体平移，保留各页状态与滚动位置。
-            VStack(spacing: 0) {
-                FloatingSegmentHeader(
-                    selection: $segment,
-                    titles: appSegmentTitles,
-                    topPadding: 6,
-                    bottomPadding: 2
-                )
-
+            ZStack(alignment: .top) {
                 GeometryReader { geo in
                     ZStack {
                         UnsignedAppsView(cert: cert, segment: $segment)
@@ -1662,7 +1655,15 @@ struct AppsTabView: View {
                     .clipped()
                     .animation(.snappy(duration: 0.38), value: segment)
                 }
+
+                FloatingSegmentHeader(
+                    selection: $segment,
+                    titles: appSegmentTitles,
+                    topPadding: 6,
+                    bottomPadding: 2
+                )
             }
+            .contentMargins(.top, 48, for: .scrollContent)
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
             .topEdgeBlur()
