@@ -1,5 +1,29 @@
 [
   {
+    "name": "Facet",
+    "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
+    "version": "0.4.6",
+    "date": "2026-12-30T15:48:10Z",
+    "size": "4.0 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huami1314/Facet/releases/download/v0.4.6/Facet_0.4.6.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/huami1314/Facet",
+        ""
+      ]
+    ],
+    "search": "facet"
+  },
+  {
     "name": "Jellume",
     "subtitle": "Jellyfin 和 Emby 媒体库客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
@@ -287,30 +311,6 @@
       ]
     ],
     "search": "animeko"
-  },
-  {
-    "name": "Facet",
-    "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
-    "version": "0.4.5",
-    "date": "2026-12-29T18:09:42Z",
-    "size": "4.0 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/huami1314/Facet/releases/download/v0.4.5/Facet_0.4.5.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/huami1314/Facet",
-        ""
-      ]
-    ],
-    "search": "facet"
   },
   {
     "name": "TwinDesk",
