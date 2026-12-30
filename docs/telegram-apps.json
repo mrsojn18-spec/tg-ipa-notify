@@ -1,5 +1,29 @@
 [
   {
+    "name": "Spotify",
+    "subtitle": "Spotify-9.2.10-Eevee7.6.0_秋名山.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/d8/e9/add8e9f3-9b8c-956a-feca-1f412ed4a1d6/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.jpeg/100x100bb.jpg",
+    "version": "9.2.10-Eevee7.6.0",
+    "date": "2026-12-30T09:45:28+00:00",
+    "size": "132.7 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/must-fm-for-spotify-stats/id6444621447?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6990",
+        ""
+      ]
+    ],
+    "search": "spotify-9.2.10-eevee7.6.0_秋名山.ipa"
+  },
+  {
     "name": "colder",
     "subtitle": "colder-1.1.32-b142.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b0/ed/16/b0ed16a9-9b8f-7197-0331-f06e8a32e392/Default-0-0-1x_U007ephone-0-1-85-220.png/100x100bb.jpg",
