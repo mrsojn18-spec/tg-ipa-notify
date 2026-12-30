@@ -50,6 +50,7 @@ struct BatchView: View {
             }
         }
         .listStyle(.plain)
+        .contentMargins(.top, 48, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
