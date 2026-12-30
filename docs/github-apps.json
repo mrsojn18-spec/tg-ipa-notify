@@ -1,5 +1,29 @@
 [
   {
+    "name": "TiebaPure",
+    "subtitle": "基于 SwiftUI 的第三方百度贴吧客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TiebaPure/icon.webp",
+    "version": "1.5.1",
+    "date": "2026-12-30T22:47:47Z",
+    "size": "9.2 MB",
+    "min_os": "16.4",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.1/TiebaPure-v1.5.1-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/infinityf4p/TiebaPure-iOS",
+        ""
+      ]
+    ],
+    "search": "tiebapure"
+  },
+  {
     "name": "Facet",
     "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
@@ -600,30 +624,6 @@
       ]
     ],
     "search": "moviepilot"
-  },
-  {
-    "name": "TiebaPure",
-    "subtitle": "基于 SwiftUI 的第三方百度贴吧客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TiebaPure/icon.webp",
-    "version": "1.5.0",
-    "date": "2026-12-28T22:01:14Z",
-    "size": "9.2 MB",
-    "min_os": "16.4",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.0/TiebaPure-v1.5.0-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/infinityf4p/TiebaPure-iOS",
-        ""
-      ]
-    ],
-    "search": "tiebapure"
   },
   {
     "name": "WQ Files",
