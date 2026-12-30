@@ -33,6 +33,8 @@ jobs:
           echo "tag=maas-sign-v${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Resolved version ${VERSION} (${BUILD})"
       - name: Build unsigned
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
           xcodebuild -project MaasSign.xcodeproj -scheme MaasSign \
@@ -41,7 +43,7 @@ jobs:
             MARKETING_VERSION="${{ steps.version.outputs.version }}" \
             CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build }}" build 2>&1 | tee /tmp/build.log
           code=${PIPESTATUS[0]}
-          if [ "$code" -ne 0 ]; then grep -E "error:" /tmp/build.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done; fi
+          if [ "$code" -ne 0 ]; then grep -E "error:" /tmp/build.log | head -30 > /tmp/errors.txt || true; tail -100 /tmp/build.log >> /tmp/errors.txt; gh release delete build-log-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true; gh release create build-log-latest /tmp/errors.txt --repo "$GITHUB_REPOSITORY" --title "build log" --notes "errors" || true; fi
           exit "$code"
       - name: Package IPA
         run: |
