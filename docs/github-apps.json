@@ -1,5 +1,29 @@
 [
   {
+    "name": "Antunes",
+    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
+    "version": "5.7",
+    "date": "2026-12-30T09:07:51Z",
+    "size": "14.0 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Anyu1014/Antunes/releases/download/5.7/Antunes-5.7.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Anyu1014/Antunes",
+        ""
+      ]
+    ],
+    "search": "antunes"
+  },
+  {
     "name": "PiliPlus",
     "subtitle": "使用Flutter开发的BiliBili第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PiliPlus/icon.webp",
@@ -475,30 +499,6 @@
       ]
     ],
     "search": "tiebapure"
-  },
-  {
-    "name": "Antunes",
-    "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
-    "version": "5.6",
-    "date": "2026-12-28T20:24:14Z",
-    "size": "13.8 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Anyu1014/Antunes/releases/download/5.6/Antunes-5.6.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Anyu1014/Antunes",
-        ""
-      ]
-    ],
-    "search": "antunes"
   },
   {
     "name": "WQ Files",
