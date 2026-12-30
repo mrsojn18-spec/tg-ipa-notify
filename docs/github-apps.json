@@ -24,6 +24,30 @@
     "search": "jellume"
   },
   {
+    "name": "PixAP",
+    "subtitle": "专为 iPhone 和 iPad 打造的原生 Pixiv 客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PixAP/icon.webp",
+    "version": "3.0.4",
+    "date": "2026-12-30T15:14:11Z",
+    "size": "30.4 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Duke486/PixAP/releases/download/v3.0.4/PixAP-iOS.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Duke486/PixAP",
+        ""
+      ]
+    ],
+    "search": "pixap"
+  },
+  {
     "name": "APP",
     "subtitle": "iOS 应用下载与签名工具",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
@@ -769,30 +793,6 @@
       ]
     ],
     "search": "animeflow"
-  },
-  {
-    "name": "PixAP",
-    "subtitle": "专为 iPhone 和 iPad 打造的原生 Pixiv 客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/PixAP/icon.webp",
-    "version": "3.0.3",
-    "date": "2026-12-27T13:09:17Z",
-    "size": "30.3 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Duke486/PixAP/releases/download/v3.0.3/PixAP-iOS.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Duke486/PixAP",
-        ""
-      ]
-    ],
-    "search": "pixap"
   },
   {
     "name": "GuoDuo",
