@@ -40,85 +40,130 @@ struct SourceApp: Identifiable, Decodable {
 }
 
 
-/// AltStore / Quantum Source v2 外部格式 DTO，仅用于解码转换，
-/// 不替代内部统一模型 SourceApp。
-private struct AltStoreSourceDTO: Decodable {
-    struct App: Decodable {
-        let name: String
-        let subtitle: String?
-        let developerName: String?
-        let iconURL: String?
-        let versions: [Version]?
-    }
-
-    struct Version: Decodable {
-        let absoluteVersion: String?
-        let version: String?
-        let buildVersion: String?
-        let date: String?
-        let downloadURL: String?
-        let size: Double?
-        let minOSVersion: String?
-    }
-
-    let apps: [App]
+// MARK: - AltStore / Quantum Source v2 适配模型
+private struct AltStoreSource: Decodable {
+    let iconURL: String?
+    let website: String?
+    let apps: [Failable<AltStoreApp>]
 }
 
-/// 应用源 JSON 适配层：兼容原有 [SourceApp] 根数组与
-/// AltStore/Quantum v2 根对象（apps 数组）两种格式。
-enum SourceJSONAdapter {
+private struct AltStoreApp: Decodable {
+    let name: String
+    let subtitle: String?
+    let developerName: String?
+    let iconURL: String?
+    let bundleIdentifier: String?
+    let appID: String?
+    let versions: [AltStoreVersion]?
+}
+
+private struct AltStoreVersion: Decodable {
+    let absoluteVersion: String?
+    let version: String?
+    let buildVersion: String?
+    let date: String?
+    let size: Int64?
+    let downloadURL: String?
+    let minOSVersion: String?
+}
+
+/// 单个条目解码失败时跳过，不拖垮整个源。
+private struct Failable<T: Decodable>: Decodable {
+    let value: T?
+
+    init(from decoder: Decoder) throws {
+        value = try? T(from: decoder)
+    }
+}
+
+// MARK: - 外部源转换为 MaasSign 内部模型
+private enum SourceJSONAdapter {
     static func decode(_ data: Data) throws -> [SourceApp] {
-        if let apps = try? JSONDecoder().decode([SourceApp].self, from: data) {
+        let root: Any
+        do {
+            root = try JSONSerialization.jsonObject(with: data)
+        } catch {
+            throw SourceError.invalidJSON
+        }
+        // 兼容 MaasSign 原有根数组格式
+        if root is [Any] {
+            let apps = try JSONDecoder().decode([SourceApp].self, from: data)
+            guard !apps.isEmpty else { throw SourceError.noUsableApps }
             return apps
         }
-        let dto = try JSONDecoder().decode(AltStoreSourceDTO.self, from: data)
-        return dto.apps.map(convert)
+        // 兼容 AltStore / Quantum Source v2 根对象格式
+        if let object = root as? [String: Any] {
+            guard object["apps"] is [Any] else {
+                throw SourceError.missingApps
+            }
+            let source = try JSONDecoder().decode(
+                AltStoreSource.self,
+                from: data
+            )
+            let apps = source.apps.compactMap { item in
+                item.value.flatMap { convert($0, source: source) }
+            }
+            guard !apps.isEmpty else { throw SourceError.noUsableApps }
+            return apps
+        }
+        throw SourceError.unsupportedFormat
     }
 
-    private static func convert(_ app: AltStoreSourceDTO.App) -> SourceApp {
-        let versions = app.versions ?? []
-        // 优先选取存在有效 HTTP/HTTPS 下载地址的版本。
-        let picked = versions.first(where: { validDownloadURL($0.downloadURL) != nil })
-            ?? versions.first
-        let download = validDownloadURL(picked?.downloadURL)
-
-        let versionText = picked?.absoluteVersion
-            ?? picked?.version
-            ?? "—"
-        let sizeText: String
-        if let size = picked?.size, size > 0 {
-            sizeText = ByteCountFormatter.string(
-                fromByteCount: Int64(size),
+    private static func convert(
+        _ app: AltStoreApp,
+        source: AltStoreSource
+    ) -> SourceApp? {
+        // 版本数组按新到旧排列（已核 Quantum 源数据），
+        // 优先使用有 IPA 下载地址的最新版本。
+        guard let versionInfo =
+            app.versions?.first(where: {
+                guard let url = $0.downloadURL,
+                      let parsed = URL(string: url),
+                      let scheme = parsed.scheme?.lowercased()
+                else { return false }
+                return scheme == "http" || scheme == "https"
+            })
+            ?? app.versions?.first
+        else {
+            return nil
+        }
+        let version =
+            versionInfo.absoluteVersion
+            ?? versionInfo.version
+            ?? versionInfo.buildVersion
+            ?? "未知"
+        let size: String
+        if let bytes = versionInfo.size, bytes > 0 {
+            size = ByteCountFormatter.string(
+                fromByteCount: bytes,
                 countStyle: .file
             )
         } else {
-            sizeText = "—"
+            size = "未知"
         }
-
+        let icon = app.iconURL ?? source.iconURL ?? ""
+        var buttons: [[String]] = []
+        if let downloadURL = versionInfo.downloadURL,
+           let parsed = URL(string: downloadURL),
+           let scheme = parsed.scheme?.lowercased(),
+           scheme == "http" || scheme == "https" {
+            buttons.append(["下载 IPA", downloadURL])
+        }
         return SourceApp(
             name: app.name,
-            subtitle: app.subtitle ?? app.developerName ?? "",
-            icon: app.iconURL ?? "",
-            version: versionText,
-            date: picked?.date ?? "",
-            size: sizeText,
-            // 缺失时不编造最低系统版本。
-            min_os: picked?.minOSVersion ?? "—",
-            source: "altstore",
-            // 无下载链接时不生成下载按钮：可展示，不可下载/批量选择。
-            // 不把源站地址冒充作者仓库/官网。
-            buttons: download.map { [["下载 IPA", $0.absoluteString]] } ?? []
+            subtitle: app.subtitle
+                ?? app.developerName
+                ?? app.bundleIdentifier
+                ?? app.appID
+                ?? "",
+            icon: icon,
+            version: version,
+            date: versionInfo.date ?? "",
+            size: size,
+            min_os: versionInfo.minOSVersion ?? "未知",
+            source: source.website ?? "",
+            buttons: buttons
         )
-    }
-
-    private static func validDownloadURL(_ string: String?) -> URL? {
-        guard let string,
-              let url = URL(string: string),
-              let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              url.host != nil
-        else { return nil }
-        return url
     }
 }
 
@@ -159,6 +204,10 @@ enum SourceError: LocalizedError {
     case emptyName
     case httpStatus(Int)
     case invalidJSON
+    case unsupportedFormat
+    case missingApps
+    case noUsableApps
+    case network(String)
 
     var errorDescription: String? {
         switch self {
@@ -167,6 +216,10 @@ enum SourceError: LocalizedError {
         case .emptyName: return "请填写源名称"
         case .httpStatus(let code): return "服务器返回错误（\(code)）"
         case .invalidJSON: return "该地址返回的内容不是有效的应用源 JSON"
+        case .unsupportedFormat: return "不支持的源格式"
+        case .missingApps: return "该源缺少应用列表（apps）"
+        case .noUsableApps: return "该源没有可用应用"
+        case .network(let message): return "网络请求失败：\(message)"
         }
     }
 }
@@ -357,13 +410,21 @@ final class SourceStore: ObservableObject {
         guard let url = validURL(urlString) else { throw SourceError.invalidURL }
         var request = URLRequest(url: url)
         request.cachePolicy = .reloadIgnoringLocalCacheData
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await URLSession.shared.data(for: request)
+        } catch {
+            throw SourceError.network(error.localizedDescription)
+        }
         if let http = response as? HTTPURLResponse,
            !(200..<300).contains(http.statusCode) {
             throw SourceError.httpStatus(http.statusCode)
         }
         do {
             return try SourceJSONAdapter.decode(data)
+        } catch let error as SourceError {
+            throw error
         } catch {
             throw SourceError.invalidJSON
         }
