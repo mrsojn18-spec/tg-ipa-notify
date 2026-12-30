@@ -47,17 +47,11 @@ struct BatchView: View {
                             }
                     }
                 }
-            } header: {
-                FloatingSegmentHeader(
-                    selection: $segment,
-                    titles: appSegmentTitles,
-                    topPadding: 0,
-                    bottomPadding: 0
-                )
             }
         }
         .listStyle(.plain)
         .ignoresSafeArea(.container, edges: [.top, .bottom])
+        .contentMargins(.top, 48, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
