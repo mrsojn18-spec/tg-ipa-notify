@@ -35,6 +35,11 @@
     "website": "",
     "buttons": [
       [
+        "作者仓库",
+        "https://github.com/gingerhendrix/echonest",
+        ""
+      ],
+      [
         "Telegram",
         "https://t.me/ae86_ok/6987",
         ""
@@ -73,6 +78,11 @@
     "website": "",
     "buttons": [
       [
+        "作者仓库",
+        "https://github.com/arokem/fpsync",
+        ""
+      ],
+      [
         "Telegram",
         "https://t.me/ae86_ok/6982",
         ""
@@ -91,6 +101,11 @@
     "source": "tg",
     "website": "",
     "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/kolbicz/WQFiles",
+        ""
+      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/6980",
