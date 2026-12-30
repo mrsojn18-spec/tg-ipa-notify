@@ -343,12 +343,12 @@ struct SourceManagerView: View {
                 TextField("名称", text: $renameText)
                 Button("取消", role: .cancel) { renaming = nil }
                 Button("保存") {
-                    guard let renaming else { return }
+                    guard let target = renaming else { return }
                     let trimmed = renameText.trimmingCharacters(
                         in: .whitespacesAndNewlines
                     )
                     guard !trimmed.isEmpty else { return }
-                    try? store.renameSource(id: renaming.id, newName: trimmed)
+                    try? store.renameSource(id: target.id, newName: trimmed)
                     renaming = nil
                 }
             }
