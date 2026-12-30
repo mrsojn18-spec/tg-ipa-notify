@@ -141,14 +141,7 @@ struct ContentView: View {
         // 与应用页统一：顶部栏 VStack 正常流承载（top 6 / bottom 2），
         // 各源列表并排常驻、整体平移，保留滚动位置；
         // 数据由 SourceStore 按源缓存，非当前源不重复请求。
-        VStack(spacing: 0) {
-            FloatingSegmentHeader(
-                selection: sourceSelection,
-                titles: store.sources.map(\.name),
-                topPadding: 6,
-                bottomPadding: 2
-            )
-
+        ZStack(alignment: .top) {
             GeometryReader { geo in
                 ZStack {
                     ForEach(
@@ -167,7 +160,15 @@ struct ContentView: View {
                 .clipped()
                 .animation(.snappy(duration: 0.38), value: store.selectedIndex)
             }
+
+            FloatingSegmentHeader(
+                selection: sourceSelection,
+                titles: store.sources.map(\.name),
+                topPadding: 6,
+                bottomPadding: 2
+            )
         }
+        .contentMargins(.top, 48, for: .scrollContent)
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
         .navigationLinkIndicatorVisibility(.hidden)
