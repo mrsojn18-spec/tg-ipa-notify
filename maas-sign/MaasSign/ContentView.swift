@@ -306,54 +306,7 @@ struct SourceManagerView: View {
             List {
                 Section("应用源") {
                     ForEach(store.sources) { source in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(source.name)
-                                Text(source.url)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-                            if source.isBuiltIn {
-                                Text("内置")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            if source.id == store.selectedSourceID {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if !source.isBuiltIn {
-                                Button(role: .destructive) {
-                                    store.deleteSource(id: source.id)
-                                } label: {
-                                    Label("删除", systemImage: "trash")
-                                }
-                                .tint(.red)
-
-                                Button("改名") {
-                                    renameText = source.name
-                                    renaming = source
-                                }
-                                .tint(.blue)
-                            }
-                        }
-                        .contextMenu {
-                            if !source.isBuiltIn {
-                                Button("改名") {
-                                    renameText = source.name
-                                    renaming = source
-                                }
-                                Button("删除", role: .destructive) {
-                                    store.deleteSource(id: source.id)
-                                }
-                            }
-                        }
-                        .onTapGesture { store.select(id: source.id) }
+                        sourceRow(source)
                     }
                 }
 
@@ -405,6 +358,69 @@ struct SourceManagerView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }
                 }
+            }
+        }
+    }
+
+
+    private func sourceRow(_ source: AppSource) -> some View {
+        let base = HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(source.name)
+                Text(source.url)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            if source.isBuiltIn {
+                Text("内置")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if source.id == store.selectedSourceID {
+                Image(systemName: "checkmark")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        return base
+            .contentShape(Rectangle())
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                swipeButtons(for: source)
+            }
+            .contextMenu {
+                contextItems(for: source)
+            }
+            .onTapGesture { store.select(id: source.id) }
+    }
+
+    @ViewBuilder
+    private func swipeButtons(for source: AppSource) -> some View {
+        if !source.isBuiltIn {
+            Button(role: .destructive) {
+                store.deleteSource(id: source.id)
+            } label: {
+                Label("删除", systemImage: "trash")
+            }
+            .tint(.red)
+
+            Button("改名") {
+                renameText = source.name
+                renaming = source
+            }
+            .tint(.blue)
+        }
+    }
+
+    @ViewBuilder
+    private func contextItems(for source: AppSource) -> some View {
+        if !source.isBuiltIn {
+            Button("改名") {
+                renameText = source.name
+                renaming = source
+            }
+            Button("删除", role: .destructive) {
+                store.deleteSource(id: source.id)
             }
         }
     }
