@@ -154,9 +154,24 @@ struct GlassSegmentPicker: View {
                         .frame(height: containerHeight)
                 }
                 .frame(height: containerHeight)
+                // 严格裁切在轨道范围内：横向滚动时选中胶囊与文字只在
+                // 轨道内部被裁切，不会再露到轨道外面。
+                .clipShape(Capsule(style: .continuous))
                 .onPreferenceChange(TabFrameKey.self) { newFrames in
                     frames = newFrames
                     relayoutPillIfNeeded()
+                    // 源数量/标题或容器宽度变化后，把选中项重新对齐回
+                    // 可见区并保留左右 3pt 内距。
+                    DispatchQueue.main.async {
+                        minimalScroll(
+                            proxy: proxy,
+                            to: validSelection,
+                            containerWidth: geo.size.width,
+                            contentWidth: layoutMetrics(
+                                container: geo.size.width
+                            ).contentWidth
+                        )
+                    }
                 }
                 .onPreferenceChange(SegmentScrollOffsetKey.self) { newValue in
                     contentMinX = newValue
@@ -251,8 +266,8 @@ struct GlassSegmentPicker: View {
         )
     }
 
-    /// 仅当选中项超出可视范围时做最小滚动，且不带动画，
-    /// 避免滚动动画冲掉胶囊的液态形变动画。放得下时不滚动。
+    /// 仅当选中项（连同左右 3pt 内距）超出可视范围时做最小滚动，
+    /// 且不带动画，避免滚动动画冲掉胶囊的液态形变动画。放得下时不滚动。
     private func minimalScroll(
         proxy: ScrollViewProxy,
         to index: Int,
@@ -265,14 +280,24 @@ struct GlassSegmentPicker: View {
             return
         }
 
+        let margin = horizontalPadding
         let visibleLeft = -contentMinX
         let visibleRight = visibleLeft + containerWidth
+        let paddedLeft = frame.minX - margin
+        let paddedRight = frame.maxX + margin
 
-        guard frame.minX < visibleLeft || frame.maxX > visibleRight else {
+        guard paddedLeft < visibleLeft - 0.5 || paddedRight > visibleRight + 0.5 else {
             return
         }
 
-        let anchor: UnitPoint = frame.minX < visibleLeft ? .leading : .trailing
+        // 以分数锚点对齐：让选中项停在距轨道边缘 3pt 的位置，
+        // 而不是把 tab 边缘直接贴到轨道边缘（会吃掉胶囊内距）。
+        let leading = paddedLeft < visibleLeft - 0.5
+        let span = max(containerWidth - frame.width, 1)
+        let anchor = UnitPoint(
+            x: leading ? margin / span : 1 - margin / span,
+            y: 0.5
+        )
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
