@@ -145,7 +145,9 @@ struct GlassSegmentPicker: View {
                 }
                 .coordinateSpace(name: "segmentViewport")
                 .scrollBounceBehavior(.basedOnSize)
-                .scrollClipDisabled()
+                // 不禁用滚动裁切：选项与选中胶囊必须被轨道可视区裁切，
+                // 横向滚动时不能越出外层轨道。胶囊上下形变在内容
+                // 高度 containerHeight+12 内，不受横向裁切影响。
                 .frame(height: containerHeight + 12)
                 .background {
                     track
