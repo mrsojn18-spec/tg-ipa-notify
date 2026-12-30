@@ -40,6 +40,89 @@ struct SourceApp: Identifiable, Decodable {
 }
 
 
+/// AltStore / Quantum Source v2 外部格式 DTO，仅用于解码转换，
+/// 不替代内部统一模型 SourceApp。
+private struct AltStoreSourceDTO: Decodable {
+    struct App: Decodable {
+        let name: String
+        let subtitle: String?
+        let developerName: String?
+        let iconURL: String?
+        let versions: [Version]?
+    }
+
+    struct Version: Decodable {
+        let absoluteVersion: String?
+        let version: String?
+        let buildVersion: String?
+        let date: String?
+        let downloadURL: String?
+        let size: Double?
+        let minOSVersion: String?
+    }
+
+    let apps: [App]
+}
+
+/// 应用源 JSON 适配层：兼容原有 [SourceApp] 根数组与
+/// AltStore/Quantum v2 根对象（apps 数组）两种格式。
+enum SourceJSONAdapter {
+    static func decode(_ data: Data) throws -> [SourceApp] {
+        if let apps = try? JSONDecoder().decode([SourceApp].self, from: data) {
+            return apps
+        }
+        let dto = try JSONDecoder().decode(AltStoreSourceDTO.self, from: data)
+        return dto.apps.map(convert)
+    }
+
+    private static func convert(_ app: AltStoreSourceDTO.App) -> SourceApp {
+        let versions = app.versions ?? []
+        // 优先选取存在有效 HTTP/HTTPS 下载地址的版本。
+        let picked = versions.first(where: { validDownloadURL($0.downloadURL) != nil })
+            ?? versions.first
+        let download = validDownloadURL(picked?.downloadURL)
+
+        let versionText = picked?.absoluteVersion
+            ?? picked?.version
+            ?? "—"
+        let sizeText: String
+        if let size = picked?.size, size > 0 {
+            sizeText = ByteCountFormatter.string(
+                fromByteCount: Int64(size),
+                countStyle: .file
+            )
+        } else {
+            sizeText = "—"
+        }
+
+        return SourceApp(
+            name: app.name,
+            subtitle: app.subtitle ?? app.developerName ?? "",
+            icon: app.iconURL ?? "",
+            version: versionText,
+            date: picked?.date ?? "",
+            size: sizeText,
+            // 缺失时不编造最低系统版本。
+            min_os: picked?.minOSVersion ?? "—",
+            source: "altstore",
+            // 无下载链接时不生成下载按钮：可展示，不可下载/批量选择。
+            // 不把源站地址冒充作者仓库/官网。
+            buttons: download.map { [["下载 IPA", $0.absoluteString]] } ?? []
+        )
+    }
+
+    private static func validDownloadURL(_ string: String?) -> URL? {
+        guard let string,
+              let url = URL(string: string),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              url.host != nil
+        else { return nil }
+        return url
+    }
+}
+
+
 /// 应用源模型。选中项存 id 不存下标，增删后身份稳定。
 struct AppSource: Identifiable, Codable, Equatable {
     enum Kind: String, Codable {
@@ -280,7 +363,7 @@ final class SourceStore: ObservableObject {
             throw SourceError.httpStatus(http.statusCode)
         }
         do {
-            return try JSONDecoder().decode([SourceApp].self, from: data)
+            return try SourceJSONAdapter.decode(data)
         } catch {
             throw SourceError.invalidJSON
         }
