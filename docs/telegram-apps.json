@@ -1,10 +1,10 @@
 [
   {
     "name": "jinsb",
-    "subtitle": "jinsb_1.0.1_秋名山.ipa",
-    "icon": "",
-    "version": "1.0.1",
-    "date": "2026-12-30T16:17:09+00:00",
+    "subtitle": "jinsb-105.ipa",
+    "icon": "https://cdn5.telesco.pe/file/JLgQdVkTpCFHLe5ja68Os-XC5v1EJotov1KUyrQmIEIGmthbpZ6gR8oFRu3Amn_7Uy3GNokphOyIhnelq8Fm0sLII-zLlQ1EhpWePKMGC_DWBnqSb-bD0EIspTEuUq5aWF7AvRtzll-tIORiVfJk_qm6loBIVzCfS8a6qdQaLayItYb8LhayOrZuPE4tv74Gf9rNQPjUphrZ0feftJJdp8MUyfz6NafG7tXXVcvCfBhIga30lmegwu87l_cFPY7fA0duuzf5TmRuRuzpNueF_RKKJ-6GDV_G__4_s9xBOUSGvMeBk-va-rXW3ESAhqE2dMKXFaZkDr7de55KbH9hdA.jpg",
+    "version": "",
+    "date": "2026-12-30T16:44:07+00:00",
     "size": "2.7 MB",
     "min_os": "",
     "source": "tg",
@@ -17,11 +17,35 @@
       ],
       [
         "Telegram",
-        "https://t.me/ae86_ok/7003",
+        "https://t.me/ae86_ok/7008",
         ""
       ]
     ],
-    "search": "jinsb_1.0.1_秋名山.ipa"
+    "search": "jinsb-105.ipa"
+  },
+  {
+    "name": "Facet",
+    "subtitle": "Facet_0.4.6.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
+    "version": "0.4.6",
+    "date": "2026-12-30T16:34:42+00:00",
+    "size": "4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/facet-search/id6834667653?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7005",
+        ""
+      ]
+    ],
+    "search": "facet_0.4.6.ipa"
   },
   {
     "name": "jinsb x1",
@@ -295,25 +319,6 @@
       ]
     ],
     "search": "iap2loc-ios-bundled_0.2.5_秋名山.ipa"
-  },
-  {
-    "name": "Facet 仅支持",
-    "subtitle": "Facet_0.4.5_仅支持iOS27.0-27.2.1.ipa",
-    "icon": "",
-    "version": "0.4.5",
-    "date": "2026-12-29T18:12:58+00:00",
-    "size": "4 MB",
-    "min_os": "27.0",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6976",
-        ""
-      ]
-    ],
-    "search": "facet_0.4.5_仅支持ios27.0-27.2.1.ipa"
   },
   {
     "name": "ifont",
