@@ -166,8 +166,13 @@ struct ContentView: View {
                 .clipped()
                 .animation(.snappy(duration: 0.38), value: store.selectedIndex)
             }
+            FloatingSegmentHeader(
+                selection: sourceSelection,
+                titles: store.sources.map(\.name),
+                topPadding: 6,
+                bottomPadding: 2
+            )
         }
-        .ignoresSafeArea(.container, edges: [.top, .bottom])
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
         .navigationLinkIndicatorVisibility(.hidden)
@@ -270,17 +275,11 @@ struct ContentView: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 }
-            } header: {
-                FloatingSegmentHeader(
-                    selection: sourceSelection,
-                    titles: store.sources.map(\.name),
-                    topPadding: 0,
-                    bottomPadding: 0
-                )
             }
         }
         .listStyle(.plain)
         .ignoresSafeArea(.container, edges: [.top, .bottom])
+        .contentMargins(.top, 48, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load(source, force: true) }
