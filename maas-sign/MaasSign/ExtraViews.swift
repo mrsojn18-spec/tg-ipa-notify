@@ -809,10 +809,17 @@ struct SignedAppsView: View {
                     row(record)
                         .swipeDelete { library.delete(record) }
                 }
+            } header: {
+                FloatingSegmentHeader(
+                    selection: $segment,
+                    titles: appSegmentTitles,
+                    topPadding: 0,
+                    bottomPadding: 0
+                )
             }
         }
         .listStyle(.plain)
-        .contentMargins(.top, 48, for: .scrollContent)
+        .ignoresSafeArea(.container, edges: .bottom)
         .scrollContentBackground(.hidden)
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
@@ -1657,12 +1664,6 @@ struct AppsTabView: View {
                     .animation(.snappy(duration: 0.38), value: segment)
                 }
 
-                FloatingSegmentHeader(
-                    selection: $segment,
-                    titles: appSegmentTitles,
-                    topPadding: 6,
-                    bottomPadding: 2
-                )
             }
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
@@ -1732,10 +1733,17 @@ struct UnsignedAppsView: View {
                         Text(message).textSecondary(.caption)
                     }
                 }
+            } header: {
+                FloatingSegmentHeader(
+                    selection: $segment,
+                    titles: appSegmentTitles,
+                    topPadding: 0,
+                    bottomPadding: 0
+                )
             }
         }
         .listStyle(.plain)
-        .contentMargins(.top, 48, for: .scrollContent)
+        .ignoresSafeArea(.container, edges: .bottom)
         .scrollContentBackground(.hidden)
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
