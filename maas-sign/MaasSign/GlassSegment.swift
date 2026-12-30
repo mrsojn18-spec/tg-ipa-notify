@@ -623,147 +623,106 @@ private struct LiquidPill: Shape, Animatable {
     }
 
     func path(in rect: CGRect) -> Path {
-        let centerY = rect.midY
-
+        let baseCenterY = rect.midY
         let halfHeight = min(
             max(geometry.height / 2, 7),
             rect.height / 2
         )
-
         let halfWidth = max(geometry.width / 2, 10)
-
-        // 拉伸只允许向外，不允许左右端互相穿越。
+        // 限制横向牵引，避免左右轮廓互相穿越。
         let maxExtension = min(halfWidth * 0.28, 18)
-
         let leftExtension = min(
             max(geometry.leftExtension, 0),
             maxExtension
         )
-
         let rightExtension = min(
             max(geometry.rightExtension, 0),
             maxExtension
         )
-
         let left = geometry.centerX - halfWidth - leftExtension
         let right = geometry.centerX + halfWidth + rightExtension
-
         let actualWidth = max(right - left, 20)
-
-        // 静止时 height=34，radius=17，与外框半径 20 内距 3 严格同心；
-        // 动画时 height 增大，半径随之增大，保留液态鼓包不裁剪。
-        let radius = min(
-            halfHeight,
-            actualWidth / 2
-        )
-
+        // 上下边缘形变。
         let topCurve = min(max(geometry.topCurve, -3), 3)
         let bottomCurve = min(max(geometry.bottomCurve, -3), 3)
-
-        let top = centerY - halfHeight - topCurve
-        let bottom = centerY + halfHeight + bottomCurve
-
+        let top = baseCenterY - halfHeight - topCurve
+        let bottom = baseCenterY + halfHeight + bottomCurve
+        // 以实际上下边缘计算圆角半径。
+        // 静止状态 height = 34，半径 = 17。
+        let actualHalfHeight = max((bottom - top) / 2, 1)
+        let centerY = (top + bottom) / 2
+        let radius = min(
+            actualHalfHeight,
+            actualWidth / 2
+        )
         let leftBulge = min(
             max(geometry.leftBulge, 0),
-            halfHeight * 0.75
+            actualHalfHeight * 0.75
         )
-
         let rightBulge = min(
             max(geometry.rightBulge, 0),
-            halfHeight * 0.75
+            actualHalfHeight * 0.75
         )
-
-        let topEdgeY = top + topCurve * 0.35
-        let bottomEdgeY = bottom - bottomCurve * 0.35
-
-        let topLeft = CGPoint(x: left + radius, y: topEdgeY)
-        let topRight = CGPoint(x: right - radius, y: topEdgeY)
-
-        let bottomRight = CGPoint(x: right - radius, y: bottomEdgeY)
-        let bottomLeft = CGPoint(x: left + radius, y: bottomEdgeY)
-
+        // 四分之一圆的三次贝塞尔控制点系数。
+        let k: CGFloat = 0.5522847498
+        let topLeft = CGPoint(x: left + radius, y: top)
+        let topRight = CGPoint(x: right - radius, y: top)
+        let bottomRight = CGPoint(x: right - radius, y: bottom)
+        let bottomLeft = CGPoint(x: left + radius, y: bottom)
         var path = Path()
-
         path.move(to: topLeft)
-
-        // 上边缘。
-        path.addCurve(
-            to: topRight,
-            control1: CGPoint(
-                x: left + actualWidth * 0.36,
-                y: top
-            ),
-            control2: CGPoint(
-                x: right - actualWidth * 0.36,
-                y: top
-            )
-        )
-
-        // 右侧上半段。
+        // 上边缘：保持水平、平滑。
+        path.addLine(to: topRight)
+        // 右上圆弧。
         path.addCurve(
             to: CGPoint(x: right, y: centerY),
             control1: CGPoint(
-                x: right - radius * 0.15 + rightBulge * 0.25,
-                y: topEdgeY
+                x: right - radius + radius * k,
+                y: top
             ),
             control2: CGPoint(
                 x: right + rightBulge,
-                y: centerY - halfHeight * 0.48
+                y: centerY - radius + radius * k
             )
         )
-
-        // 右侧下半段。
+        // 右下圆弧。
         path.addCurve(
             to: bottomRight,
             control1: CGPoint(
                 x: right + rightBulge,
-                y: centerY + halfHeight * 0.48
+                y: centerY + radius - radius * k
             ),
             control2: CGPoint(
-                x: right - radius * 0.15 + rightBulge * 0.25,
-                y: bottomEdgeY
+                x: right - radius + radius * k,
+                y: bottom
             )
         )
-
         // 下边缘。
-        path.addCurve(
-            to: bottomLeft,
-            control1: CGPoint(
-                x: right - actualWidth * 0.36,
-                y: bottom
-            ),
-            control2: CGPoint(
-                x: left + actualWidth * 0.36,
-                y: bottom
-            )
-        )
-
-        // 左侧下半段。
+        path.addLine(to: bottomLeft)
+        // 左下圆弧。
         path.addCurve(
             to: CGPoint(x: left, y: centerY),
             control1: CGPoint(
-                x: left + radius * 0.15 - leftBulge * 0.25,
-                y: bottomEdgeY
+                x: left + radius - radius * k,
+                y: bottom
             ),
             control2: CGPoint(
                 x: left - leftBulge,
-                y: centerY + halfHeight * 0.48
+                y: centerY + radius - radius * k
             )
         )
-
-        // 左侧上半段。
+        // 左上圆弧。
         path.addCurve(
             to: topLeft,
             control1: CGPoint(
                 x: left - leftBulge,
-                y: centerY - halfHeight * 0.48
+                y: centerY - radius + radius * k
             ),
             control2: CGPoint(
-                x: left + radius * 0.15 - leftBulge * 0.25,
-                y: topEdgeY
+                x: left + radius - radius * k,
+                y: top
             )
         )
-
         path.closeSubpath()
         return path
     }
