@@ -166,8 +166,8 @@ struct ContentView: View {
                 .clipped()
                 .animation(.snappy(duration: 0.38), value: store.selectedIndex)
             }
-
         }
+        .ignoresSafeArea(.container, edges: [.top, .bottom])
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
         .navigationLinkIndicatorVisibility(.hidden)
@@ -280,7 +280,6 @@ struct ContentView: View {
             }
         }
         .listStyle(.plain)
-        .ignoresSafeArea(.container, edges: .bottom)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.load(source, force: true) }

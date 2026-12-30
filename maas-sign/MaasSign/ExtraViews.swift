@@ -819,7 +819,6 @@ struct SignedAppsView: View {
             }
         }
         .listStyle(.plain)
-        .ignoresSafeArea(.container, edges: .bottom)
         .scrollContentBackground(.hidden)
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
@@ -1663,8 +1662,8 @@ struct AppsTabView: View {
                     .clipped()
                     .animation(.snappy(duration: 0.38), value: segment)
                 }
-
             }
+            .ignoresSafeArea(.container, edges: [.top, .bottom])
             .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
             .topEdgeBlur()
@@ -1743,7 +1742,6 @@ struct UnsignedAppsView: View {
             }
         }
         .listStyle(.plain)
-        .ignoresSafeArea(.container, edges: .bottom)
         .scrollContentBackground(.hidden)
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
