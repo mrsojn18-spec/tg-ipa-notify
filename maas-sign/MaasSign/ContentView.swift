@@ -354,6 +354,7 @@ struct SourceManagerView: View {
                             }
                         }
                         .onTapGesture { store.select(id: source.id) }
+                    }
                 }
 
                 Section("添加应用源") {
