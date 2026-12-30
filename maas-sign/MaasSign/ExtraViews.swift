@@ -824,19 +824,21 @@ struct SignedAppsView: View {
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if editing {
-                    Button("删除所选", role: .destructive) {
-                        for record in library.records where selection.contains(record.id) {
-                            library.delete(record)
+            if segment == 1 {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if editing {
+                        Button("删除所选", role: .destructive) {
+                            for record in library.records where selection.contains(record.id) {
+                                library.delete(record)
+                            }
+                            selection = []
+                            editing = false
                         }
-                        selection = []
-                        editing = false
                     }
-                }
-                Button(editing ? "完成" : "选择") {
-                    editing.toggle()
-                    if !editing { selection = [] }
+                    Button(editing ? "完成" : "选择") {
+                        editing.toggle()
+                        if !editing { selection = [] }
+                    }
                 }
             }
         }
@@ -1748,9 +1750,11 @@ struct UnsignedAppsView: View {
         .topEdgeBlur()
         .background(Color(.systemGroupedBackground))
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { importing = true } label: {
-                    Image(systemName: "plus")
+            if segment == 0 {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { importing = true } label: {
+                        Image(systemName: "plus")
+                    }
                 }
             }
         }

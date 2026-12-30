@@ -63,13 +63,15 @@ struct BatchView: View {
         .topEdgeBlur()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("从应用源添加") { showSourcePicker = true }
-                    Button("从本地文件添加") { showFilePicker = true }
-                    Button("批量设置") { queue.showSettings = true }
-                } label: {
-                    Image(systemName: "plus.circle.fill")
+            if segment == 2 {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("从应用源添加") { showSourcePicker = true }
+                        Button("从本地文件添加") { showFilePicker = true }
+                        Button("批量设置") { queue.showSettings = true }
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                    }
                 }
             }
         }
