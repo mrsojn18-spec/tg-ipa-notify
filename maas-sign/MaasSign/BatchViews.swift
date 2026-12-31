@@ -51,7 +51,7 @@ struct BatchView: View {
         }
         .listStyle(.plain)
         .ignoresSafeArea(.container, edges: [.top, .bottom])
-        .contentMargins(.top, 48, for: .scrollContent)
+        .contentMargins(.top, 144, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
         .topEdgeBlur()
