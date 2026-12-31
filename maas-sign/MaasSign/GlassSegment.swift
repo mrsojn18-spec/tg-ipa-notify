@@ -165,12 +165,13 @@ struct GlassSegmentPicker: View {
                 // 横向滚动时不能越出外层轨道。胶囊上下形变在内容
                 // 高度 containerHeight+12 内，不受横向裁切影响。
                 .frame(height: containerHeight + 12)
-                .padding(.horizontal, viewportInset)
-                // 消失边缘按绿色胶囊弧边裁：遮罩就是一条与胶囊
-                // 同高（34）的胶囊形，左右两端是完整半圆弧，
-                // 选项滑到边沿弧线消失。之前用圆角矩形裁 52 高
-                // 的滚动区，中间还剩一段竖直边，看着还是竖线。
-                .clipShape(EndArcClip(height: segmentHeight))
+                // 根源：滚动区左右内缩后，它自己的矩形裁切在
+                // 内缩处先竖直切掉内容，外层再怎么弧线裁也
+                // 补不回来。所以滚动区铺满全宽，只用一条内缩
+                // 6、高 34、两端半圆弧的裁切形切消失边缘。
+                .clipShape(
+                    EndArcClip(height: segmentHeight, inset: viewportInset)
+                )
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
                     // 负 padding 会让玻璃效果采样错位、轨道发白。
@@ -883,7 +884,9 @@ struct FloatingSegmentHeader: View {
 /// 胶囊形，左右两端完整半圆弧。
 private struct EndArcClip: Shape {
     let height: CGFloat
-    func path(in rect: CGRect) -> Path {
+    let inset: CGFloat
+    func path(in fullRect: CGRect) -> Path {
+        let rect = fullRect.insetBy(dx: inset, dy: 0)
         let y = rect.midY - height / 2
         let r = height / 2
         var path = Path()
