@@ -1,5 +1,29 @@
 [
   {
+    "name": "BiliFast",
+    "subtitle": "BiliBili 第三方客户端，还是熟悉的味道，就是快了亿点点",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliFast/icon.webp",
+    "version": "1.7.0-1",
+    "date": "2026-12-31T04:44:46Z",
+    "size": "18.9 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/KaiC5504/BiliFast/releases/download/v1.7.0-1/BiliFast-1.7.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/KaiC5504/BiliFast",
+        ""
+      ]
+    ],
+    "search": "bilifast"
+  },
+  {
     "name": "Facet",
     "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
@@ -1760,30 +1784,6 @@
       ]
     ],
     "search": "armsx2"
-  },
-  {
-    "name": "BiliFast",
-    "subtitle": "BiliBili 第三方客户端，还是熟悉的味道，就是快了亿点点",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliFast/icon.webp",
-    "version": "1.6.2-1",
-    "date": "2026-12-20T10:01:04Z",
-    "size": "18.9 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/KaiC5504/BiliFast/releases/download/v1.6.2-1/BiliFast-1.6.2.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/KaiC5504/BiliFast",
-        ""
-      ]
-    ],
-    "search": "bilifast"
   },
   {
     "name": "CarCanvas",
