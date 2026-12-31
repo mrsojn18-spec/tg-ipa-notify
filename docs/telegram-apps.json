@@ -1,5 +1,67 @@
 [
   {
+    "name": "CardAtlas",
+    "subtitle": "CardAtlas-101_秋名山.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e0/84/f9/e084f9c1-37d9-e4df-fa12-c186fe4210ea/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/100x100bb.jpg",
+    "version": "",
+    "date": "2026-12-31T11:25:25+00:00",
+    "size": "10.8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/cardatlas/id6760248585?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7037",
+        ""
+      ]
+    ],
+    "search": "cardatlas-101_秋名山.ipa"
+  },
+  {
+    "name": "CardAtlas hotd only",
+    "subtitle": "CardAtlas-hotd0g-only-101_秋名山.ipa",
+    "icon": "",
+    "version": "",
+    "date": "2026-12-31T11:25:25+00:00",
+    "size": "10.8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7037",
+        ""
+      ]
+    ],
+    "search": "cardatlas-hotd0g-only-101_秋名山.ipa"
+  },
+  {
+    "name": "CardAtlas 101",
+    "subtitle": "CardAtlas-unsigned_101_秋名山.ipa",
+    "icon": "",
+    "version": "",
+    "date": "2026-12-31T11:25:25+00:00",
+    "size": "10.7 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7037",
+        ""
+      ]
+    ],
+    "search": "cardatlas-unsigned_101_秋名山.ipa"
+  },
+  {
     "name": "Facet",
     "subtitle": "Facet_0.4.12.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
