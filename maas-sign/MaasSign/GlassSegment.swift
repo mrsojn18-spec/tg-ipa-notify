@@ -166,13 +166,14 @@ struct GlassSegmentPicker: View {
                 // 高度 containerHeight+12 内，不受横向裁切影响。
                 .frame(height: containerHeight + 12)
                 .padding(.horizontal, viewportInset)
-                // 消失边缘按绿色胶囊曲率裁（圆角半径=胶囊半高），
-                // 左右是弧线消失，不是竖线切掉。
-                .clipShape(
-                    RoundedRectangle(
-                        cornerRadius: segmentHeight / 2, style: .continuous
-                    )
-                )
+                // 消失边缘按绿色胶囊弧边裁：遮罩就是一条与胶囊
+                // 同高（34）的胶囊形，左右两端是完整半圆弧，
+                // 选项滑到边沿弧线消失。之前用圆角矩形裁 52 高
+                // 的滚动区，中间还剩一段竖直边，看着还是竖线。
+                .mask {
+                    Capsule(style: .continuous)
+                        .frame(height: segmentHeight)
+                }
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
                     // 负 padding 会让玻璃效果采样错位、轨道发白。
@@ -425,34 +426,51 @@ struct GlassSegmentPicker: View {
             Capsule()
                 .fill(.clear)
                 .glassEffect(.regular.tint(.white.opacity(0.45)), in: Capsule())
-                .overlay { endArcs }
+                .overlay { trackOutline }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         } else {
             Capsule()
                 .fill(.ultraThinMaterial)
-                .overlay { endArcs }
+                .overlay { trackOutline }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         }
     }
 
+    /// 按系统底栏复刻：整圈一层极淡描边打底，左右半圆再
+    /// 叠一层深的，上下直边只剩极淡那层、两端明显更黑。
+    private var trackOutline: some View {
+        ZStack {
+            Capsule(style: .continuous)
+                .strokeBorder(Color.black.opacity(0.12), lineWidth: 0.8)
+            endArcs
+        }
+    }
+
     /// 只描左右两个半圆弧，上下直边不描黑（像系统底栏两端）。
+    /// 两个半圆必须分开两条 Path 画：同一条 Path 里画第二个弧，
+    /// 系统会自动连一条直线把两个弧接起来，上下就又黑了。
     private var endArcs: some View {
         GeometryReader { geo in
             let r = geo.size.height / 2
-            Path { path in
-                path.addArc(
-                    center: CGPoint(x: r, y: r), radius: r - 0.4,
-                    startAngle: .degrees(90), endAngle: .degrees(270),
-                    clockwise: false
-                )
-                path.addArc(
-                    center: CGPoint(x: geo.size.width - r, y: r),
-                    radius: r - 0.4,
-                    startAngle: .degrees(-90), endAngle: .degrees(90),
-                    clockwise: false
-                )
+            ZStack {
+                Path { path in
+                    path.addArc(
+                        center: CGPoint(x: r, y: r), radius: r - 0.5,
+                        startAngle: .degrees(90), endAngle: .degrees(270),
+                        clockwise: false
+                    )
+                }
+                .stroke(Color.black.opacity(0.45), lineWidth: 1)
+                Path { path in
+                    path.addArc(
+                        center: CGPoint(x: geo.size.width - r, y: r),
+                        radius: r - 0.5,
+                        startAngle: .degrees(-90), endAngle: .degrees(90),
+                        clockwise: false
+                    )
+                }
+                .stroke(Color.black.opacity(0.45), lineWidth: 1)
             }
-            .stroke(Color.black.opacity(0.28), lineWidth: 0.8)
         }
     }
 
