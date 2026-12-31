@@ -34,6 +34,30 @@
     "search": "douduo"
   },
   {
+    "name": "VeneraNext",
+    "subtitle": "跨平台漫画阅读器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Venera-Next/icon.webp",
+    "version": "1.22.0",
+    "date": "2026-12-31T16:01:29Z",
+    "size": "21.4 MB",
+    "min_os": "14.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/CyrilPeng/Venera-Next/releases/download/v1.22.0/VeneraNext-ios-1.22.0%2B261.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/CyrilPeng/Venera-Next",
+        ""
+      ]
+    ],
+    "search": "veneranext"
+  },
+  {
     "name": "Nuvio",
     "subtitle": "Open-source media client for your own sources",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Nuvio/icon.webp",
@@ -1650,30 +1674,6 @@
       ]
     ],
     "search": "gestaltx"
-  },
-  {
-    "name": "VeneraNext",
-    "subtitle": "跨平台漫画阅读器",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Venera-Next/icon.webp",
-    "version": "1.21.0",
-    "date": "2026-12-22T12:14:47Z",
-    "size": "21.2 MB",
-    "min_os": "14.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/CyrilPeng/Venera-Next/releases/download/v1.21.0/VeneraNext-ios-1.21.0%2B260.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/CyrilPeng/Venera-Next",
-        ""
-      ]
-    ],
-    "search": "veneranext"
   },
   {
     "name": "LiquidGlassHelper",
