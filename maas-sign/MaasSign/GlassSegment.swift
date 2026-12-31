@@ -170,7 +170,7 @@ struct GlassSegmentPicker: View {
                 // 补不回来。所以滚动区铺满全宽，只用一条内缩
                 // 6、高 34、两端半圆弧的裁切形切消失边缘。
                 .clipShape(
-                    EndArcClip(height: segmentHeight, inset: viewportInset)
+                    EndArcClip(height: containerHeight + 16, inset: viewportInset)
                 )
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
@@ -179,9 +179,8 @@ struct GlassSegmentPicker: View {
                         .frame(width: geo.size.width, height: containerHeight)
                 }
                 .frame(height: containerHeight)
-                // 严格裁切在轨道范围内：横向滚动时选中胶囊与文字只在
-                // 轨道内部被裁切，不会再露到轨道外面。
-                .clipShape(Capsule())
+                // 不再整器胶囊裁切：它会把切换时胶囊上下冲出
+                // 轨道的形变切掉。左右消失已由 EndArcClip 裁。
                 .scaleEffect(isPressing ? 1.03 : 1)
                 .animation(.snappy(duration: 0.25), value: isPressing)
                 .simultaneousGesture(
@@ -570,8 +569,8 @@ struct GlassSegmentPicker: View {
         // 向左：左端牵引更明显，右端形成拖尾。
         let stretched = PillGeometry(
             centerX: currentPill.centerX + delta / 2,
-            width: (currentPill.width + frame.width) / 2 + 8,
-            height: segmentHeight + 8,
+            width: (currentPill.width + frame.width) / 2 + 18,
+            height: segmentHeight + 18,
             leftExtension: movingRight ? travel * 0.35 : travel,
             rightExtension: movingRight ? travel : travel * 0.35,
             leftBulge: movingRight ? bulge * 0.35 : bulge,
