@@ -1,5 +1,29 @@
 [
   {
+    "name": "Facet",
+    "subtitle": "Facet_0.4.9.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
+    "version": "0.4.9",
+    "date": "2026-12-31T03:27:34+00:00",
+    "size": "4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/facet-search/id6834667653?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7017",
+        ""
+      ]
+    ],
+    "search": "facet_0.4.9.ipa"
+  },
+  {
     "name": "小红书",
     "subtitle": "小红书_9.61.2_红薯液态1.9_秋名山.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8f/6d/ca/8f6dcab7-4888-a7ef-3846-51463b23df26/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
@@ -89,25 +113,6 @@
       ]
     ],
     "search": "jinsb-108_秋名山.ipa"
-  },
-  {
-    "name": "Facet 仅支持",
-    "subtitle": "Facet_0.4.7-181_仅支持27.0-27.2.1.ipa",
-    "icon": "",
-    "version": "0.4.7-181",
-    "date": "2026-12-30T17:19:44+00:00",
-    "size": "4 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/7011",
-        ""
-      ]
-    ],
-    "search": "facet_0.4.7-181_仅支持27.0-27.2.1.ipa"
   },
   {
     "name": "jinsb x1",
