@@ -1,5 +1,29 @@
 [
   {
+    "name": "Facet",
+    "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
+    "version": "0.4.9",
+    "date": "2026-12-31T03:08:20Z",
+    "size": "4.0 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huami1314/Facet/releases/download/v0.4.9/Facet_0.4.9.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/huami1314/Facet",
+        ""
+      ]
+    ],
+    "search": "facet"
+  },
+  {
     "name": "TiebaPure",
     "subtitle": "基于 SwiftUI 的第三方百度贴吧客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TiebaPure/icon.webp",
@@ -22,30 +46,6 @@
       ]
     ],
     "search": "tiebapure"
-  },
-  {
-    "name": "Facet",
-    "subtitle": "Customize Apple Wallet card faces, app icons and iOS system features",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Facet/icon.webp",
-    "version": "0.4.8",
-    "date": "2026-12-30T20:09:16Z",
-    "size": "4.0 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/huami1314/Facet/releases/download/v0.4.8/Facet_0.4.8.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/huami1314/Facet",
-        ""
-      ]
-    ],
-    "search": "facet"
   },
   {
     "name": "GlobalRefresh",
