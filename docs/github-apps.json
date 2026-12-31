@@ -1,5 +1,34 @@
 [
   {
+    "name": "Nuvio",
+    "subtitle": "Open-source media client for your own sources",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Nuvio/icon.webp",
+    "version": "1.1.0",
+    "date": "2026-12-31T11:31:20Z",
+    "size": "89.5 MB",
+    "min_os": "16.1",
+    "source": "alt",
+    "website": "https://nuvio.tv",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/NuvioMedia/NuvioMobile/releases/download/1.1.0/nuvio-1.1.0-full-release.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://nuvio.tv",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/NuvioMedia/NuvioMobile",
+        ""
+      ]
+    ],
+    "search": "nuvio"
+  },
+  {
     "name": "GuoDuo",
     "subtitle": "原生 SwiftUI 红果短剧客户端，适配折叠屏与 iPad",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GuoDuo/icon.webp",
@@ -2838,35 +2867,6 @@
       ]
     ],
     "search": "locus"
-  },
-  {
-    "name": "Nuvio",
-    "subtitle": "Open-source media client for your own sources",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Nuvio/icon.webp",
-    "version": "1.0.1",
-    "date": "2026-11-21T14:50:47Z",
-    "size": "66.7 MB",
-    "min_os": "16.1",
-    "source": "alt",
-    "website": "https://nuvio.tv",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/NuvioMedia/NuvioMobile/releases/download/1.0.1/nuvio-1.0.1-full-release.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://nuvio.tv",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/NuvioMedia/NuvioMobile",
-        ""
-      ]
-    ],
-    "search": "nuvio"
   },
   {
     "name": "Fladder",
