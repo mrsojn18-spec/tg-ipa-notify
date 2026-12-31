@@ -797,20 +797,58 @@ private struct LiquidPill: Shape, Animatable {
         let bottomRight = CGPoint(x: right - radius, y: bottom)
         let bottomLeft = CGPoint(x: left + radius, y: bottom)
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX + r, y: y))
-        path.addLine(to: CGPoint(x: rect.maxX - r, y: y))
-        path.addArc(
-            center: CGPoint(x: rect.maxX - r, y: rect.midY),
-            radius: r,
-            startAngle: .degrees(-90), endAngle: .degrees(90),
-            clockwise: false
+        path.move(to: topLeft)
+        // 上边缘：保持水平、平滑。
+        path.addLine(to: topRight)
+        // 右上圆弧。
+        path.addCurve(
+            to: CGPoint(x: right, y: centerY),
+            control1: CGPoint(
+                x: right - radius + radius * k,
+                y: top
+            ),
+            control2: CGPoint(
+                x: right + rightBulge,
+                y: centerY - radius + radius * k
+            )
         )
-        path.addLine(to: CGPoint(x: rect.minX + r, y: y + height))
-        path.addArc(
-            center: CGPoint(x: rect.minX + r, y: rect.midY),
-            radius: r,
-            startAngle: .degrees(90), endAngle: .degrees(270),
-            clockwise: false
+        // 右下圆弧。
+        path.addCurve(
+            to: bottomRight,
+            control1: CGPoint(
+                x: right + rightBulge,
+                y: centerY + radius - radius * k
+            ),
+            control2: CGPoint(
+                x: right - radius + radius * k,
+                y: bottom
+            )
+        )
+        // 下边缘。
+        path.addLine(to: bottomLeft)
+        // 左下圆弧。
+        path.addCurve(
+            to: CGPoint(x: left, y: centerY),
+            control1: CGPoint(
+                x: left + radius - radius * k,
+                y: bottom
+            ),
+            control2: CGPoint(
+                x: left - leftBulge,
+                y: centerY + radius - radius * k
+            )
+        )
+        // 左上圆弧。
+        path.addCurve(
+            to: topLeft,
+            control1: CGPoint(
+                x: left - leftBulge,
+                y: centerY - radius + radius * k
+            ),
+            control2: CGPoint(
+                x: left + radius - radius * k,
+                y: top
+            )
         )
         path.closeSubpath()
         return path
@@ -842,25 +880,26 @@ struct FloatingSegmentHeader: View {
 
 
 /// 消失边缘裁切形：在滚动区（高 52）中间裁一条高 34 的
-/// 胶囊形，左右两端完整半圆弧。mask 实测裁出来还是竖线，
-/// 改用明确的 Shape 路径裁。
+/// 胶囊形，左右两端完整半圆弧。
 private struct EndArcClip: Shape {
     let height: CGFloat
     func path(in rect: CGRect) -> Path {
         let y = rect.midY - height / 2
         let r = height / 2
         var path = Path()
-        path.addArc(
-            center: CGPoint(x: rect.minX + r, y: rect.midY),
-            radius: r,
-            startAngle: .degrees(90), endAngle: .degrees(270),
-            clockwise: false
-        )
+        path.move(to: CGPoint(x: rect.minX + r, y: y))
         path.addLine(to: CGPoint(x: rect.maxX - r, y: y))
         path.addArc(
             center: CGPoint(x: rect.maxX - r, y: rect.midY),
             radius: r,
             startAngle: .degrees(-90), endAngle: .degrees(90),
+            clockwise: false
+        )
+        path.addLine(to: CGPoint(x: rect.minX + r, y: y + height))
+        path.addArc(
+            center: CGPoint(x: rect.minX + r, y: rect.midY),
+            radius: r,
+            startAngle: .degrees(90), endAngle: .degrees(270),
             clockwise: false
         )
         path.closeSubpath()
