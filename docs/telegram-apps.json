@@ -1,5 +1,53 @@
 [
   {
+    "name": "Facet",
+    "subtitle": "Facet_0.4.12.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
+    "version": "0.4.12",
+    "date": "2026-12-31T09:29:04+00:00",
+    "size": "4.1 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/facet-search/id6834667653?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7029",
+        ""
+      ]
+    ],
+    "search": "facet_0.4.12.ipa"
+  },
+  {
+    "name": "WCLab",
+    "subtitle": "WCLab_2.0.6.ipa",
+    "icon": "",
+    "version": "2.0.6",
+    "date": "2026-12-31T09:28:59+00:00",
+    "size": "1.1 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/huami1314/WCLab",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7027",
+        ""
+      ]
+    ],
+    "search": "wclab_2.0.6.ipa"
+  },
+  {
     "name": "Cyanide",
     "subtitle": "Cyanide-2.0.11-beta9.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
@@ -22,30 +70,6 @@
       ]
     ],
     "search": "cyanide-2.0.11-beta9.ipa"
-  },
-  {
-    "name": "Facet",
-    "subtitle": "Facet_0.4.9.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/7d/6f/647d6f9a-0efe-a216-187a-5076ccf57d4b/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/100x100bb.jpg",
-    "version": "0.4.9",
-    "date": "2026-12-31T03:27:34+00:00",
-    "size": "4 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "App Store",
-        "https://apps.apple.com/cn/app/facet-search/id6834667653?uo=4",
-        "official"
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/7017",
-        ""
-      ]
-    ],
-    "search": "facet_0.4.9.ipa"
   },
   {
     "name": "小红书",
