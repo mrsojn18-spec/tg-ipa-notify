@@ -1659,6 +1659,7 @@ struct AppsTabView: View {
                     .clipped()
                     .animation(.snappy(duration: 0.38), value: segment)
                 }
+                .ignoresSafeArea(.container, edges: [.top, .bottom])
                 FloatingSegmentHeader(
                     selection: $segment,
                     titles: appSegmentTitles,
