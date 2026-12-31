@@ -305,46 +305,34 @@ struct GlassSegmentPicker: View {
         containerWidth: CGFloat,
         contentWidth: CGFloat
     ) {
-        guard contentWidth > containerWidth + 0.5,
-              let frame = frames[index]
-        else {
+        guard contentWidth > containerWidth + 0.5 else {
             return
         }
 
-        let margin = horizontalPadding
-        let visibleLeft = -contentMinX
-        let visibleRight = visibleLeft + containerWidth
-        let paddedLeft = frame.minX - margin
-        let paddedRight = frame.maxX + margin
-
-        // 首/末项无条件滚到位：滚动偏移 contentMinX 实测不可靠
-        // （常为 0），靠它判断时首项 paddedLeft=0 永远不触发，
-        // 这正是右边能完整、左边不能的原因。中间项仍按偏移判断。
-        let isEdge = index == 0 || index == titles.count - 1
-        guard isEdge || paddedLeft < visibleLeft - 0.5 || paddedRight > visibleRight + 0.5 else {
-            return
-        }
-
-        // 以分数锚点对齐：让选中项停在距轨道边缘 3pt 的位置，
-        // 而不是把 tab 边缘直接贴到轨道边缘（会吃掉胶囊内距）。
-        let leading = index == 0 || paddedLeft < visibleLeft - 0.5
-        let span = max(containerWidth - frame.width, 1)
-        // 首项直接锚定 leading、末项锚定 trailing：分数锚点对首项
-        // 滚不到位（左半截仍被遮），两端用系统锚点最可靠，
-        // 3pt 内距由 contentMargins 保留。
+        // 实测：靠滚动偏移判断「左半边被遮」永远不触发（偏移量
+        // 不更新），所以第1、2个被遮点不回来，第4、5个靠右边
+        // 判断能回来。改法：不判断遮没遮，点中就滚到位——
+        // 首项锚左、末项锚右、中间锚中，系统自动夹在两头，
+        // 保证完整显示。
         let anchor: UnitPoint
         if index == 0 {
             anchor = .leading
         } else if index == titles.count - 1 {
             anchor = .trailing
         } else {
-            anchor = UnitPoint(
-                x: leading ? margin / span : 1 - margin / span,
-                y: 0.5
-            )
+            anchor = .center
         }
         withAnimation(.snappy(duration: 0.38)) {
             proxy.scrollTo(index, anchor: anchor)
+        }
+        // 首项一次 scrollTo 实测滚不到位（右边可以、左边不行），
+        // 胶囊动画结束后补滚一次，确保完整显示。
+        if index == 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                withAnimation(.snappy(duration: 0.3)) {
+                    proxy.scrollTo(index, anchor: .leading)
+                }
+            }
         }
     }
 
@@ -400,6 +388,7 @@ struct GlassSegmentPicker: View {
         return Button {
             if selection != index {
                 selection = index
+                onReveal()
             } else {
                 // 点的是已选中项：不切换选中，只把它滚进完整可视区。
                 onReveal()
