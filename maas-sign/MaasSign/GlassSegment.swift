@@ -170,10 +170,7 @@ struct GlassSegmentPicker: View {
                 // 同高（34）的胶囊形，左右两端是完整半圆弧，
                 // 选项滑到边沿弧线消失。之前用圆角矩形裁 52 高
                 // 的滚动区，中间还剩一段竖直边，看着还是竖线。
-                .mask {
-                    Capsule(style: .continuous)
-                        .frame(height: segmentHeight)
-                }
+                .clipShape(EndArcClip(height: segmentHeight))
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
                     // 负 padding 会让玻璃效果采样错位、轨道发白。
@@ -426,11 +423,13 @@ struct GlassSegmentPicker: View {
             Capsule()
                 .fill(.clear)
                 .glassEffect(.regular.tint(.white.opacity(0.45)), in: Capsule())
+                .frame(height: containerHeight)
                 .overlay { trackOutline }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         } else {
             Capsule()
                 .fill(.ultraThinMaterial)
+                .frame(height: containerHeight)
                 .overlay { trackOutline }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         }
@@ -441,7 +440,7 @@ struct GlassSegmentPicker: View {
     private var trackOutline: some View {
         ZStack {
             Capsule(style: .continuous)
-                .strokeBorder(Color.black.opacity(0.12), lineWidth: 0.8)
+                .strokeBorder(Color.black.opacity(0.08), lineWidth: 0.8)
             endArcs
         }
     }
@@ -460,7 +459,7 @@ struct GlassSegmentPicker: View {
                         clockwise: false
                     )
                 }
-                .stroke(Color.black.opacity(0.45), lineWidth: 1)
+                .stroke(Color.black.opacity(0.25), lineWidth: 0.8)
                 Path { path in
                     path.addArc(
                         center: CGPoint(x: geo.size.width - r, y: r),
@@ -469,7 +468,7 @@ struct GlassSegmentPicker: View {
                         clockwise: false
                     )
                 }
-                .stroke(Color.black.opacity(0.45), lineWidth: 1)
+                .stroke(Color.black.opacity(0.25), lineWidth: 0.8)
             }
         }
     }
@@ -798,58 +797,20 @@ private struct LiquidPill: Shape, Animatable {
         let bottomRight = CGPoint(x: right - radius, y: bottom)
         let bottomLeft = CGPoint(x: left + radius, y: bottom)
         var path = Path()
-        path.move(to: topLeft)
-        // 上边缘：保持水平、平滑。
-        path.addLine(to: topRight)
-        // 右上圆弧。
-        path.addCurve(
-            to: CGPoint(x: right, y: centerY),
-            control1: CGPoint(
-                x: right - radius + radius * k,
-                y: top
-            ),
-            control2: CGPoint(
-                x: right + rightBulge,
-                y: centerY - radius + radius * k
-            )
+        path.move(to: CGPoint(x: rect.minX + r, y: y))
+        path.addLine(to: CGPoint(x: rect.maxX - r, y: y))
+        path.addArc(
+            center: CGPoint(x: rect.maxX - r, y: rect.midY),
+            radius: r,
+            startAngle: .degrees(-90), endAngle: .degrees(90),
+            clockwise: false
         )
-        // 右下圆弧。
-        path.addCurve(
-            to: bottomRight,
-            control1: CGPoint(
-                x: right + rightBulge,
-                y: centerY + radius - radius * k
-            ),
-            control2: CGPoint(
-                x: right - radius + radius * k,
-                y: bottom
-            )
-        )
-        // 下边缘。
-        path.addLine(to: bottomLeft)
-        // 左下圆弧。
-        path.addCurve(
-            to: CGPoint(x: left, y: centerY),
-            control1: CGPoint(
-                x: left + radius - radius * k,
-                y: bottom
-            ),
-            control2: CGPoint(
-                x: left - leftBulge,
-                y: centerY + radius - radius * k
-            )
-        )
-        // 左上圆弧。
-        path.addCurve(
-            to: topLeft,
-            control1: CGPoint(
-                x: left - leftBulge,
-                y: centerY - radius + radius * k
-            ),
-            control2: CGPoint(
-                x: left + radius - radius * k,
-                y: top
-            )
+        path.addLine(to: CGPoint(x: rect.minX + r, y: y + height))
+        path.addArc(
+            center: CGPoint(x: rect.minX + r, y: rect.midY),
+            radius: r,
+            startAngle: .degrees(90), endAngle: .degrees(270),
+            clockwise: false
         )
         path.closeSubpath()
         return path
@@ -876,5 +837,33 @@ struct FloatingSegmentHeader: View {
         .padding(.bottom, bottomPadding)
         .frame(maxWidth: .infinity)
         .listRowInsets(EdgeInsets())
+    }
+}
+
+
+/// 消失边缘裁切形：在滚动区（高 52）中间裁一条高 34 的
+/// 胶囊形，左右两端完整半圆弧。mask 实测裁出来还是竖线，
+/// 改用明确的 Shape 路径裁。
+private struct EndArcClip: Shape {
+    let height: CGFloat
+    func path(in rect: CGRect) -> Path {
+        let y = rect.midY - height / 2
+        let r = height / 2
+        var path = Path()
+        path.addArc(
+            center: CGPoint(x: rect.minX + r, y: rect.midY),
+            radius: r,
+            startAngle: .degrees(90), endAngle: .degrees(270),
+            clockwise: false
+        )
+        path.addLine(to: CGPoint(x: rect.maxX - r, y: y))
+        path.addArc(
+            center: CGPoint(x: rect.maxX - r, y: rect.midY),
+            radius: r,
+            startAngle: .degrees(-90), endAngle: .degrees(90),
+            clockwise: false
+        )
+        path.closeSubpath()
+        return path
     }
 }
