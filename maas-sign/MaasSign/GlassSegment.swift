@@ -166,6 +166,13 @@ struct GlassSegmentPicker: View {
                 // 高度 containerHeight+12 内，不受横向裁切影响。
                 .frame(height: containerHeight + 12)
                 .padding(.horizontal, viewportInset)
+                // 消失边缘按绿色胶囊曲率裁（圆角半径=胶囊半高），
+                // 左右是弧线消失，不是竖线切掉。
+                .clipShape(
+                    RoundedRectangle(
+                        cornerRadius: segmentHeight / 2, style: .continuous
+                    )
+                )
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
                     // 负 padding 会让玻璃效果采样错位、轨道发白。
@@ -310,7 +317,11 @@ struct GlassSegmentPicker: View {
         let paddedLeft = frame.minX - margin
         let paddedRight = frame.maxX + margin
 
-        guard paddedLeft < visibleLeft - 0.5 || paddedRight > visibleRight + 0.5 else {
+        // 首/末项无条件滚到位：滚动偏移 contentMinX 实测不可靠
+        // （常为 0），靠它判断时首项 paddedLeft=0 永远不触发，
+        // 这正是右边能完整、左边不能的原因。中间项仍按偏移判断。
+        let isEdge = index == 0 || index == titles.count - 1
+        guard isEdge || paddedLeft < visibleLeft - 0.5 || paddedRight > visibleRight + 0.5 else {
             return
         }
 
@@ -424,22 +435,35 @@ struct GlassSegmentPicker: View {
         if #available(iOS 26.0, *) {
             Capsule()
                 .fill(.clear)
-                .glassEffect(.regular, in: Capsule())
-                .overlay {
-                    Capsule().strokeBorder(
-                        Color.black.opacity(0.28), lineWidth: 0.8
-                    )
-                }
+                .glassEffect(.regular.tint(.white.opacity(0.45)), in: Capsule())
+                .overlay { endArcs }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         } else {
             Capsule()
                 .fill(.ultraThinMaterial)
-                .overlay {
-                    Capsule().strokeBorder(
-                        Color.black.opacity(0.28), lineWidth: 0.8
-                    )
-                }
+                .overlay { endArcs }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+        }
+    }
+
+    /// 只描左右两个半圆弧，上下直边不描黑（像系统底栏两端）。
+    private var endArcs: some View {
+        GeometryReader { geo in
+            let r = geo.size.height / 2
+            Path { path in
+                path.addArc(
+                    center: CGPoint(x: r, y: r), radius: r - 0.4,
+                    startAngle: .degrees(90), endAngle: .degrees(270),
+                    clockwise: false
+                )
+                path.addArc(
+                    center: CGPoint(x: geo.size.width - r, y: r),
+                    radius: r - 0.4,
+                    startAngle: .degrees(-90), endAngle: .degrees(90),
+                    clockwise: false
+                )
+            }
+            .stroke(Color.black.opacity(0.28), lineWidth: 0.8)
         }
     }
 
