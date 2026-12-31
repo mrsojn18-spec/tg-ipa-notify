@@ -37,6 +37,8 @@ struct GlassSegmentPicker: View {
     @State private var contentMinX: CGFloat = 0
     /// titles/容器宽度变化后，等新 frames 到达再把胶囊重定位到选中项。
     @State private var needsRelayout = false
+    /// 按住轨道/左右滑动选项时轨道稍稍变大（像系统底栏）。
+    @State private var isPressing = false
 
     // 静止几何严格同心：外框高 40、半径 20；胶囊静止高 34、半径 17，
     // 四周内距恒为 3。动画几何在此基础上叠加液态形变，不裁剪、不取消。
@@ -45,10 +47,13 @@ struct GlassSegmentPicker: View {
     private var segmentHeight: CGFloat { containerHeight - trackInset * 2 }
     private let horizontalSpacing: CGFloat = 2
     private let horizontalPadding: CGFloat = 3
+    /// 滚动可视区与轨道左右边之间留的距离：滚动时选项在距轨道边
+    /// 这么远处就被裁掉，不紧贴轨道边消失。
+    private let viewportInset: CGFloat = 6
 
     var body: some View {
         GeometryReader { geo in
-            let metrics = layoutMetrics(container: geo.size.width)
+            let metrics = layoutMetrics(container: geo.size.width - viewportInset * 2)
 
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -112,7 +117,7 @@ struct GlassSegmentPicker: View {
                                         minimalScroll(
                                             proxy: proxy,
                                             to: index,
-                                            containerWidth: geo.size.width,
+                                            containerWidth: geo.size.width - viewportInset * 2,
                                             contentWidth: metrics.contentWidth
                                         )
                                     }
@@ -160,14 +165,25 @@ struct GlassSegmentPicker: View {
                 // 横向滚动时不能越出外层轨道。胶囊上下形变在内容
                 // 高度 containerHeight+12 内，不受横向裁切影响。
                 .frame(height: containerHeight + 12)
+                .padding(.horizontal, viewportInset)
                 .background {
                     track
                         .frame(height: containerHeight)
+                        .padding(.horizontal, -viewportInset)
                 }
                 .frame(height: containerHeight)
                 // 严格裁切在轨道范围内：横向滚动时选中胶囊与文字只在
                 // 轨道内部被裁切，不会再露到轨道外面。
                 .clipShape(Capsule())
+                .scaleEffect(isPressing ? 1.03 : 1)
+                .animation(.snappy(duration: 0.25), value: isPressing)
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { _ in
+                            if !isPressing { isPressing = true }
+                        }
+                        .onEnded { _ in isPressing = false }
+                )
                 .onPreferenceChange(TabFrameKey.self) { newFrames in
                     frames = newFrames
                     relayoutPillIfNeeded()
@@ -177,9 +193,9 @@ struct GlassSegmentPicker: View {
                         minimalScroll(
                             proxy: proxy,
                             to: validSelection,
-                            containerWidth: geo.size.width,
+                            containerWidth: geo.size.width - viewportInset * 2,
                             contentWidth: layoutMetrics(
-                                container: geo.size.width
+                                container: geo.size.width - viewportInset * 2
                             ).contentWidth
                         )
                     }
@@ -192,7 +208,7 @@ struct GlassSegmentPicker: View {
                     minimalScroll(
                         proxy: proxy,
                         to: newValue,
-                        containerWidth: geo.size.width,
+                        containerWidth: geo.size.width - viewportInset * 2,
                         contentWidth: metrics.contentWidth
                     )
                 }
@@ -212,7 +228,7 @@ struct GlassSegmentPicker: View {
                         minimalScroll(
                             proxy: proxy,
                             to: validSelection,
-                            containerWidth: geo.size.width,
+                            containerWidth: geo.size.width - viewportInset * 2,
                             contentWidth: metrics.contentWidth
                         )
                     }
@@ -305,10 +321,20 @@ struct GlassSegmentPicker: View {
         // 而不是把 tab 边缘直接贴到轨道边缘（会吃掉胶囊内距）。
         let leading = index == 0 || paddedLeft < visibleLeft - 0.5
         let span = max(containerWidth - frame.width, 1)
-        let anchor = UnitPoint(
-            x: leading ? margin / span : 1 - margin / span,
-            y: 0.5
-        )
+        // 首项直接锚定 leading、末项锚定 trailing：分数锚点对首项
+        // 滚不到位（左半截仍被遮），两端用系统锚点最可靠，
+        // 3pt 内距由 contentMargins 保留。
+        let anchor: UnitPoint
+        if index == 0 {
+            anchor = .leading
+        } else if index == titles.count - 1 {
+            anchor = .trailing
+        } else {
+            anchor = UnitPoint(
+                x: leading ? margin / span : 1 - margin / span,
+                y: 0.5
+            )
+        }
         withAnimation(.snappy(duration: 0.38)) {
             proxy.scrollTo(index, anchor: anchor)
         }
@@ -404,7 +430,7 @@ struct GlassSegmentPicker: View {
                 .glassEffect(.regular, in: Capsule())
                 .overlay {
                     Capsule().strokeBorder(
-                        Color.white.opacity(0.35), lineWidth: 0.8
+                        Color.black.opacity(0.12), lineWidth: 0.8
                     )
                 }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
@@ -413,7 +439,7 @@ struct GlassSegmentPicker: View {
                 .fill(.ultraThinMaterial)
                 .overlay {
                     Capsule().strokeBorder(
-                        Color.white.opacity(0.35), lineWidth: 0.8
+                        Color.black.opacity(0.12), lineWidth: 0.8
                     )
                 }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
