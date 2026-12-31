@@ -1,5 +1,24 @@
 [
   {
+    "name": "IPCCWatch",
+    "subtitle": "IPCCWatch-5.5.2.ipa",
+    "icon": "",
+    "version": "5.5.2",
+    "date": "2026-12-31T12:58:01+00:00",
+    "size": "6.2 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7043",
+        ""
+      ]
+    ],
+    "search": "ipccwatch-5.5.2.ipa"
+  },
+  {
     "name": "CardAtlas",
     "subtitle": "CardAtlas-101_秋名山.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e0/84/f9/e084f9c1-37d9-e4df-fa12-c186fe4210ea/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/100x100bb.jpg",
@@ -730,25 +749,6 @@
       ]
     ],
     "search": "awe_1.1.1.ipa"
-  },
-  {
-    "name": "IPCCWatch",
-    "subtitle": "IPCCWatch-5.4.0.ipa",
-    "icon": "",
-    "version": "5.4.0",
-    "date": "2026-12-28T13:10:09+00:00",
-    "size": "5.4 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6928",
-        ""
-      ]
-    ],
-    "search": "ipccwatch-5.4.0.ipa"
   },
   {
     "name": "DouDuo",
