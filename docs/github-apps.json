@@ -1,5 +1,39 @@
 [
   {
+    "name": "GuoDuo",
+    "subtitle": "原生 SwiftUI 红果短剧客户端，适配折叠屏与 iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GuoDuo/icon.webp",
+    "version": "2.4",
+    "date": "2026-12-31T11:20:09Z",
+    "size": "17.1 MB",
+    "min_os": "18.4",
+    "source": "alt",
+    "website": "https://oneduo.app",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/81199000/GuoDuo/releases/download/v2.4/GuoDuo-2.4-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://oneduo.app",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/81199000/GuoDuo",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6926",
+        ""
+      ]
+    ],
+    "search": "guoduo"
+  },
+  {
     "name": "APP",
     "subtitle": "iOS 应用下载与签名工具",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
@@ -952,40 +986,6 @@
       ]
     ],
     "search": "animeflow"
-  },
-  {
-    "name": "GuoDuo",
-    "subtitle": "原生 SwiftUI 红果短剧客户端，适配折叠屏与 iPad",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/GuoDuo/icon.webp",
-    "version": "2.3",
-    "date": "2026-12-27T08:36:23Z",
-    "size": "15.9 MB",
-    "min_os": "18.4",
-    "source": "alt",
-    "website": "https://oneduo.app",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/81199000/GuoDuo/releases/download/v2.3/GuoDuo-2.3-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://oneduo.app",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/81199000/GuoDuo",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6926",
-        ""
-      ]
-    ],
-    "search": "guoduo"
   },
   {
     "name": "OpenParsec",
