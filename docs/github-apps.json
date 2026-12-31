@@ -1,5 +1,39 @@
 [
   {
+    "name": "DouDuo",
+    "subtitle": "原生 SwiftUI 第三方抖音客户端，适配折叠屏与 iPad",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DouDuo/icon.webp",
+    "version": "3.4.0",
+    "date": "2026-12-31T16:13:28Z",
+    "size": "24.2 MB",
+    "min_os": "26.0",
+    "source": "alt",
+    "website": "https://oneduo.app",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/81199000/DouDuo/releases/download/v3.4.0/DouDuo-3.4.0-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://oneduo.app",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/81199000/DouDuo",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/6927",
+        ""
+      ]
+    ],
+    "search": "douduo"
+  },
+  {
     "name": "Nuvio",
     "subtitle": "Open-source media client for your own sources",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Nuvio/icon.webp",
@@ -1198,40 +1232,6 @@
       ]
     ],
     "search": "spotube"
-  },
-  {
-    "name": "DouDuo",
-    "subtitle": "原生 SwiftUI 第三方抖音客户端，适配折叠屏与 iPad",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/DouDuo/icon.webp",
-    "version": "3.3.0",
-    "date": "2026-12-25T12:07:02Z",
-    "size": "24.2 MB",
-    "min_os": "26.0",
-    "source": "alt",
-    "website": "https://oneduo.app",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/81199000/DouDuo/releases/download/v3.3.0/DouDuo-3.3.0-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://oneduo.app",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/81199000/DouDuo",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6927",
-        ""
-      ]
-    ],
-    "search": "douduo"
   },
   {
     "name": "DSMgr",
