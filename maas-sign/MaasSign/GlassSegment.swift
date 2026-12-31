@@ -170,7 +170,7 @@ struct GlassSegmentPicker: View {
                 // 补不回来。所以滚动区铺满全宽，只用一条内缩
                 // 6、高 34、两端半圆弧的裁切形切消失边缘。
                 .clipShape(
-                    EndArcClip(height: containerHeight + 16, inset: viewportInset)
+                    EndArcClip(height: segmentHeight, inset: viewportInset)
                 )
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
@@ -882,28 +882,37 @@ struct FloatingSegmentHeader: View {
 /// 消失边缘裁切形：在滚动区（高 52）中间裁一条高 34 的
 /// 胶囊形，左右两端完整半圆弧。
 private struct EndArcClip: Shape {
+    /// 中间弧段高度 = 胶囊高，半径与胶囊一致。
     let height: CGFloat
     let inset: CGFloat
     func path(in fullRect: CGRect) -> Path {
-        let rect = fullRect.insetBy(dx: inset, dy: 0)
-        let y = rect.midY - height / 2
         let r = height / 2
+        let cy = fullRect.midY
+        // 上下各放开 11：胶囊涨大冲出轨道的部分不切。
+        let open: CGFloat = 11
+        let top = cy - r - open
+        let bottom = cy + r + open
+        // 左边界 x：中间段是半径 r 的半圆弧；
+        // 超出弧段后平滑外扩到 inset，上下开口。
+        func leftX(_ y: CGFloat) -> CGFloat {
+            let dy = abs(y - cy)
+            if dy <= r {
+                return inset + r - sqrt(max(r * r - dy * dy, 0))
+            }
+            let t = min((dy - r) / open, 1)
+            return inset + r * (1 - t * t)
+        }
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX + r, y: y))
-        path.addLine(to: CGPoint(x: rect.maxX - r, y: y))
-        path.addArc(
-            center: CGPoint(x: rect.maxX - r, y: rect.midY),
-            radius: r,
-            startAngle: .degrees(-90), endAngle: .degrees(90),
-            clockwise: false
-        )
-        path.addLine(to: CGPoint(x: rect.minX + r, y: y + height))
-        path.addArc(
-            center: CGPoint(x: rect.minX + r, y: rect.midY),
-            radius: r,
-            startAngle: .degrees(90), endAngle: .degrees(270),
-            clockwise: false
-        )
+        let steps = 56
+        for i in 0...steps {
+            let y = top + (bottom - top) * CGFloat(i) / CGFloat(steps)
+            let pt = CGPoint(x: leftX(y), y: y)
+            if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+        }
+        for i in 0...steps {
+            let y = bottom - (bottom - top) * CGFloat(i) / CGFloat(steps)
+            path.addLine(to: CGPoint(x: fullRect.width - leftX(y), y: y))
+        }
         path.closeSubpath()
         return path
     }
