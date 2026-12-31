@@ -167,9 +167,10 @@ struct GlassSegmentPicker: View {
                 .frame(height: containerHeight + 12)
                 .padding(.horizontal, viewportInset)
                 .background {
+                    // 轨道按容器全宽画，不用负 padding 撑大：
+                    // 负 padding 会让玻璃效果采样错位、轨道发白。
                     track
-                        .frame(height: containerHeight)
-                        .padding(.horizontal, -viewportInset)
+                        .frame(width: geo.size.width, height: containerHeight)
                 }
                 .frame(height: containerHeight)
                 // 严格裁切在轨道范围内：横向滚动时选中胶囊与文字只在
@@ -186,31 +187,27 @@ struct GlassSegmentPicker: View {
                 )
                 .onPreferenceChange(TabFrameKey.self) { newFrames in
                     frames = newFrames
+                    // 只重定位胶囊，绝不在这里自动滚动：frames 在
+                    // 手指滑动/按压放大时也会变化，这里一滚就会把
+                    // 用户滑走的位置弹回选中项，等于滑不了。
+                    // 自动滚动只发生在选中变化、点已选中项、首次出现。
                     relayoutPillIfNeeded()
-                    // 源数量/标题或容器宽度变化后，把选中项重新对齐回
-                    // 可见区并保留左右 3pt 内距。
-                    DispatchQueue.main.async {
-                        minimalScroll(
-                            proxy: proxy,
-                            to: validSelection,
-                            containerWidth: geo.size.width - viewportInset * 2,
-                            contentWidth: layoutMetrics(
-                                container: geo.size.width - viewportInset * 2
-                            ).contentWidth
-                        )
-                    }
                 }
                 .onPreferenceChange(SegmentScrollOffsetKey.self) { newValue in
                     contentMinX = newValue
                 }
                 .onChange(of: selection) { _, newValue in
                     animatePill(to: newValue)
-                    minimalScroll(
-                        proxy: proxy,
-                        to: newValue,
-                        containerWidth: geo.size.width - viewportInset * 2,
-                        contentWidth: metrics.contentWidth
-                    )
+                    // 等一帧让滚动偏移更新后再判断，首项被遮一半时
+                    // 也能正确滚回完整显示。
+                    DispatchQueue.main.async {
+                        minimalScroll(
+                            proxy: proxy,
+                            to: newValue,
+                            containerWidth: geo.size.width - viewportInset * 2,
+                            contentWidth: metrics.contentWidth
+                        )
+                    }
                 }
                 .onChange(of: titles) { _, _ in
                     // 数量/标题变化：保留胶囊，等新 frames 到达后重定位，
@@ -430,7 +427,7 @@ struct GlassSegmentPicker: View {
                 .glassEffect(.regular, in: Capsule())
                 .overlay {
                     Capsule().strokeBorder(
-                        Color.black.opacity(0.12), lineWidth: 0.8
+                        Color.black.opacity(0.28), lineWidth: 0.8
                     )
                 }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
@@ -439,7 +436,7 @@ struct GlassSegmentPicker: View {
                 .fill(.ultraThinMaterial)
                 .overlay {
                     Capsule().strokeBorder(
-                        Color.black.opacity(0.12), lineWidth: 0.8
+                        Color.black.opacity(0.28), lineWidth: 0.8
                     )
                 }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
