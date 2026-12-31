@@ -53,6 +53,30 @@
     "search": "facet"
   },
   {
+    "name": "WCLab",
+    "subtitle": "在 iPhone 上开关微信灰度实验",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WCLab/icon.webp",
+    "version": "2.0.6",
+    "date": "2026-12-31T08:22:18Z",
+    "size": "1.1 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/huami1314/WCLab/releases/download/v2.0.6/WCLab_2.0.6.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/huami1314/WCLab",
+        ""
+      ]
+    ],
+    "search": "wclab"
+  },
+  {
     "name": "CarWithin",
     "subtitle": "在 iPhone 上运行并操作 CarPlay",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/CarWithin/icon.webp",
@@ -2039,30 +2063,6 @@
       ]
     ],
     "search": "lilite"
-  },
-  {
-    "name": "WCLab",
-    "subtitle": "在 iPhone 上开关微信灰度实验",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WCLab/icon.webp",
-    "version": "2.0.5",
-    "date": "2026-12-16T08:43:18Z",
-    "size": "1.1 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/huami1314/WCLab/releases/download/v2.0.5/WCLab_2.0.5.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/huami1314/WCLab",
-        ""
-      ]
-    ],
-    "search": "wclab"
   },
   {
     "name": "StikDebug",
