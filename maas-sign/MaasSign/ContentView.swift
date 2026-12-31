@@ -166,6 +166,7 @@ struct ContentView: View {
                 .clipped()
                 .animation(.snappy(duration: 0.38), value: store.selectedIndex)
             }
+            .ignoresSafeArea(.container, edges: [.top, .bottom])
             FloatingSegmentHeader(
                 selection: sourceSelection,
                 titles: store.sources.map(\.name),
