@@ -58,55 +58,6 @@ struct GlassSegmentPicker: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     ZStack(alignment: .leading) {
-                        if let pill {
-                            KeyframeAnimator(
-                                initialValue: animFrom ?? pill,
-                                trigger: animTrigger
-                            ) { geometry in
-                                pillView(
-                                    geometry: geometry,
-                                    contentWidth: metrics.contentWidth
-                                )
-                            } keyframes: { _ in
-                                let peak = animPeak ?? pill
-                                KeyframeTrack(\.centerX) {
-                                    SpringKeyframe(pill.centerX, duration: 0.46, spring: .snappy)
-                                }
-                                KeyframeTrack(\.width) {
-                                    CubicKeyframe(peak.width, duration: 0.18)
-                                    CubicKeyframe(pill.width, duration: 0.28)
-                                }
-                                KeyframeTrack(\.height) {
-                                    CubicKeyframe(peak.height, duration: 0.18)
-                                    CubicKeyframe(pill.height, duration: 0.28)
-                                }
-                                KeyframeTrack(\.leftExtension) {
-                                    CubicKeyframe(peak.leftExtension, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
-                                }
-                                KeyframeTrack(\.rightExtension) {
-                                    CubicKeyframe(peak.rightExtension, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
-                                }
-                                KeyframeTrack(\.leftBulge) {
-                                    CubicKeyframe(peak.leftBulge, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
-                                }
-                                KeyframeTrack(\.rightBulge) {
-                                    CubicKeyframe(peak.rightBulge, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
-                                }
-                                KeyframeTrack(\.topCurve) {
-                                    CubicKeyframe(peak.topCurve, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
-                                }
-                                KeyframeTrack(\.bottomCurve) {
-                                    CubicKeyframe(peak.bottomCurve, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
-                                }
-                            }
-                        }
-
                         HStack(spacing: horizontalSpacing) {
                             ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                                 tab(
@@ -175,8 +126,65 @@ struct GlassSegmentPicker: View {
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
                     // 负 padding 会让玻璃效果采样错位、轨道发白。
-                    track
-                        .frame(width: geo.size.width, height: containerHeight)
+                    // 胶囊层放这里（裁切之外、文字之下）：消失弧线
+                    // 只裁文字，胶囊涨大完整露出，不再被交界切缺口。
+                    // 位置用 contentMinX 跟随滚动偏移同步。
+                    ZStack(alignment: .leading) {
+                        track
+                            .frame(width: geo.size.width, height: containerHeight)
+                        Group {
+                if let pill {
+                    KeyframeAnimator(
+                        initialValue: animFrom ?? pill,
+                        trigger: animTrigger
+                    ) { geometry in
+                        pillView(
+                            geometry: geometry,
+                            contentWidth: metrics.contentWidth
+                        )
+                    } keyframes: { _ in
+                        let peak = animPeak ?? pill
+                        KeyframeTrack(\.centerX) {
+                            SpringKeyframe(pill.centerX, duration: 0.46, spring: .snappy)
+                        }
+                        KeyframeTrack(\.width) {
+                            CubicKeyframe(peak.width, duration: 0.18)
+                            CubicKeyframe(pill.width, duration: 0.28)
+                        }
+                        KeyframeTrack(\.height) {
+                            CubicKeyframe(peak.height, duration: 0.18)
+                            CubicKeyframe(pill.height, duration: 0.28)
+                        }
+                        KeyframeTrack(\.leftExtension) {
+                            CubicKeyframe(peak.leftExtension, duration: 0.18)
+                            CubicKeyframe(0, duration: 0.28)
+                        }
+                        KeyframeTrack(\.rightExtension) {
+                            CubicKeyframe(peak.rightExtension, duration: 0.18)
+                            CubicKeyframe(0, duration: 0.28)
+                        }
+                        KeyframeTrack(\.leftBulge) {
+                            CubicKeyframe(peak.leftBulge, duration: 0.18)
+                            CubicKeyframe(0, duration: 0.28)
+                        }
+                        KeyframeTrack(\.rightBulge) {
+                            CubicKeyframe(peak.rightBulge, duration: 0.18)
+                            CubicKeyframe(0, duration: 0.28)
+                        }
+                        KeyframeTrack(\.topCurve) {
+                            CubicKeyframe(peak.topCurve, duration: 0.18)
+                            CubicKeyframe(0, duration: 0.28)
+                        }
+                        KeyframeTrack(\.bottomCurve) {
+                            CubicKeyframe(peak.bottomCurve, duration: 0.18)
+                            CubicKeyframe(0, duration: 0.28)
+                        }
+                    }
+                }
+                        }
+                        .offset(x: contentMinX)
+                    }
+                    .frame(width: geo.size.width, height: containerHeight, alignment: .leading)
                 }
                 .frame(height: containerHeight)
                 // 不再整器胶囊裁切：它会把切换时胶囊上下冲出
