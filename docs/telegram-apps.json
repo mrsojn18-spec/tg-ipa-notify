@@ -1,10 +1,10 @@
 [
   {
     "name": "Cyanide",
-    "subtitle": "Cyanide-2.0.12-beta10.ipa",
+    "subtitle": "Cyanide-2.0.13-beta11.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
-    "version": "2.0.12-beta10.ipa",
-    "date": "2026-12-31T21:05:23+00:00",
+    "version": "2.0.13-beta11.ipa",
+    "date": "2027-01-01T04:01:58+00:00",
     "size": "8 MB",
     "min_os": "",
     "source": "tg",
@@ -17,11 +17,11 @@
       ],
       [
         "Telegram",
-        "https://t.me/ae86_ok/7060",
+        "https://t.me/ae86_ok/7068",
         ""
       ]
     ],
-    "search": "cyanide-2.0.12-beta10.ipa"
+    "search": "cyanide-2.0.13-beta11.ipa"
   },
   {
     "name": "Encore Lite IPA",
