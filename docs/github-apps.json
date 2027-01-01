@@ -1,5 +1,29 @@
 [
   {
+    "name": "Jellume",
+    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
+    "version": "direct-v1.36.0+177-g58b4ecbebc52",
+    "date": "2027-01-01T11:12:28Z",
+    "size": "27.8 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.36.0%2B177-g58b4ecbebc52/Jellume-1.36.0-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/eater-altria/Jellume",
+        ""
+      ]
+    ],
+    "search": "jellume"
+  },
+  {
     "name": "APP",
     "subtitle": "iOS 应用下载与签名工具",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
@@ -447,30 +471,6 @@
       ]
     ],
     "search": "carwithin"
-  },
-  {
-    "name": "Jellume",
-    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
-    "version": "direct-v1.33.0+166-g0f9badb66580",
-    "date": "2026-12-31T07:20:56Z",
-    "size": "21.1 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.33.0%2B166-g0f9badb66580/Jellume-1.33.0-ios-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/eater-altria/Jellume",
-        ""
-      ]
-    ],
-    "search": "jellume"
   },
   {
     "name": "BiliFast",
