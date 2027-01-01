@@ -24,6 +24,35 @@
     "search": "iram+"
   },
   {
+    "name": "Mornye",
+    "subtitle": "Hi-res music player with downloads",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Mornye/icon.webp",
+    "version": "5.6.7",
+    "date": "2027-01-01T00:42:06Z",
+    "size": "44.2 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "https://mornye.com/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/mornyeapp/Mornye/releases/download/v5.6.7/Mornye-v5.6.7-ios-no-extensions.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://mornye.com/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/mornyeapp/Mornye",
+        ""
+      ]
+    ],
+    "search": "mornye"
+  },
+  {
     "name": "Antunes",
     "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
@@ -991,35 +1020,6 @@
       ]
     ],
     "search": "wrappin"
-  },
-  {
-    "name": "Mornye",
-    "subtitle": "Hi-res music player with downloads",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Mornye/icon.webp",
-    "version": "5.6.1",
-    "date": "2026-12-28T02:13:55Z",
-    "size": "42.1 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "https://mornye.com/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/mornyeapp/Mornye/releases/download/v5.6.1/Mornye-v5.6.1-ios-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://mornye.com/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/mornyeapp/Mornye",
-        ""
-      ]
-    ],
-    "search": "mornye"
   },
   {
     "name": "小浣熊阅读",
