@@ -1,5 +1,29 @@
 [
   {
+    "name": "jinsb",
+    "subtitle": "jinsb-240.ipa",
+    "icon": "",
+    "version": "",
+    "date": "2027-01-01T07:18:14+00:00",
+    "size": "3.8 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "作者仓库",
+        "https://github.com/34306/jinsb",
+        ""
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7069",
+        ""
+      ]
+    ],
+    "search": "jinsb-240.ipa"
+  },
+  {
     "name": "Cyanide",
     "subtitle": "Cyanide-2.0.13-beta11.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/cd/9e/aecd9e64-3ba7-a60c-6475-1a0422e64962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
@@ -218,30 +242,6 @@
       ]
     ],
     "search": "闲鱼_7.29.80_液态_秋名山.ipa"
-  },
-  {
-    "name": "jinsb",
-    "subtitle": "jinsb-108_秋名山.ipa",
-    "icon": "",
-    "version": "",
-    "date": "2026-12-30T17:21:46+00:00",
-    "size": "2.8 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/34306/jinsb",
-        ""
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/7012",
-        ""
-      ]
-    ],
-    "search": "jinsb-108_秋名山.ipa"
   },
   {
     "name": "jinsb x1",
