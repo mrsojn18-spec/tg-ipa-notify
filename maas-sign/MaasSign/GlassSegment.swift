@@ -58,6 +58,55 @@ struct GlassSegmentPicker: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     ZStack(alignment: .leading) {
+                        if let pill {
+                            KeyframeAnimator(
+                                initialValue: animFrom ?? pill,
+                                trigger: animTrigger
+                            ) { geometry in
+                                pillView(
+                                    geometry: geometry,
+                                    contentWidth: metrics.contentWidth
+                                )
+                            } keyframes: { _ in
+                                let peak = animPeak ?? pill
+                                KeyframeTrack(\.centerX) {
+                                    SpringKeyframe(pill.centerX, duration: 0.46, spring: .snappy)
+                                }
+                                KeyframeTrack(\.width) {
+                                    CubicKeyframe(peak.width, duration: 0.18)
+                                    CubicKeyframe(pill.width, duration: 0.28)
+                                }
+                                KeyframeTrack(\.height) {
+                                    CubicKeyframe(peak.height, duration: 0.18)
+                                    CubicKeyframe(pill.height, duration: 0.28)
+                                }
+                                KeyframeTrack(\.leftExtension) {
+                                    CubicKeyframe(peak.leftExtension, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.rightExtension) {
+                                    CubicKeyframe(peak.rightExtension, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.leftBulge) {
+                                    CubicKeyframe(peak.leftBulge, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.rightBulge) {
+                                    CubicKeyframe(peak.rightBulge, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.topCurve) {
+                                    CubicKeyframe(peak.topCurve, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                                KeyframeTrack(\.bottomCurve) {
+                                    CubicKeyframe(peak.bottomCurve, duration: 0.18)
+                                    CubicKeyframe(0, duration: 0.28)
+                                }
+                            }
+                        }
+
                         HStack(spacing: horizontalSpacing) {
                             ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                                 tab(
@@ -89,6 +138,16 @@ struct GlassSegmentPicker: View {
                             }
                         }
                         .padding(.horizontal, horizontalPadding)
+                        // 只裁文字层：弧线位置按滚动偏移对齐可视区，
+                        // 胶囊层不裁，涨大完整露出、不被交界切缺口。
+                        .clipShape(
+                            EndArcClip(
+                                height: segmentHeight,
+                                inset: viewportInset,
+                                xOffset: -contentMinX,
+                                viewportWidth: geo.size.width
+                            )
+                        )
                     }
                     .frame(
                         width: metrics.contentWidth,
@@ -116,75 +175,12 @@ struct GlassSegmentPicker: View {
                 // 横向滚动时不能越出外层轨道。胶囊上下形变在内容
                 // 高度 containerHeight+12 内，不受横向裁切影响。
                 .frame(height: containerHeight + 12)
-                // 根源：滚动区左右内缩后，它自己的矩形裁切在
-                // 内缩处先竖直切掉内容，外层再怎么弧线裁也
-                // 补不回来。所以滚动区铺满全宽，只用一条内缩
-                // 6、高 34、两端半圆弧的裁切形切消失边缘。
-                .clipShape(
-                    EndArcClip(height: segmentHeight, inset: viewportInset)
-                )
+                .scrollClipDisabled()
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
                     // 负 padding 会让玻璃效果采样错位、轨道发白。
-                    // 胶囊层放这里（裁切之外、文字之下）：消失弧线
-                    // 只裁文字，胶囊涨大完整露出，不再被交界切缺口。
-                    // 位置用 contentMinX 跟随滚动偏移同步。
-                    ZStack(alignment: .leading) {
-                        track
-                            .frame(width: geo.size.width, height: containerHeight)
-                        Group {
-                if let pill {
-                    KeyframeAnimator(
-                        initialValue: animFrom ?? pill,
-                        trigger: animTrigger
-                    ) { geometry in
-                        pillView(
-                            geometry: geometry,
-                            contentWidth: metrics.contentWidth
-                        )
-                    } keyframes: { _ in
-                        let peak = animPeak ?? pill
-                        KeyframeTrack(\.centerX) {
-                            SpringKeyframe(pill.centerX, duration: 0.46, spring: .snappy)
-                        }
-                        KeyframeTrack(\.width) {
-                            CubicKeyframe(peak.width, duration: 0.18)
-                            CubicKeyframe(pill.width, duration: 0.28)
-                        }
-                        KeyframeTrack(\.height) {
-                            CubicKeyframe(peak.height, duration: 0.18)
-                            CubicKeyframe(pill.height, duration: 0.28)
-                        }
-                        KeyframeTrack(\.leftExtension) {
-                            CubicKeyframe(peak.leftExtension, duration: 0.18)
-                            CubicKeyframe(0, duration: 0.28)
-                        }
-                        KeyframeTrack(\.rightExtension) {
-                            CubicKeyframe(peak.rightExtension, duration: 0.18)
-                            CubicKeyframe(0, duration: 0.28)
-                        }
-                        KeyframeTrack(\.leftBulge) {
-                            CubicKeyframe(peak.leftBulge, duration: 0.18)
-                            CubicKeyframe(0, duration: 0.28)
-                        }
-                        KeyframeTrack(\.rightBulge) {
-                            CubicKeyframe(peak.rightBulge, duration: 0.18)
-                            CubicKeyframe(0, duration: 0.28)
-                        }
-                        KeyframeTrack(\.topCurve) {
-                            CubicKeyframe(peak.topCurve, duration: 0.18)
-                            CubicKeyframe(0, duration: 0.28)
-                        }
-                        KeyframeTrack(\.bottomCurve) {
-                            CubicKeyframe(peak.bottomCurve, duration: 0.18)
-                            CubicKeyframe(0, duration: 0.28)
-                        }
-                    }
-                }
-                        }
-                        .offset(x: contentMinX)
-                    }
-                    .frame(width: geo.size.width, height: containerHeight, alignment: .leading)
+                    track
+                        .frame(width: geo.size.width, height: containerHeight)
                 }
                 .frame(height: containerHeight)
                 // 不再整器胶囊裁切：它会把切换时胶囊上下冲出
@@ -893,6 +889,8 @@ private struct EndArcClip: Shape {
     /// 中间弧段高度 = 胶囊高，半径与胶囊一致。
     let height: CGFloat
     let inset: CGFloat
+    var xOffset: CGFloat = 0
+    var viewportWidth: CGFloat = 0
     func path(in fullRect: CGRect) -> Path {
         let r = height / 2
         let cy = fullRect.midY
@@ -914,12 +912,12 @@ private struct EndArcClip: Shape {
         let steps = 56
         for i in 0...steps {
             let y = top + (bottom - top) * CGFloat(i) / CGFloat(steps)
-            let pt = CGPoint(x: leftX(y), y: y)
+            let pt = CGPoint(x: xOffset + leftX(y), y: y)
             if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
         }
         for i in 0...steps {
             let y = bottom - (bottom - top) * CGFloat(i) / CGFloat(steps)
-            path.addLine(to: CGPoint(x: fullRect.width - leftX(y), y: y))
+            path.addLine(to: CGPoint(x: xOffset + (viewportWidth > 0 ? viewportWidth : fullRect.width) - leftX(y), y: y))
         }
         path.closeSubpath()
         return path
