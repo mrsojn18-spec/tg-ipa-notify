@@ -1,5 +1,58 @@
 [
   {
+    "name": "MoviePilot",
+    "subtitle": "MoviePilot 的 iOS 原生客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MoviePilot-App/icon.webp",
+    "version": "2.2.3",
+    "date": "2027-01-01T02:25:01Z",
+    "size": "30.3 MB",
+    "min_os": "17.0",
+    "source": "alt",
+    "website": "https://movie-pilot.org/",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.2.3/MoviePilot-2.2.3-ios-legacy-unsigned.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://movie-pilot.org/",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/jxxghp/MoviePilot-App",
+        ""
+      ]
+    ],
+    "search": "moviepilot"
+  },
+  {
+    "name": "Mori",
+    "subtitle": "Client-side media downloader for 16 platforms",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Mori/icon.webp",
+    "version": "4.10.1",
+    "date": "2027-01-01T02:22:00Z",
+    "size": "2.2 MB",
+    "min_os": "14.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/coflyn/Mori/releases/download/v4.10.1/Mori-v4.10.1-iOS-Unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/coflyn/Mori",
+        ""
+      ]
+    ],
+    "search": "mori"
+  },
+  {
     "name": "iRAM+",
     "subtitle": "Enable Increased Memory Limit for sideloaded apps on device",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iRAM-Plus/icon.webp",
@@ -858,35 +911,6 @@
     "search": "coolapkdesktop"
   },
   {
-    "name": "MoviePilot",
-    "subtitle": "MoviePilot 的 iOS 原生客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/MoviePilot-App/icon.webp",
-    "version": "2.2.2",
-    "date": "2026-12-28T23:56:38Z",
-    "size": "30.3 MB",
-    "min_os": "17.0",
-    "source": "alt",
-    "website": "https://movie-pilot.org/",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/jxxghp/MoviePilot-App/releases/download/v2.2.2/MoviePilot-2.2.2-ios-legacy-unsigned.ipa",
-        "official"
-      ],
-      [
-        "官网",
-        "https://movie-pilot.org/",
-        "website"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/jxxghp/MoviePilot-App",
-        ""
-      ]
-    ],
-    "search": "moviepilot"
-  },
-  {
     "name": "WQ Files",
     "subtitle": "File manager for iOS 26 and 27 (worse_query)",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/WQFiles/icon.webp",
@@ -1501,30 +1525,6 @@
       ]
     ],
     "search": "nusanx"
-  },
-  {
-    "name": "Mori",
-    "subtitle": "Client-side media downloader for 16 platforms",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Mori/icon.webp",
-    "version": "4.10.0",
-    "date": "2026-12-24T01:37:13Z",
-    "size": "2.2 MB",
-    "min_os": "14.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/coflyn/Mori/releases/download/v4.10.0/Mori-v4.10.0-iOS-Unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/coflyn/Mori",
-        ""
-      ]
-    ],
-    "search": "mori"
   },
   {
     "name": "WQGuard",
