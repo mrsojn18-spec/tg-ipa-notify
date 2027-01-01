@@ -1,5 +1,29 @@
 [
   {
+    "name": "Relaxin",
+    "subtitle": "Relaxin27-0.1.4.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple113/v4/9f/fe/2e/9ffe2e16-ddee-6c61-a4f0-86d21314c201/fahadtym_1-1x_U007emarketing-0-7-0-0-85-220.png/100x100bb.jpg",
+    "version": "0.1.4",
+    "date": "2027-01-01T10:24:15+00:00",
+    "size": "92.7 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/cn/app/relaxing-sounds-%E8%AE%A9%E5%82%AC%E7%9C%A0%E8%83%8C%E6%99%AF%E9%9F%B3%E5%8A%A9%E6%82%A8%E7%9D%A1%E5%A5%BD%E8%A7%89/id502222888?uo=4",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7078",
+        ""
+      ]
+    ],
+    "search": "relaxin27-0.1.4.ipa"
+  },
+  {
     "name": "jinsb",
     "subtitle": "jinsb_260.ipa",
     "icon": "",
