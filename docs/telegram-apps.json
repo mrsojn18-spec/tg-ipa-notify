@@ -1,11 +1,11 @@
 [
   {
     "name": "jinsb",
-    "subtitle": "jinsb-240.ipa",
+    "subtitle": "jinsb_260.ipa",
     "icon": "",
     "version": "",
-    "date": "2027-01-01T07:18:14+00:00",
-    "size": "3.8 MB",
+    "date": "2027-01-01T09:07:02+00:00",
+    "size": "3.9 MB",
     "min_os": "",
     "source": "tg",
     "website": "",
@@ -17,11 +17,11 @@
       ],
       [
         "Telegram",
-        "https://t.me/ae86_ok/7069",
+        "https://t.me/ae86_ok/7074",
         ""
       ]
     ],
-    "search": "jinsb-240.ipa"
+    "search": "jinsb_260.ipa"
   },
   {
     "name": "Cyanide",
