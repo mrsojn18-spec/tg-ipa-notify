@@ -1,5 +1,29 @@
 [
   {
+    "name": "iRAM+",
+    "subtitle": "Enable Increased Memory Limit for sideloaded apps on device",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iRAM-Plus/icon.webp",
+    "version": "1.3.3",
+    "date": "2027-01-01T01:02:58Z",
+    "size": "8.7 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/NexSideloading/iRAM-Plus/releases/download/v1.3.3/iRAM-Plus.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/NexSideloading/iRAM-Plus",
+        ""
+      ]
+    ],
+    "search": "iram+"
+  },
+  {
     "name": "Antunes",
     "subtitle": "聚合网易云、QQ、酷狗、汽水与波点音乐的 iOS / Android 客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Antunes/icon.webp",
@@ -2145,30 +2169,6 @@
       ]
     ],
     "search": "zfeed"
-  },
-  {
-    "name": "iRAM+",
-    "subtitle": "Enable Increased Memory Limit for sideloaded apps on device",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/iRAM-Plus/icon.webp",
-    "version": "1.3.2",
-    "date": "2026-12-16T03:06:50Z",
-    "size": "4.5 MB",
-    "min_os": "16.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/NexSideloading/iRAM-Plus/releases/download/v1.3.2/iRAM-Plus.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/NexSideloading/iRAM-Plus",
-        ""
-      ]
-    ],
-    "search": "iram+"
   },
   {
     "name": "ManicEMU",
