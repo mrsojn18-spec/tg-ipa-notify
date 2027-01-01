@@ -1,5 +1,24 @@
 [
   {
+    "name": "BiliBiliMApp .v",
+    "subtitle": "BiliBiliMApp_9.24.0.v4.0.0.ipa",
+    "icon": "",
+    "version": "9.24.0",
+    "date": "2027-01-01T16:18:54+00:00",
+    "size": "370.5 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7083",
+        ""
+      ]
+    ],
+    "search": "bilibilimapp_9.24.0.v4.0.0.ipa"
+  },
+  {
     "name": "Dopamine roothide",
     "subtitle": "Dopamine-roothide-3.0.13-31.ipa",
     "icon": "",
