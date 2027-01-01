@@ -1,5 +1,29 @@
 [
   {
+    "name": "APP",
+    "subtitle": "iOS 应用下载与签名工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
+    "version": "3.4.0",
+    "date": "2027-01-01T07:40:02Z",
+    "size": "66.2 MB",
+    "min_os": "16.4",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/pxx917144686/APP/releases/download/3.4.0/APP_3.4.0.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/pxx917144686/APP",
+        ""
+      ]
+    ],
+    "search": "app"
+  },
+  {
     "name": "BiliSail",
     "subtitle": "专注观看体验的跨平台 BiliBili 第三方客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/BiliSail/icon.webp",
@@ -336,30 +360,6 @@
       ]
     ],
     "search": "guoduo"
-  },
-  {
-    "name": "APP",
-    "subtitle": "iOS 应用下载与签名工具",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
-    "version": "3.3.9",
-    "date": "2026-12-31T08:32:46Z",
-    "size": "66.2 MB",
-    "min_os": "16.4",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/pxx917144686/APP/releases/download/3.3.9/APP_3.3.9.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/pxx917144686/APP",
-        ""
-      ]
-    ],
-    "search": "app"
   },
   {
     "name": "Facet",
