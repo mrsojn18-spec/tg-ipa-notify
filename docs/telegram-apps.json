@@ -1,5 +1,24 @@
 [
   {
+    "name": "Dopamine roothide",
+    "subtitle": "Dopamine-roothide-3.0.13-31.ipa",
+    "icon": "",
+    "version": "3.0.13-31.ipa",
+    "date": "2027-01-01T10:33:28+00:00",
+    "size": "54.6 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7079",
+        ""
+      ]
+    ],
+    "search": "dopamine-roothide-3.0.13-31.ipa"
+  },
+  {
     "name": "Relaxin",
     "subtitle": "Relaxin27-0.1.4.ipa",
     "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple113/v4/9f/fe/2e/9ffe2e16-ddee-6c61-a4f0-86d21314c201/fahadtym_1-1x_U007emarketing-0-7-0-0-85-220.png/100x100bb.jpg",
@@ -34,11 +53,6 @@
     "source": "tg",
     "website": "",
     "buttons": [
-      [
-        "作者仓库",
-        "https://github.com/34306/jinsb",
-        ""
-      ],
       [
         "Telegram",
         "https://t.me/ae86_ok/7074",
