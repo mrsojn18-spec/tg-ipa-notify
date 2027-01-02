@@ -1,32 +1,27 @@
 [
   {
-    "name": "TwinDesk",
-    "subtitle": "Use your iPhone and your computers as one desk",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
-    "version": "4.0.1",
-    "date": "2027-01-02T12:17:17Z",
-    "size": "9.9 MB",
-    "min_os": "16.0",
+    "name": "ZhihuMinusMinus",
+    "subtitle": "轻量、纯净的第三方知乎客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ZhihuMinusMinus/icon.webp",
+    "version": "0.11.1",
+    "date": "2027-01-02T14:24:30Z",
+    "size": "14.5 MB",
+    "min_os": "15.1",
     "source": "alt",
-    "website": "https://twindesk.org",
+    "website": "",
     "buttons": [
       [
         "下载 IPA",
-        "https://github.com/InukaAsith/TwinDesk/releases/download/v4.0.1/TwinDesk.ipa",
+        "https://github.com/huamurui/zhihu-minus-minus/releases/download/v0.11.1/zhihu-minus-minus-v0.11.1-unsigned.ipa",
         "official"
       ],
       [
-        "官网",
-        "https://twindesk.org",
-        "website"
-      ],
-      [
         "作者仓库",
-        "https://github.com/InukaAsith/TwinDesk",
+        "https://github.com/huamurui/zhihu-minus-minus",
         ""
       ]
     ],
-    "search": "twindesk"
+    "search": "zhihuminusminus"
   },
   {
     "name": "Pikapika",
@@ -909,6 +904,35 @@
       ]
     ],
     "search": "emupc"
+  },
+  {
+    "name": "TwinDesk",
+    "subtitle": "Use your iPhone and your computers as one desk",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
+    "version": "3.6.5",
+    "date": "2026-12-29T13:27:21Z",
+    "size": "7.3 MB",
+    "min_os": "16.0",
+    "source": "alt",
+    "website": "https://twindesk.org",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/InukaAsith/TwinDesk/releases/download/v3.6.5/TwinDesk.ipa",
+        "official"
+      ],
+      [
+        "官网",
+        "https://twindesk.org",
+        "website"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/InukaAsith/TwinDesk",
+        ""
+      ]
+    ],
+    "search": "twindesk"
   },
   {
     "name": "Tsumiru",
@@ -2097,30 +2121,6 @@
       ]
     ],
     "search": "红果独立版"
-  },
-  {
-    "name": "ZhihuMinusMinus",
-    "subtitle": "轻量、纯净的第三方知乎客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/ZhihuMinusMinus/icon.webp",
-    "version": "0.10.3",
-    "date": "2026-12-16T15:01:43Z",
-    "size": "14.6 MB",
-    "min_os": "15.1",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/huamurui/zhihu-minus-minus/releases/download/v0.10.3/zhihu-minus-minus-v0.10.3-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/huamurui/zhihu-minus-minus",
-        ""
-      ]
-    ],
-    "search": "zhihuminusminus"
   },
   {
     "name": "LiLite",
