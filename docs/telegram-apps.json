@@ -1,5 +1,29 @@
 [
   {
+    "name": "X Twitter",
+    "subtitle": "X_Twitter_12.55_NFB751_秋名山.ipa",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d3/48/49/d3484936-afa9-2221-710e-468a8ce83cc0/ProductionAppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+    "version": "12.55",
+    "date": "2027-01-01T23:58:00+00:00",
+    "size": "313.4 MB",
+    "min_os": "",
+    "source": "tg",
+    "website": "",
+    "buttons": [
+      [
+        "App Store",
+        "https://apps.apple.com/us/app/x/id333903271",
+        "official"
+      ],
+      [
+        "Telegram",
+        "https://t.me/ae86_ok/7091",
+        ""
+      ]
+    ],
+    "search": "x_twitter_12.55_nfb751_秋名山.ipa"
+  },
+  {
     "name": "BiliBiliMApp .v",
     "subtitle": "BiliBiliMApp_9.24.0.v4.0.0.ipa",
     "icon": "",
@@ -1165,30 +1189,6 @@
       ]
     ],
     "search": "orca-ios-v0.2.0-unsigned.ipa"
-  },
-  {
-    "name": "X Twitter",
-    "subtitle": "X_Twitter_12.55_NFB7501_秋名山.ipa",
-    "icon": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d3/48/49/d3484936-afa9-2221-710e-468a8ce83cc0/ProductionAppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
-    "version": "12.55",
-    "date": "2026-12-25T03:21:58+00:00",
-    "size": "313.4 MB",
-    "min_os": "",
-    "source": "tg",
-    "website": "",
-    "buttons": [
-      [
-        "App Store",
-        "https://apps.apple.com/us/app/x/id333903271",
-        "official"
-      ],
-      [
-        "Telegram",
-        "https://t.me/ae86_ok/6868",
-        ""
-      ]
-    ],
-    "search": "x_twitter_12.55_nfb7501_秋名山.ipa"
   },
   {
     "name": "Filza b8",
