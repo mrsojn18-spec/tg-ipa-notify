@@ -46,10 +46,10 @@ struct GlassSegmentPicker: View {
     private let trackInset: CGFloat = 3
     private var segmentHeight: CGFloat { containerHeight - trackInset * 2 }
     private let horizontalSpacing: CGFloat = 2
-    private let horizontalPadding: CGFloat = 10
+    private let horizontalPadding: CGFloat = 3
     /// 滚动内容边距（与静止内距分开：内距加大到 9 让首尾胶囊
     /// 静止时离边 9，消失裁切在离边 6 处不切静止胶囊）。
-    private let scrollMargin: CGFloat = 3
+    private let scrollMargin: CGFloat = 10
     /// 滚动可视区与轨道左右边之间留的距离：滚动时选项在距轨道边
     /// 这么远处就被裁掉，不紧贴轨道边消失。
     private let viewportInset: CGFloat = 6
