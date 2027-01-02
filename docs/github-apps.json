@@ -24,6 +24,30 @@
     "search": "jellume"
   },
   {
+    "name": "Pixiv-SwiftUI",
+    "subtitle": "基于 SwiftUI 的 Pixiv 第三方客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Pixiv-SwiftUI/icon.webp",
+    "version": "0.18.0",
+    "date": "2027-01-02T15:17:29Z",
+    "size": "13.5 MB",
+    "min_os": "17.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/Eslzzyl/Pixiv-SwiftUI/releases/download/v0.18.0/Pixiv-SwiftUI.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/Eslzzyl/Pixiv-SwiftUI",
+        ""
+      ]
+    ],
+    "search": "pixiv-swiftui"
+  },
+  {
     "name": "TwinDesk",
     "subtitle": "Use your iPhone and your computers as one desk",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
@@ -1823,30 +1847,6 @@
       ]
     ],
     "search": "liquidglasshelper"
-  },
-  {
-    "name": "Pixiv-SwiftUI",
-    "subtitle": "基于 SwiftUI 的 Pixiv 第三方客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Pixiv-SwiftUI/icon.webp",
-    "version": "0.17.2",
-    "date": "2026-12-22T03:33:47Z",
-    "size": "12.8 MB",
-    "min_os": "17.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/Eslzzyl/Pixiv-SwiftUI/releases/download/v0.17.2/Pixiv-SwiftUI.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/Eslzzyl/Pixiv-SwiftUI",
-        ""
-      ]
-    ],
-    "search": "pixiv-swiftui"
   },
   {
     "name": "Swift C001APK",
