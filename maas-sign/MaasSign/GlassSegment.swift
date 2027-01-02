@@ -106,6 +106,15 @@ struct GlassSegmentPicker: View {
                                 }
                             }
                         }
+                        // 胶囊按加高版轨道胶囊裁：左右贴轨道边走弧线，
+                        // 上下留足涨大空间，不冲出轨道、不切缺口。
+                        .clipShape(
+                            ViewportCapsuleClip(
+                                xOffset: -contentMinX,
+                                viewportWidth: geo.size.width,
+                                height: containerHeight + 12
+                            )
+                        )
 
                         HStack(spacing: horizontalSpacing) {
                             ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
@@ -944,5 +953,27 @@ extension View {
         } else {
             self
         }
+    }
+}
+
+
+/// 加高版轨道胶囊裁切：宽=可视区、高含涨大空间，
+/// 两端半圆弧，位置对齐可视区。
+struct ViewportCapsuleClip: Shape {
+    let xOffset: CGFloat
+    let viewportWidth: CGFloat
+    let height: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        Path(
+            roundedRect: CGRect(
+                x: xOffset,
+                y: rect.midY - height / 2,
+                width: viewportWidth,
+                height: height
+            ),
+            cornerRadius: height / 2,
+            style: .continuous
+        )
     }
 }
