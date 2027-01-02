@@ -171,6 +171,11 @@ struct GlassSegmentPicker: View {
                     .horizontal, horizontalPadding, for: .scrollContent
                 )
                 .scrollBounceBehavior(.basedOnSize)
+                .scrollOffsetTracking { offset in
+                    if abs(contentMinX - offset) > 0.5 {
+                        contentMinX = offset
+                    }
+                }
                 // 不禁用滚动裁切：选项与选中胶囊必须被轨道可视区裁切，
                 // 横向滚动时不能越出外层轨道。胶囊上下形变在内容
                 // 高度 containerHeight+12 内，不受横向裁切影响。
@@ -921,5 +926,23 @@ private struct EndArcClip: Shape {
         }
         path.closeSubpath()
         return path
+    }
+}
+
+
+extension View {
+    /// iOS 18+ 用系统滚动几何回调拿真实偏移（preference 方式
+    /// 在程序滚动时不更新，已实机证实会让裁切/胶囊错位）。
+    @ViewBuilder
+    func scrollOffsetTracking(_ action: @escaping (CGFloat) -> Void) -> some View {
+        if #available(iOS 18.0, *) {
+            self.onScrollGeometryChange(for: CGFloat.self) { geometry in
+                -(geometry.contentOffset.x + geometry.contentInsets.leading)
+            } action: { _, newValue in
+                action(newValue)
+            }
+        } else {
+            self
+        }
     }
 }
