@@ -112,7 +112,7 @@ struct GlassSegmentPicker: View {
                         // 上下留足涨大空间，不冲出轨道、不切缺口。
                         .clipShape(
                             ViewportCapsuleClip(
-                                xOffset: -contentMinX,
+                                xOffset: -contentMinX - horizontalPadding,
                                 viewportWidth: geo.size.width,
                                 height: containerHeight + 12
                             )
@@ -155,7 +155,7 @@ struct GlassSegmentPicker: View {
                             EndArcClip(
                                 height: segmentHeight,
                                 inset: viewportInset,
-                                xOffset: -contentMinX,
+                                xOffset: -contentMinX - horizontalPadding,
                                 viewportWidth: geo.size.width
                             )
                         )
@@ -187,11 +187,11 @@ struct GlassSegmentPicker: View {
                         contentMinX = offset
                     }
                 }
-                // 不禁用滚动裁切：选项与选中胶囊必须被轨道可视区裁切，
-                // 横向滚动时不能越出外层轨道。胶囊上下形变在内容
-                // 高度 containerHeight+12 内，不受横向裁切影响。
+                // 保留系统滚动裁切作硬边界：自定义弧线裁切靠滚动偏移
+                // 对齐，滑动中偏移更新慢半拍时会露出轨道外；
+                // 系统裁切贴可视区边缘，弧线裁切在其内侧塑形，
+                // 两者不冲突。胶囊涨高在内容高 containerHeight+12 内。
                 .frame(height: containerHeight + 12)
-                .scrollClipDisabled()
                 .background {
                     // 轨道按容器全宽画，不用负 padding 撑大：
                     // 负 padding 会让玻璃效果采样错位、轨道发白。
@@ -217,9 +217,6 @@ struct GlassSegmentPicker: View {
                     // 用户滑走的位置弹回选中项，等于滑不了。
                     // 自动滚动只发生在选中变化、点已选中项、首次出现。
                     relayoutPillIfNeeded()
-                }
-                .onPreferenceChange(SegmentScrollOffsetKey.self) { newValue in
-                    contentMinX = newValue
                 }
                 .onChange(of: selection) { _, newValue in
                     animatePill(to: newValue)
