@@ -24,6 +24,30 @@
     "search": "antunes"
   },
   {
+    "name": "Simple Live",
+    "subtitle": "支持弹幕与 IPTV 的开源多平台直播聚合播放器",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/SimpleLive/icon.webp",
+    "version": "1.13.6",
+    "date": "2027-01-02T08:57:34Z",
+    "size": "33.8 MB",
+    "min_os": "13.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/June6699/dart_simple_live/releases/download/1.13.6/SimpleLive-iOS-v1.13.6-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/June6699/dart_simple_live",
+        ""
+      ]
+    ],
+    "search": "simple live"
+  },
+  {
     "name": "TwinDesk",
     "subtitle": "Use your iPhone and your computers as one desk",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
@@ -1871,30 +1895,6 @@
       ]
     ],
     "search": "youproextra"
-  },
-  {
-    "name": "Simple Live",
-    "subtitle": "支持弹幕与 IPTV 的开源多平台直播聚合播放器",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/SimpleLive/icon.webp",
-    "version": "1.13.5",
-    "date": "2026-12-21T07:04:05Z",
-    "size": "33.8 MB",
-    "min_os": "13.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/June6699/dart_simple_live/releases/download/v1.13.5/SimpleLive-iOS-v1.13.5-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/June6699/dart_simple_live",
-        ""
-      ]
-    ],
-    "search": "simple live"
   },
   {
     "name": "ARMSX2",
