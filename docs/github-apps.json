@@ -1,5 +1,29 @@
 [
   {
+    "name": "APP",
+    "subtitle": "iOS 应用下载与签名工具",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
+    "version": "3.4.1",
+    "date": "2027-01-02T07:21:00Z",
+    "size": "66.3 MB",
+    "min_os": "16.4",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/pxx917144686/APP/releases/download/3.4.1/APP_3.4.1.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/pxx917144686/APP",
+        ""
+      ]
+    ],
+    "search": "app"
+  },
+  {
     "name": "Pikapika",
     "subtitle": "Ad-free Bika manga client for iOS and other platforms",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Pikapika/icon.webp",
@@ -157,30 +181,6 @@
       ]
     ],
     "search": "kazumi-swift"
-  },
-  {
-    "name": "APP",
-    "subtitle": "iOS 应用下载与签名工具",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/APP/icon.webp",
-    "version": "3.4.0",
-    "date": "2027-01-01T07:40:02Z",
-    "size": "66.2 MB",
-    "min_os": "16.4",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/pxx917144686/APP/releases/download/3.4.0/APP_3.4.0.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/pxx917144686/APP",
-        ""
-      ]
-    ],
-    "search": "app"
   },
   {
     "name": "Apollo for Reddit",
