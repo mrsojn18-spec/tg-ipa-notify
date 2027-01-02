@@ -455,14 +455,29 @@ struct GlassSegmentPicker: View {
         }
     }
 
-    /// 按系统底栏复刻：整圈一层极淡描边打底，左右半圆再
-    /// 叠一层深的，上下直边只剩极淡那层、两端明显更黑。
+    /// 系统玻璃边缘不是描黑线：是方向性高光 + 内侧暗轮廓，
+    /// 两端弧线中段最深、向上下两头渐隐，没有硬端点。
+    /// 整圈只留极淡打底，两端弧用竖直渐变描边。
     private var trackOutline: some View {
         ZStack {
             Capsule(style: .continuous)
-                .strokeBorder(Color.black.opacity(0.08), lineWidth: 0.8)
+                .strokeBorder(Color.black.opacity(0.05), lineWidth: 0.8)
             endArcs
         }
+    }
+
+    private var endArcGradient: LinearGradient {
+        LinearGradient(
+            stops: [
+                .init(color: .black.opacity(0), location: 0),
+                .init(color: .black.opacity(0.10), location: 0.25),
+                .init(color: .black.opacity(0.20), location: 0.5),
+                .init(color: .black.opacity(0.10), location: 0.75),
+                .init(color: .black.opacity(0), location: 1)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 
     /// 只描左右两个半圆弧，上下直边不描黑（像系统底栏两端）。
@@ -479,7 +494,7 @@ struct GlassSegmentPicker: View {
                         clockwise: false
                     )
                 }
-                .stroke(Color.black.opacity(0.25), lineWidth: 0.8)
+                .stroke(endArcGradient, lineWidth: 0.8)
                 Path { path in
                     path.addArc(
                         center: CGPoint(x: geo.size.width - r, y: r),
@@ -488,7 +503,7 @@ struct GlassSegmentPicker: View {
                         clockwise: false
                     )
                 }
-                .stroke(Color.black.opacity(0.25), lineWidth: 0.8)
+                .stroke(endArcGradient, lineWidth: 0.8)
             }
         }
     }
