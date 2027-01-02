@@ -42,11 +42,11 @@ struct GlassSegmentPicker: View {
 
     // 静止几何严格同心：外框高 40、半径 20；胶囊静止高 34、半径 17，
     // 四周内距恒为 3。动画几何在此基础上叠加液态形变，不裁剪、不取消。
-    private let containerHeight: CGFloat = 40
+    private let containerHeight: CGFloat = 43
     private let trackInset: CGFloat = 3
     private var segmentHeight: CGFloat { containerHeight - trackInset * 2 }
     private let horizontalSpacing: CGFloat = 2
-    private let horizontalPadding: CGFloat = 9
+    private let horizontalPadding: CGFloat = 10
     /// 滚动内容边距（与静止内距分开：内距加大到 9 让首尾胶囊
     /// 静止时离边 9，消失裁切在离边 6 处不切静止胶囊）。
     private let scrollMargin: CGFloat = 3
@@ -287,7 +287,7 @@ struct GlassSegmentPicker: View {
                 withAttributes: [.font: semiboldFont]
             ).width
 
-            return ceil(max(regularWidth, selectedWidth)) + 36
+            return ceil(max(regularWidth, selectedWidth)) + 28
         }
 
         let spacingWidth = CGFloat(max(titles.count - 1, 0))
