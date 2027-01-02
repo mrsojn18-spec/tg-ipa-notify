@@ -532,7 +532,6 @@ struct GlassSegmentPicker: View {
                             lineWidth: 1
                         )
                 }
-                .shadow(color: .black.opacity(0.14), radius: 7, y: 3)
         } else {
             LiquidPill(geometry: geometry)
                 .fill(.ultraThinMaterial)
@@ -543,11 +542,6 @@ struct GlassSegmentPicker: View {
                             lineWidth: 0.8
                         )
                 }
-                .shadow(
-                    color: .black.opacity(0.10),
-                    radius: 6,
-                    y: 2
-                )
                 .frame(
                     width: contentWidth,
                     height: containerHeight + 12
