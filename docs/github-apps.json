@@ -1,5 +1,29 @@
 [
   {
+    "name": "Jellume",
+    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
+    "version": "direct-v1.39.9+189-gd287b746d6b7",
+    "date": "2027-01-02T15:23:49Z",
+    "size": "30.1 MB",
+    "min_os": "15.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.39.9%2B189-gd287b746d6b7/Jellume-1.39.9-ios-unsigned.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/eater-altria/Jellume",
+        ""
+      ]
+    ],
+    "search": "jellume"
+  },
+  {
     "name": "TwinDesk",
     "subtitle": "Use your iPhone and your computers as one desk",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/TwinDesk/icon.webp",
@@ -258,30 +282,6 @@
       ]
     ],
     "search": "app"
-  },
-  {
-    "name": "Jellume",
-    "subtitle": "Jellyfin 和 Emby 媒体库客户端",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
-    "version": "direct-v1.38.0+179-g1f70840be093",
-    "date": "2027-01-02T04:43:31Z",
-    "size": "29.1 MB",
-    "min_os": "15.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/eater-altria/Jellume/releases/download/direct-v1.38.0%2B179-g1f70840be093/Jellume-1.38.0-ios-unsigned.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/eater-altria/Jellume",
-        ""
-      ]
-    ],
-    "search": "jellume"
   },
   {
     "name": "Animeko",
