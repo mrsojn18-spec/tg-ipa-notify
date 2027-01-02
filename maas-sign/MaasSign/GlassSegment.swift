@@ -58,6 +58,7 @@ struct GlassSegmentPicker: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     ZStack(alignment: .leading) {
+                        Group {
                         if let pill {
                             KeyframeAnimator(
                                 initialValue: animFrom ?? pill,
@@ -105,6 +106,7 @@ struct GlassSegmentPicker: View {
                                     CubicKeyframe(0, duration: 0.28)
                                 }
                             }
+                        }
                         }
                         // 胶囊按加高版轨道胶囊裁：左右贴轨道边走弧线，
                         // 上下留足涨大空间，不冲出轨道、不切缺口。
