@@ -49,7 +49,7 @@ struct GlassSegmentPicker: View {
     private let horizontalPadding: CGFloat = 3
     /// 滚动内容边距（与静止内距分开：内距加大到 9 让首尾胶囊
     /// 静止时离边 9，消失裁切在离边 6 处不切静止胶囊）。
-    private let scrollMargin: CGFloat = 10
+    private let scrollMargin: CGFloat = 3
     /// 滚动可视区与轨道左右边之间留的距离：滚动时选项在距轨道边
     /// 这么远处就被裁掉，不紧贴轨道边消失。
     private let viewportInset: CGFloat = 6
@@ -77,36 +77,36 @@ struct GlassSegmentPicker: View {
                                     SpringKeyframe(pill.centerX, duration: 0.46, spring: .snappy)
                                 }
                                 KeyframeTrack(\.width) {
-                                    CubicKeyframe(peak.width, duration: 0.18)
-                                    CubicKeyframe(pill.width, duration: 0.28)
+                                    CubicKeyframe(peak.width, duration: 0.32)
+                                    CubicKeyframe(pill.width, duration: 0.14)
                                 }
                                 KeyframeTrack(\.height) {
-                                    CubicKeyframe(peak.height, duration: 0.18)
-                                    CubicKeyframe(pill.height, duration: 0.28)
+                                    CubicKeyframe(peak.height, duration: 0.32)
+                                    CubicKeyframe(pill.height, duration: 0.14)
                                 }
                                 KeyframeTrack(\.leftExtension) {
-                                    CubicKeyframe(peak.leftExtension, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
+                                    CubicKeyframe(peak.leftExtension, duration: 0.32)
+                                    CubicKeyframe(0, duration: 0.14)
                                 }
                                 KeyframeTrack(\.rightExtension) {
-                                    CubicKeyframe(peak.rightExtension, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
+                                    CubicKeyframe(peak.rightExtension, duration: 0.32)
+                                    CubicKeyframe(0, duration: 0.14)
                                 }
                                 KeyframeTrack(\.leftBulge) {
-                                    CubicKeyframe(peak.leftBulge, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
+                                    CubicKeyframe(peak.leftBulge, duration: 0.32)
+                                    CubicKeyframe(0, duration: 0.14)
                                 }
                                 KeyframeTrack(\.rightBulge) {
-                                    CubicKeyframe(peak.rightBulge, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
+                                    CubicKeyframe(peak.rightBulge, duration: 0.32)
+                                    CubicKeyframe(0, duration: 0.14)
                                 }
                                 KeyframeTrack(\.topCurve) {
-                                    CubicKeyframe(peak.topCurve, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
+                                    CubicKeyframe(peak.topCurve, duration: 0.32)
+                                    CubicKeyframe(0, duration: 0.14)
                                 }
                                 KeyframeTrack(\.bottomCurve) {
-                                    CubicKeyframe(peak.bottomCurve, duration: 0.18)
-                                    CubicKeyframe(0, duration: 0.28)
+                                    CubicKeyframe(peak.bottomCurve, duration: 0.32)
+                                    CubicKeyframe(0, duration: 0.14)
                                 }
                             }
                         }
@@ -115,9 +115,9 @@ struct GlassSegmentPicker: View {
                         // 上下留足涨大空间，不冲出轨道、不切缺口。
                         .clipShape(
                             ViewportCapsuleClip(
-                                xOffset: -contentMinX - scrollMargin + viewportInset,
-                                viewportWidth: geo.size.width - viewportInset * 2,
-                                height: containerHeight + 12
+                                xOffset: -contentMinX - scrollMargin + trackInset,
+                                viewportWidth: geo.size.width - trackInset * 2,
+                                height: segmentHeight
                             )
                         )
 
@@ -157,7 +157,7 @@ struct GlassSegmentPicker: View {
                         .clipShape(
                             EndArcClip(
                                 height: segmentHeight,
-                                inset: viewportInset,
+                                inset: trackInset,
                                 xOffset: -contentMinX - scrollMargin,
                                 viewportWidth: geo.size.width
                             )
@@ -599,7 +599,7 @@ struct GlassSegmentPicker: View {
         let stretched = PillGeometry(
             centerX: currentPill.centerX + delta / 2,
             width: (currentPill.width + frame.width) / 2 + 18,
-            height: segmentHeight + 18,
+            height: segmentHeight + 6,
             leftExtension: movingRight ? travel * 0.35 : travel,
             rightExtension: movingRight ? travel : travel * 0.35,
             leftBulge: movingRight ? bulge * 0.35 : bulge,
