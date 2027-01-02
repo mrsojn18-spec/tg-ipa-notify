@@ -1,5 +1,29 @@
 [
   {
+    "name": "Pikapika",
+    "subtitle": "Ad-free Bika manga client for iOS and other platforms",
+    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Pikapika/icon.webp",
+    "version": "1.8.34",
+    "date": "2027-01-02T06:00:39Z",
+    "size": "31.4 MB",
+    "min_os": "13.0",
+    "source": "alt",
+    "website": "",
+    "buttons": [
+      [
+        "下载 IPA",
+        "https://github.com/ComicSparks/pikapika/releases/download/v1.8.34/pikapika-v1.8.34-ios_nosign-flutter_3.38.4.ipa",
+        "official"
+      ],
+      [
+        "作者仓库",
+        "https://github.com/ComicSparks/pikapika",
+        ""
+      ]
+    ],
+    "search": "pikapika"
+  },
+  {
     "name": "Jellume",
     "subtitle": "Jellyfin 和 Emby 媒体库客户端",
     "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Jellume/icon.webp",
@@ -51,30 +75,6 @@
       ]
     ],
     "search": "animeko"
-  },
-  {
-    "name": "Pikapika",
-    "subtitle": "Ad-free Bika manga client for iOS and other platforms",
-    "icon": "https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/apps/Pikapika/icon.webp",
-    "version": "1.8.33",
-    "date": "2027-01-01T22:01:41Z",
-    "size": "31.4 MB",
-    "min_os": "13.0",
-    "source": "alt",
-    "website": "",
-    "buttons": [
-      [
-        "下载 IPA",
-        "https://github.com/ComicSparks/pikapika/releases/download/v1.8.33/pikapika-v1.8.33-ios_nosign-flutter_3.38.4.ipa",
-        "official"
-      ],
-      [
-        "作者仓库",
-        "https://github.com/ComicSparks/pikapika",
-        ""
-      ]
-    ],
-    "search": "pikapika"
   },
   {
     "name": "BiliSail",
